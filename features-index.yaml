@@ -10,7 +10,8 @@ features:
     status: in_progress
     phase: A0
     related_docs: [docs/architecture.md, docs/implementation-plan.md]
-    source_files: [package.json, client/package.json, client/vite.config.ts, client/src/main.tsx, client/src/App.tsx]
+    source_files: [package.json, client/package.json, client/vite.config.ts, client/src/main.tsx, client/src/App.tsx, server/package.json, server/tsconfig.json, server/src/index.ts]
+    api_endpoints: ["GET /health"]
     dependencies: []
 
   - id: exercise-library

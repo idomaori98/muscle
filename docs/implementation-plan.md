@@ -41,7 +41,7 @@ the decisions that are still open.
 At the end of phase A there is a complete app that can be used and shown.
 The order may still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A0 sub-steps (in progress: 1-2 done, 3 awaiting review)
+## A0 sub-steps (in progress: 1-3 done, 4 awaiting review)
 
 1. Run `git init` inside the project folder, add `.gitignore` and a basic README,
    and commit the existing docs.
@@ -51,7 +51,8 @@ The order may still be discussed. Features per milestone: `../features-index.yam
    see `architecture.md`.
 3. Create an empty React + Vite TypeScript app with one screen (`react-ts`
    template; PWA is deferred to A2, tests to A4, no linter yet).
-4. Create an Express TypeScript server with one health route.
+4. Create an Express TypeScript server with one health route (`tsx` for
+   development, ESM; zod is added later, when there is input to validate).
 5. Connect the frontend to the server.
 6. Push to GitHub and deploy to Vercel.
 

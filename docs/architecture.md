@@ -63,6 +63,12 @@ npm links the packages to each other, so both sides can write
 `import { ... } from "@training/shared"` instead of fragile relative paths. One
 `npm install` at the root installs everything.
 
+Server tooling: `tsx` runs TypeScript directly in development (fast, supports
+ESM, watch mode) but does not type-check, so `tsc` does the type-check and the
+production build. All packages use ESM (`"type": "module"`), so there is one module
+syntax across the repo. In `server/` this means relative imports need a `.js`
+extension.
+
 Alternatives considered: plain sibling folders without workspaces (types would be
 imported by relative path or a tsconfig alias in both packages, which is brittle),
 and separate repos for client and server (no natural way to share types, and every

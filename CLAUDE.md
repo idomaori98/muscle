@@ -31,7 +31,11 @@ Run from the repo root (npm workspaces):
 - `npm run dev -w @training/client`: Vite dev server (http://localhost:5173).
 - `npm run build -w @training/client`: type-check with `tsc`, then build.
 
-Server, tests and lint commands are added when those exist.
+- `npm run dev -w @training/server`: Express server with auto-restart (http://localhost:3001, `GET /health`).
+- `npm run build -w @training/server`: compile with `tsc` into `server/dist`.
+- `npm run start -w @training/server`: run the compiled server.
+
+Tests and lint commands are added when those exist.
 
 ## Working rules
 
