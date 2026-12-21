@@ -16,6 +16,9 @@ never commit there. A0 creates a new repo inside this folder.
 
 ## Technology stack
 
+Layout: an npm workspaces monorepo with `client/`, `server/` and `shared/`
+(see `docs/architecture.md`).
+
 TypeScript end to end, React + Vite (PWA), Express + zod, PostgreSQL on Supabase
 with pgvector, Gemini (`@google/genai`) for chat and embeddings, our own JWT
 auth, and Vercel hosting. The reasons are in `docs/architecture.md`.

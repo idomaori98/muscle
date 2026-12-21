@@ -50,6 +50,24 @@ in the app schema. Its embeddings are stored next to each exercise.
   mechanisms this project exists to learn.
 - **Fastify, Hono, NestJS:** rejected for now, to keep TypeScript the only new thing.
 
+## Repo structure
+
+One git repo, organized as an npm workspaces monorepo (decided in A0):
+
+- `client/` (`@training/client`): the React + Vite PWA.
+- `server/` (`@training/server`): the Express API.
+- `shared/` (`@training/shared`): types, and later zod schemas, used by both sides.
+- `package.json` at the root declares the three workspaces.
+
+npm links the packages to each other, so both sides can write
+`import { ... } from "@training/shared"` instead of fragile relative paths. One
+`npm install` at the root installs everything.
+
+Alternatives considered: plain sibling folders without workspaces (types would be
+imported by relative path or a tsconfig alias in both packages, which is brittle),
+and separate repos for client and server (no natural way to share types, and every
+API change would need two commits).
+
 ## Constraints
 
 - The data model should make offline support (phase C) easy to add later.

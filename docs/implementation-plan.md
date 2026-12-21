@@ -41,13 +41,14 @@ the decisions that are still open.
 At the end of phase A there is a complete app that can be used and shown.
 The order may still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A0 sub-steps (proposed, not started)
+## A0 sub-steps (in progress: 1 done, 2 awaiting review)
 
 1. Run `git init` inside the project folder, add `.gitignore` and a basic README,
    and commit the existing docs.
    The home directory is an old git repo that tracks unrelated projects, so don't use it.
 2. Decide the folder structure together: one repo with the frontend, the server
-   and shared types.
+   and shared types. **Decided: npm workspaces** (`client/`, `server/`, `shared/`),
+   see `architecture.md`.
 3. Create an empty React + Vite TypeScript app with one screen.
 4. Create an Express TypeScript server with one health route.
 5. Connect the frontend to the server.
@@ -66,7 +67,6 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 ## Pending decisions
 
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
-- **Repo structure:** how to lay out the folders and share types (A0).
 - **Auth details:** where the token is stored, and whether to support password
   reset and email verification, which need an email service (A5).
 - **Screens:** the list of screens and their contents. Not discussed yet.
