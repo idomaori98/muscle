@@ -1,15 +1,16 @@
 # Machine-readable map of the project's features.
 # Status values: planned, in_progress, implemented, deprecated.
-# Every feature below is planned (agreed on 2026-12-21). No code exists yet.
+# Features are planned (agreed on 2026-12-21) unless marked otherwise.
 # When a feature is built, add documentation, source_files, api_endpoints and tests.
 
 features:
   - id: project-skeleton
     name: Project Skeleton
     description: Git repo, React + Vite frontend, Express server and first deploy.
-    status: planned
+    status: in_progress
     phase: A0
     related_docs: [docs/architecture.md, docs/implementation-plan.md]
+    source_files: [package.json, client/package.json, client/vite.config.ts, client/src/main.tsx, client/src/App.tsx]
     dependencies: []
 
   - id: exercise-library

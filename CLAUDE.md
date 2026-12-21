@@ -5,9 +5,9 @@ agent that proposes plan changes for the user to approve. It is a portfolio
 project: the owner must understand every part well enough to explain it in an
 interview.
 
-Status: planning is done and **no code exists yet**. Everything in `docs/` is the
-agreed plan, not an implementation. The next milestone is A0 (repo and skeleton),
-and it starts only when the owner says so. Progress is tracked in
+Status: planning is done and A0 (repo and skeleton) is in progress: the repo,
+workspaces and the empty React client exist. Everything else in `docs/` is the
+agreed plan, not an implementation. Progress is tracked in
 `docs/implementation-plan.md`.
 
 Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project
@@ -25,7 +25,13 @@ auth, and Vercel hosting. The reasons are in `docs/architecture.md`.
 
 ## Development commands
 
-None yet. Add them here when A0 creates the project.
+Run from the repo root (npm workspaces):
+
+- `npm install`: install all packages.
+- `npm run dev -w @training/client`: Vite dev server (http://localhost:5173).
+- `npm run build -w @training/client`: type-check with `tsc`, then build.
+
+Server, tests and lint commands are added when those exist.
 
 ## Working rules
 
@@ -33,8 +39,8 @@ None yet. Add them here when A0 creates the project.
   the technology and why), then stop for the owner's review.
 - The owner chooses languages and technologies and shares in the architecture.
   For each choice, give options with pros, cons and a recommendation.
-- TypeScript is new to the owner. Explain each TypeScript concept the first time
-  it appears, and start with basic types only.
+- Do not explain TypeScript concepts unprompted. The owner asks when they want
+  one (decided 2026-12-21). Still explain the code and the technology as usual.
 - Use git properly: one clear commit for each approved step. Never commit an
   unapproved step.
 - Chat with the owner in Hebrew. Code, docs and the UI are in English.

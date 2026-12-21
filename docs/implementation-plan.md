@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Planning is done (2026-12-21). **Nothing is implemented yet.**
+> Planning is done (2026-12-21). A0 is in progress; only the skeleton exists.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -41,7 +41,7 @@ the decisions that are still open.
 At the end of phase A there is a complete app that can be used and shown.
 The order may still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A0 sub-steps (in progress: 1 done, 2 awaiting review)
+## A0 sub-steps (in progress: 1-2 done, 3 awaiting review)
 
 1. Run `git init` inside the project folder, add `.gitignore` and a basic README,
    and commit the existing docs.
@@ -49,7 +49,8 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 2. Decide the folder structure together: one repo with the frontend, the server
    and shared types. **Decided: npm workspaces** (`client/`, `server/`, `shared/`),
    see `architecture.md`.
-3. Create an empty React + Vite TypeScript app with one screen.
+3. Create an empty React + Vite TypeScript app with one screen (`react-ts`
+   template; PWA is deferred to A2, tests to A4, no linter yet).
 4. Create an Express TypeScript server with one health route.
 5. Connect the frontend to the server.
 6. Push to GitHub and deploy to Vercel.
@@ -78,8 +79,6 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 - **MCP transport:** how the server is exposed, and how it is deployed (B8).
 - **Hosting fallback:** whether Vercel copes with long agent calls; if not, move
   only the server (phase B).
-- **TypeScript notes file:** suggested, not agreed. A short repo file that explains
-  each TypeScript concept as it is learned.
 
 ## Related documentation
 
