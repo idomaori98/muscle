@@ -1,0 +1,103 @@
+# Training App
+
+A mobile-first PWA for experienced strength-training lifters, with an AI coach
+agent that proposes plan changes for the user to approve. It is a portfolio
+project: the owner must understand every part well enough to explain it in an
+interview.
+
+Status: planning is done and **no code exists yet**. Everything in `docs/` is the
+agreed plan, not an implementation. The next milestone is A0 (repo and skeleton),
+and it starts only when the owner says so. Progress is tracked in
+`docs/implementation-plan.md`.
+
+Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project
+folder is not a git repo yet. The home directory is an old, unrelated repo:
+never commit there. A0 creates a new repo inside this folder.
+
+## Technology stack
+
+TypeScript end to end, React + Vite (PWA), Express + zod, PostgreSQL on Supabase
+with pgvector, Gemini (`@google/genai`) for chat and embeddings, our own JWT
+auth, and Vercel hosting. The reasons are in `docs/architecture.md`.
+
+## Development commands
+
+None yet. Add them here when A0 creates the project.
+
+## Working rules
+
+- Work in very small steps. Build one sub-step, explain it in Hebrew (the code,
+  the technology and why), then stop for the owner's review.
+- The owner chooses languages and technologies and shares in the architecture.
+  For each choice, give options with pros, cons and a recommendation.
+- TypeScript is new to the owner. Explain each TypeScript concept the first time
+  it appears, and start with basic types only.
+- Use git properly: one clear commit for each approved step. Never commit an
+  unapproved step.
+- Chat with the owner in Hebrew. Code, docs and the UI are in English.
+- Be descriptive. Explain what is being done and why, especially for setup,
+  config and external services.
+- Ask before decisions that are the owner's to make, and don't reopen a decision
+  they already made.
+
+## Architectural rules
+
+- Phase A (the app with no AI) comes before phase B (the agent).
+- Logging sets never depends on AI.
+- Progression rules are plain, tested code. The agent handles judgment calls.
+- The agent never changes data directly. Write tools only create proposals that
+  the user approves.
+- App data and RAG knowledge stay in separate schemas, with no links between them.
+
+## Documentation
+
+- Read only the docs relevant to the current task, on demand. Do not load the
+  whole `docs/` directory unless the task is a full project review.
+- For a feature task, first find the feature in `features-index.yaml`.
+- The code is the source of truth. If a doc conflicts with the code, fix the doc,
+  and flag any conflict with agreed requirements.
+
+### Index
+
+- `docs/product.md`: the product goals, principles, user flows and progression rule.
+- `docs/architecture.md`: the technology stack, data separation, alternatives
+  considered, and the reasons for each.
+- `docs/agent.md`: the agent's behavior, how tools, memory, RAG, skills and MCP fit,
+  and the agent design decisions.
+- `docs/data-model.md`: the conceptual entities, their relationships and the
+  queries the design must support. Tables are not designed yet.
+- `docs/implementation-plan.md`: the milestones and their order, progress, the A0
+  sub-steps, the post-v1 backlog and the pending decisions.
+- `features-index.yaml`: a machine-readable map of features with status, phase
+  and dependencies.
+
+### Maintenance (part of every task)
+
+Whenever you implement, modify, refactor, rename or remove functionality:
+
+1. Identify the affected documentation.
+2. Update the relevant Markdown files.
+3. Update `features-index.yaml` (status, docs, source files, endpoints, tests).
+4. Update this file if rules, commands, architecture or doc references changed.
+5. Remove obsolete information.
+6. Fix broken references and file paths.
+7. Create a doc when a new technical topic or significant feature appears.
+8. Make sure the docs reflect the final implementation.
+
+Do this within the same task, without being asked, and don't touch unrelated docs.
+
+Doc rules: one topic per file, 30–100 lines, in clear English, with relative
+paths, no line numbers, no large code snippets, and no speculative features.
+Explain why, not only how. Don't invent reasoning.
+
+### Before starting a task
+
+Read this file, check `features-index.yaml`, read only the relevant docs, inspect
+the relevant code, and identify dependencies and side effects.
+
+### Definition of done
+
+The work is complete and tested, the affected docs and `features-index.yaml` are
+in sync with the code, references are valid, and no obsolete docs remain in
+scope. End with a short summary: what changed, the source files, the docs
+updated, whether `features-index.yaml` changed, and the key decisions.

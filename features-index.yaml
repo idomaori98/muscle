@@ -1,0 +1,149 @@
+# Machine-readable map of the project's features.
+# Status values: planned, in_progress, implemented, deprecated.
+# Every feature below is planned (agreed on 2026-12-21). No code exists yet.
+# When a feature is built, add documentation, source_files, api_endpoints and tests.
+
+features:
+  - id: project-skeleton
+    name: Project Skeleton
+    description: Git repo, React + Vite frontend, Express server and first deploy.
+    status: planned
+    phase: A0
+    related_docs: [docs/architecture.md, docs/implementation-plan.md]
+    dependencies: []
+
+  - id: exercise-library
+    name: Exercise Library
+    description: Shared catalog of exercises with muscle and equipment data.
+    status: planned
+    phase: A1
+    related_docs: [docs/data-model.md]
+    dependencies: [project-skeleton]
+
+  - id: plan-form
+    name: Plan Builder Form
+    description: Create a training plan with days, exercises, sets and rep ranges.
+    status: planned
+    phase: A1
+    related_docs: [docs/product.md, docs/data-model.md]
+    dependencies: [exercise-library]
+
+  - id: workout-logging
+    name: Workout Logging
+    description: Log weight and reps for each set of today's workout.
+    status: planned
+    phase: A2
+    related_docs: [docs/product.md, docs/data-model.md]
+    dependencies: [plan-form]
+
+  - id: workout-history
+    name: History and Charts
+    description: Past workouts and per-exercise progress charts.
+    status: planned
+    phase: A3
+    related_docs: [docs/product.md, docs/data-model.md]
+    dependencies: [workout-logging]
+
+  - id: progression-engine
+    name: Progression Engine
+    description: Double progression rules in plain, tested code.
+    status: planned
+    phase: A4
+    related_docs: [docs/product.md, docs/data-model.md]
+    dependencies: [workout-logging]
+
+  - id: user-auth
+    name: Sign-up and Login
+    description: Own JWT auth, with each user seeing only their own data.
+    status: planned
+    phase: A5
+    related_docs: [docs/architecture.md, docs/data-model.md]
+    dependencies: [project-skeleton]
+
+  - id: user-profile
+    name: Onboarding Profile
+    description: Body weight, height, experience and current lifts.
+    status: planned
+    phase: A5
+    related_docs: [docs/product.md, docs/data-model.md]
+    dependencies: [user-auth]
+
+  - id: demo-account
+    name: Demo Account
+    description: Account with prepared workouts for interviewers.
+    status: planned
+    phase: A5
+    related_docs: [docs/product.md]
+    dependencies: [user-auth, workout-history]
+
+  - id: agent-workout-summary
+    name: Post-Workout Summary
+    description: First model call, a text summary after each workout.
+    status: planned
+    phase: B1
+    related_docs: [docs/agent.md]
+    dependencies: [workout-logging, progression-engine]
+
+  - id: agent-tools
+    name: Agent Tools and Proposals
+    description: Agent loop with read tools and approvable plan-change proposals.
+    status: planned
+    phase: B2
+    related_docs: [docs/agent.md]
+    dependencies: [agent-workout-summary]
+
+  - id: agent-chat
+    name: Agent Chat
+    description: Free chat with conversation history, including building a plan.
+    status: planned
+    phase: B3
+    related_docs: [docs/agent.md]
+    dependencies: [agent-tools]
+
+  - id: agent-memory
+    name: Agent Memory
+    description: Personal facts saved by the agent, with a screen to delete them.
+    status: planned
+    phase: B4
+    related_docs: [docs/agent.md]
+    dependencies: [agent-chat]
+
+  - id: rag-knowledge-docs
+    name: RAG on Knowledge Docs
+    description: Search over training-principle documents we write, with sources.
+    status: planned
+    phase: B5
+    related_docs: [docs/agent.md]
+    dependencies: [agent-tools]
+
+  - id: rag-exercise-search
+    name: RAG on Exercises and External Sources
+    description: Find similar exercises, then add licensed external sources.
+    status: planned
+    phase: B6
+    related_docs: [docs/agent.md]
+    dependencies: [rag-knowledge-docs, exercise-library]
+
+  - id: agent-skills
+    name: Agent Skills
+    description: Per-task instruction files loaded on demand.
+    status: planned
+    phase: B7
+    related_docs: [docs/agent.md]
+    dependencies: [agent-tools]
+
+  - id: mcp-server
+    name: MCP Server
+    description: The agent tools over MCP, for the in-app agent and Claude Desktop.
+    status: planned
+    phase: B8
+    related_docs: [docs/agent.md]
+    dependencies: [agent-tools]
+
+  - id: offline-support
+    name: Offline Support
+    description: Local storage and sync when the connection returns.
+    status: planned
+    phase: C1
+    related_docs: [docs/architecture.md, docs/data-model.md]
+    dependencies: [workout-logging]
