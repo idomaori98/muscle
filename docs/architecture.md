@@ -69,6 +69,12 @@ production build. All packages use ESM (`"type": "module"`), so there is one mod
 syntax across the repo. In `server/` this means relative imports need a `.js`
 extension.
 
+Client and server talk over CORS: in development they run on different origins
+(ports 5173 and 3001), so the server allows exactly one origin, `CLIENT_ORIGIN`
+(default `http://localhost:5173`). The client reads the API address from
+`VITE_API_URL` (default `http://localhost:3001`). Both variables are set per
+environment at deploy time (A0 step 6).
+
 Alternatives considered: plain sibling folders without workspaces (types would be
 imported by relative path or a tsconfig alias in both packages, which is brittle),
 and separate repos for client and server (no natural way to share types, and every

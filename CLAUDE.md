@@ -35,6 +35,9 @@ Run from the repo root (npm workspaces):
 - `npm run build -w @training/server`: compile with `tsc` into `server/dist`.
 - `npm run start -w @training/server`: run the compiled server.
 
+Environment variables (all optional in development): `PORT` and `CLIENT_ORIGIN` for the
+server, `VITE_API_URL` for the client.
+
 Tests and lint commands are added when those exist.
 
 ## Working rules
