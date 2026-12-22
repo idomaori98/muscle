@@ -1,7 +1,8 @@
 # Data Model
 
-> Status: concepts agreed in planning (2026-12-21). **No tables or columns are
-> designed yet.** Replace this with the real schema as it is built (A1 onward).
+> Status: concepts agreed in planning (2026-12-21). Only the `exercises` table exists
+> (A1). The other entities below are still conceptual. The code is the source of truth:
+> `server/src/schema.ts`.
 
 ## Purpose
 
@@ -35,6 +36,28 @@ The reasons are in `architecture.md`.
 - **Exercises** are shared by all users. Their embeddings sit next to each
   exercise, for similar-exercise search (B6).
 - **Knowledge documents** are split into chunks with embeddings (B5).
+
+## Tables built so far
+
+**`exercises`** (shared by all users): `id` (uuid), `slug` (unique, readable key such
+as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text array),
+`equipment`, `created_at`.
+
+- Muscle and equipment are plain text, not database enums. The allowed values live in
+  `server/src/exercise-options.ts` and are enforced by the server. Changing the list
+  is then a code change, with no migration. They move to `shared/` when the client
+  needs them.
+- The `slug` is the seed's upsert key. `npm run db:seed` loads about 58 exercises from
+  `server/src/seed/exercises.ts` and is safe to run again: existing rows keep their id,
+  which plans will reference.
+
+## Migrations
+
+The schema is TypeScript (`server/src/schema.ts`). After a change run
+`npm run db:generate -w @training/server` to write a SQL file into `server/drizzle/`,
+review it, then `npm run db:migrate -w @training/server` to apply it. The SQL files are
+committed, so the history of the schema is in git. `push` is not used because it leaves
+no history. Both commands run from the developer's machine against `DATABASE_URL`.
 
 ## Rules from planning
 

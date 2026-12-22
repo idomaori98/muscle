@@ -33,6 +33,9 @@ Run from the repo root (npm workspaces):
 - `npm run dev -w @training/server`: Express server with auto-restart (http://localhost:3001, `GET /health`).
 - `npm run build -w @training/server`: compile with `tsc` into `server/dist`.
 - `npm run start -w @training/server`: run the compiled server.
+- `npm run db:generate -w @training/server`: write a SQL migration from `server/src/schema.ts`.
+- `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
+- `npm run db:seed -w @training/server`: load the exercise library (safe to repeat).
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), and optional `PORT` and `CLIENT_ORIGIN` for the server and

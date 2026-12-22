@@ -23,7 +23,7 @@ the decisions that are still open.
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | New git repo inside the project folder, skeleton (React + Vite, Express), early deploy to Vercel so there is always a live link | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-2 done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-3 done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -57,8 +57,10 @@ confirmed; the line was removed (see `deployment.md`).
 ## Current state and next step
 
 - Everything is committed and pushed; nothing is half done.
-- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-2 are done;
-  next is sub-step 3, the `exercises` table and its first migration (see "A1 plan").
+- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-3 are done;
+  next is sub-step 4, `GET /exercises` (see "A1 plan"). The muscle and equipment lists
+  move from the server to `shared/` when the client needs them, which also needs a
+  decision on how `shared/` is built and deployed.
 
 ## A1 plan (started 2026-12-22)
 
@@ -68,8 +70,9 @@ Sub-steps, each reviewed by the owner before the next:
 
 1. Decisions: screens (provisional), tables, database access layer. Done.
 2. Connect to Supabase: create the project, environment variables, a DB health check.
-   Done locally (`GET /health/db` returns ok); `DATABASE_URL` is not yet set on Vercel.
-3. First schema: `exercises` table, first migration, seed data.
+   Done, locally and on Vercel (`GET /health/db` returns ok in both).
+3. First schema: `exercises` table, first migration, seed data. Done (58 exercises,
+   applied to the Supabase database; the owner reviews the seed list).
 4. Exercises API: `GET /exercises`, validated with zod.
 5. Exercise library screen: list, search, filters.
 6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
