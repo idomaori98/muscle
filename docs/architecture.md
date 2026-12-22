@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: agreed decisions (2026-12-21). Nothing is implemented yet. Update this
+> Status: agreed decisions (2026-12-21). Only the A0 skeleton is implemented. Update this
 > file as the code is written. The code becomes the source of truth.
 
 ## Purpose
@@ -91,3 +91,4 @@ API change would need two commits).
 - [product.md](product.md): the product and its flows.
 - [agent.md](agent.md): the agent design.
 - [data-model.md](data-model.md): the entities and the schemas.
+- [deployment.md](deployment.md): hosting and environment variables.

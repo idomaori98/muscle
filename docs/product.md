@@ -1,6 +1,6 @@
 # Product
 
-> Status: agreed plan (2026-12-21). No code exists yet.
+> Status: agreed plan (2026-12-21). Only the A0 skeleton exists; no product feature is built.
 
 ## Purpose
 

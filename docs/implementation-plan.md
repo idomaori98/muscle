@@ -41,23 +41,24 @@ the decisions that are still open.
 At the end of phase A there is a complete app that can be used and shown.
 The order may still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A0 sub-steps (all done)
+## A0 outcome (done 2026-12-22)
 
-1. Run `git init` inside the project folder, add `.gitignore` and a basic README,
-   and commit the existing docs.
-   The home directory is an old git repo that tracks unrelated projects, so don't use it.
-2. Decide the folder structure together: one repo with the frontend, the server
-   and shared types. **Decided: npm workspaces** (`client/`, `server/`, `shared/`),
-   see `architecture.md`.
-3. Create an empty React + Vite TypeScript app with one screen (`react-ts`
-   template; PWA is deferred to A2, tests to A4, no linter yet).
-4. Create an Express TypeScript server with one health route (`tsx` for
-   development, ESM; zod is added later, when there is input to validate).
-5. Connect the frontend to the server (CORS on the server, API address in an
-   env variable; the owner chose this over a Vite proxy). The screen shows the
-   result of `GET /health`.
-6. Push to GitHub and deploy to Vercel. Done: public repo `muscle`, two Vercel
-   projects, see `deployment.md`.
+Approved decisions, chosen by the owner (reasons in `architecture.md`, `deployment.md`):
+
+- npm workspaces: `client/`, `server/`, `shared/` (`shared/` is still empty).
+- Vite `react-ts` template. PWA is deferred to A2 and tests to A4.
+- Server development with `tsx`, ESM everywhere. zod comes when there is input to validate.
+- CORS, not a Vite proxy, between client and server. Addresses come from env variables.
+- Public GitHub repo `muscle`, and two Vercel projects (client and API) from it.
+
+Known issue: the cause of Vercel's type-check failure with `types: ["node"]` was not
+confirmed; the line was removed (see `deployment.md`).
+
+## Current state and next step
+
+- Everything is committed and pushed; nothing is half done.
+- Next is A1 (exercise library and plan form). It starts only when the owner says so,
+  and needs the table design and the screen list first (see pending decisions).
 
 ## After version 1 (agreed backlog, not scheduled)
 
@@ -75,6 +76,10 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 - **Auth details:** where the token is stored, and whether to support password
   reset and email verification, which need an email service (A5).
 - **Screens:** the list of screens and their contents. Not discussed yet.
+- **Linter:** none chosen. The template's `oxlint` was removed because it was not agreed.
+- **App name in code:** the owner called the app `muscle` and the repo uses it, but
+  the UI title, README heading and `@training/*` scope still say "Training App".
+  Whether to rename is not decided.
 - **Database tables:** exact tables and columns. See `data-model.md` (A1 onward).
 - **Gemini models:** which chat model and which embedding model (B1, B5).
 - **Usage limits:** limits on the demo account, to control AI cost (B1).
@@ -90,3 +95,4 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 - [architecture.md](architecture.md)
 - [agent.md](agent.md)
 - [data-model.md](data-model.md)
+- [deployment.md](deployment.md)

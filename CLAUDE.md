@@ -30,7 +30,6 @@ Run from the repo root (npm workspaces):
 - `npm install`: install all packages.
 - `npm run dev -w @training/client`: Vite dev server (http://localhost:5173).
 - `npm run build -w @training/client`: type-check with `tsc`, then build.
-
 - `npm run dev -w @training/server`: Express server with auto-restart (http://localhost:3001, `GET /health`).
 - `npm run build -w @training/server`: compile with `tsc` into `server/dist`.
 - `npm run start -w @training/server`: run the compiled server.
@@ -49,7 +48,9 @@ Tests and lint commands are added when those exist.
 - Do not explain TypeScript concepts unprompted. The owner asks when they want
   one (decided 2026-12-21). Still explain the code and the technology as usual.
 - Use git properly: one clear commit for each approved step. Never commit an
-  unapproved step.
+  unapproved step. Push only after the owner says yes (the GitHub repo is public).
+  Commits use the GitHub noreply email set in this repo's local git config; never
+  put a real email in the history.
 - Chat with the owner in Hebrew. Code, docs and the UI are in English.
 - Be descriptive. Explain what is being done and why, especially for setup,
   config and external services.
