@@ -15,6 +15,7 @@ This file records the technology choices and why each one was made.
 | Frontend | React + Vite, as a PWA | Familiar from earlier projects. A PWA gives a phone experience without native mobile development. |
 | Backend | Express + zod | Familiar, so TypeScript stays the only new piece. zod validates request data. |
 | Database | One PostgreSQL on Supabase, with pgvector | The data is relational. Embeddings live next to the data they describe. |
+| Database access | Drizzle ORM (decided 2026-12-22, A1) | The schema is TypeScript code and the types are derived from it, yet queries still read like SQL, so each one can be explained. It supports pgvector for B5 and B6. |
 | AI provider | Gemini, for chat and for embeddings | One provider and one key, a free tier, and already familiar. |
 | Agent mechanisms | Our own code on `@google/genai`, plus the official MCP SDK | The agent loop, RAG, memory and skill loading are built by hand, so every part can be explained. No agent framework. |
 | Auth | Our own, with JWT | Password hashing, token issuing and Express middleware. Details are decided in A5. |
@@ -43,6 +44,10 @@ in the app schema. Its embeddings are stored next to each exercise.
   relational, and the similar-exercise search would have to cross two databases.
   MongoDB already appears in an earlier project (Kioku), so Postgres adds a second
   kind of database to the CV.
+- **Plain `pg` with hand-written SQL, Prisma, `@supabase/supabase-js`:** rejected for
+  database access. `pg` means maintaining types and migrations by hand. Prisma is
+  heavier, hides more, and has weaker pgvector support. The Supabase client hides
+  the SQL and fits poorly with our own JWT auth.
 - **Supabase Auth:** recommended, but the owner chose to build auth with JWT, to learn it.
 - **Claude + Voyage:** recommended, but the owner chose Gemini for its single
   provider, free tier and familiarity.

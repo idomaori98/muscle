@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Planning is done (2026-12-21). A0 is done: a live skeleton exists. A1 is next.
+> Planning is done (2026-12-21). A0 is done: a live skeleton exists. A1 is in progress.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -23,7 +23,7 @@ the decisions that are still open.
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | New git repo inside the project folder, skeleton (React + Vite, Express), early deploy to Vercel so there is always a live link | done (2026-12-22) |
-| A1 | Exercise library and the plan form | not started |
+| A1 | Exercise library and the plan form | in progress (step 1 done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -57,8 +57,24 @@ confirmed; the line was removed (see `deployment.md`).
 ## Current state and next step
 
 - Everything is committed and pushed; nothing is half done.
-- Next is A1 (exercise library and plan form). It starts only when the owner says so,
-  and needs the table design and the screen list first (see pending decisions).
+- A1 (exercise library and plan form) started on 2026-12-22. Sub-step 1 is done;
+  next is sub-step 2, connecting to Supabase (see "A1 plan").
+
+## A1 plan (started 2026-12-22)
+
+Decided: Drizzle ORM for database access (reasons in `architecture.md`).
+
+Sub-steps, each reviewed by the owner before the next:
+
+1. Decisions: screens (provisional), tables, database access layer. Done.
+2. Connect to Supabase: create the project, environment variables, a DB health check.
+3. First schema: `exercises` table, first migration, seed data.
+4. Exercises API: `GET /exercises`, validated with zod.
+5. Exercise library screen: list, search, filters.
+6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
+7. Plans API: create, read, update.
+8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
+9. Close: update docs and `features-index.yaml`.
 
 ## After version 1 (agreed backlog, not scheduled)
 
@@ -75,7 +91,10 @@ confirmed; the line was removed (see `deployment.md`).
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
 - **Auth details:** where the token is stored, and whether to support password
   reset and email verification, which need an email service (A5).
-- **Screens:** the list of screens and their contents. Not discussed yet.
+- **Screens:** a provisional list exists (exercise library, my plans, plan editor,
+  bottom navigation). The owner expects to change screens often, based on feedback
+  and on aesthetics and usability, so the UI is kept easy to change: data layer and
+  API first, UI in thin layers on top. No screen is final.
 - **Linter:** none chosen. The template's `oxlint` was removed because it was not agreed.
 - **App name in code:** the owner called the app `muscle` and the repo uses it, but
   the UI title, README heading and `@training/*` scope still say "Training App".

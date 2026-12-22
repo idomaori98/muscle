@@ -17,9 +17,9 @@ features:
   - id: exercise-library
     name: Exercise Library
     description: Shared catalog of exercises with muscle and equipment data.
-    status: planned
+    status: in_progress
     phase: A1
-    related_docs: [docs/data-model.md]
+    related_docs: [docs/data-model.md, docs/implementation-plan.md]
     dependencies: [project-skeleton]
 
   - id: plan-form
