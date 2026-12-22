@@ -11,8 +11,8 @@ agreed plan, not an implementation. Progress is tracked in
 `docs/implementation-plan.md`.
 
 Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project
-folder is not a git repo yet. The home directory is an old, unrelated repo:
-never commit there. A0 creates a new repo inside this folder.
+folder is its own git repo (branch `main`). The home directory is an old,
+unrelated repo: never commit there.
 
 ## Technology stack
 
