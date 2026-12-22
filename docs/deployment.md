@@ -28,6 +28,13 @@ without touching the client. The cost is that each project must know the other's
 - Server (`muscle`): `CLIENT_ORIGIN` is the client's production URL, used by CORS.
   Use the stable production domain, not the per-deployment URL, which changes on
   every deploy. No trailing slash in either value.
+- Server (`muscle`): `DATABASE_URL` is Supabase's **Transaction pooler** connection
+  string (port 6543), which contains the database password. It is required: the server
+  stops at startup without it. Locally it lives in `server/.env` (git-ignored).
+  The pooler, not the direct connection, because on Vercel every function call may open
+  its own connection and Postgres limits them; the pooler shares a few real ones. In
+  Transaction mode prepared statements are unsupported, so the driver runs with
+  `prepare: false`. `GET /health/db` checks that the database is reachable.
 - A changed variable applies only to the next deployment: use Redeploy.
 
 ## How the server runs on Vercel

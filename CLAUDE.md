@@ -34,8 +34,9 @@ Run from the repo root (npm workspaces):
 - `npm run build -w @training/server`: compile with `tsc` into `server/dist`.
 - `npm run start -w @training/server`: run the compiled server.
 
-Environment variables (all optional in development): `PORT` and `CLIENT_ORIGIN` for the
-server, `VITE_API_URL` for the client.
+Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
+Transaction pooler string), and optional `PORT` and `CLIENT_ORIGIN` for the server and
+`VITE_API_URL` for the client. `GET /health/db` checks the database connection.
 
 Tests and lint commands are added when those exist.
 

@@ -1,5 +1,7 @@
 import cors from "cors";
+import { sql } from "drizzle-orm";
 import express from "express";
+import { db } from "./db.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -11,6 +13,17 @@ app.use(cors({ origin: clientOrigin }));
 // Used to check that the server is up (by us now, and by the host later).
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+// Checks that the database is reachable by running the simplest possible query.
+app.get("/health/db", async (_req, res) => {
+  try {
+    await db.execute(sql`select 1`);
+    res.json({ status: "ok" });
+  } catch (error) {
+    console.error("Database health check failed:", error);
+    res.status(503).json({ status: "error" });
+  }
 });
 
 app.listen(port, () => {
