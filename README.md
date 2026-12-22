@@ -3,7 +3,7 @@
 A mobile-first PWA for experienced strength-training lifters, with an AI coach
 that proposes plan changes for the user to approve.
 
-> Status: planning is done, implementation is starting (milestone A0).
+> Status: milestone A0 is done (skeleton and first deploy). Live: https://muscle-app-wheat.vercel.app
 
 ## Documentation
 
@@ -11,8 +11,13 @@ that proposes plan changes for the user to approve.
 - [Architecture](docs/architecture.md)
 - [Agent](docs/agent.md)
 - [Data model](docs/data-model.md)
+- [Deployment](docs/deployment.md)
 - [Implementation plan](docs/implementation-plan.md)
 
 ## Running the project
 
-Not available yet. Commands will be added as the skeleton is built.
+```bash
+npm install
+npm run dev -w @training/server   # http://localhost:3001
+npm run dev -w @training/client   # http://localhost:5173
+```

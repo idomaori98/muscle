@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Planning is done (2026-12-21). A0 is in progress; only the skeleton exists.
+> Planning is done (2026-12-21). A0 is done: a live skeleton exists. A1 is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -12,7 +12,7 @@ the decisions that are still open.
 
 - Each milestone is split into very small sub-steps. After each sub-step the owner
   reviews it before the next one starts.
-- The owner decides when coding starts. Do not begin A0 until they say so.
+- The owner decides when each milestone starts. Do not begin the next one (A1) until they say so.
 - **Verification in phase A:** demo each flow on a phone (or a browser in mobile
   mode), plus unit tests for the progression engine.
 - **Verification in phase B:** ask the agent a fixed set of questions. Check that
@@ -22,7 +22,7 @@ the decisions that are still open.
 
 | Id | Milestone | Progress |
 |---|---|---|
-| A0 | New git repo inside the project folder, skeleton (React + Vite, Express), early deploy to Vercel so there is always a live link | not started (**next**) |
+| A0 | New git repo inside the project folder, skeleton (React + Vite, Express), early deploy to Vercel so there is always a live link | done (2026-12-22) |
 | A1 | Exercise library and the plan form | not started |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
@@ -41,7 +41,7 @@ the decisions that are still open.
 At the end of phase A there is a complete app that can be used and shown.
 The order may still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A0 sub-steps (in progress: 1-4 done, 5 awaiting review)
+## A0 sub-steps (all done)
 
 1. Run `git init` inside the project folder, add `.gitignore` and a basic README,
    and commit the existing docs.
@@ -56,7 +56,8 @@ The order may still be discussed. Features per milestone: `../features-index.yam
 5. Connect the frontend to the server (CORS on the server, API address in an
    env variable; the owner chose this over a Vite proxy). The screen shows the
    result of `GET /health`.
-6. Push to GitHub and deploy to Vercel.
+6. Push to GitHub and deploy to Vercel. Done: public repo `muscle`, two Vercel
+   projects, see `deployment.md`.
 
 ## After version 1 (agreed backlog, not scheduled)
 

@@ -1,0 +1,50 @@
+# Deployment
+
+> Status: live since A0 (2026-12-22). The code is the source of truth.
+
+## Purpose
+
+This file records how the app is hosted, which settings matter, and the problems
+met on the first deploy.
+
+## Setup
+
+One GitHub repo (`idomaori98/muscle`, public) feeds two Vercel projects on the
+Hobby plan. Every push to `main` deploys both automatically.
+
+| Project | Root Directory | Preset | URL |
+|---|---|---|---|
+| `muscle` (API) | `server` | Express | https://muscle-seven.vercel.app |
+| `muscle-app` (client) | `client` | Vite | https://muscle-app-wheat.vercel.app |
+
+Two projects, not one, because client and server stay independent: separate
+environment variables, and the server can move to another host later (phase B)
+without touching the client. The cost is that each project must know the other's URL.
+
+## Environment variables
+
+- Client (`muscle-app`): `VITE_API_URL` is the API's production URL. Vite reads it at
+  build time, so changing it needs a new build.
+- Server (`muscle`): `CLIENT_ORIGIN` is the client's production URL, used by CORS.
+  Use the stable production domain, not the per-deployment URL, which changes on
+  every deploy. No trailing slash in either value.
+- A changed variable applies only to the next deployment: use Redeploy.
+
+## How the server runs on Vercel
+
+Vercel detects Express from `server/src/index.ts` and runs the default export as a
+function. The file keeps `app.listen` so local development still works.
+
+## Problems met
+
+- **TS2688 "Cannot find type definition file for 'node'":** Vercel runs its own
+  type-check after `npm run build`. With `"types": ["node"]` in the server tsconfig
+  it failed, although local `tsc` passed. Removing that line fixed it. The exact
+  cause on Vercel's side was not confirmed.
+- **Per-deployment URLs are protected** by Vercel Authentication and return a login
+  redirect. Only the production domains are public.
+
+## Related documentation
+
+- [architecture.md](architecture.md): the stack and the CORS decision.
+- [implementation-plan.md](implementation-plan.md): milestones.

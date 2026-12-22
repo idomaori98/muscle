@@ -5,8 +5,8 @@ agent that proposes plan changes for the user to approve. It is a portfolio
 project: the owner must understand every part well enough to explain it in an
 interview.
 
-Status: planning is done and A0 (repo and skeleton) is in progress: the repo,
-workspaces and the empty React client exist. Everything else in `docs/` is the
+Status: A0 (repo, skeleton and first deploy) is done: the app is live on Vercel
+(see `docs/deployment.md`). Everything beyond the skeleton in `docs/` is the
 agreed plan, not an implementation. Progress is tracked in
 `docs/implementation-plan.md`.
 
@@ -82,6 +82,8 @@ Tests and lint commands are added when those exist.
   and the agent design decisions.
 - `docs/data-model.md`: the conceptual entities, their relationships and the
   queries the design must support. Tables are not designed yet.
+- `docs/deployment.md`: hosting on Vercel, the two projects, environment variables
+  and the problems met on the first deploy.
 - `docs/implementation-plan.md`: the milestones and their order, progress, the A0
   sub-steps, the post-v1 backlog and the pending decisions.
 - `features-index.yaml`: a machine-readable map of features with status, phase
