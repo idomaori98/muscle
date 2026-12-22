@@ -16,3 +16,6 @@ app.get("/health", (_req, res) => {
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);
 });
+
+// Vercel imports the app from this file and runs it as a function.
+export default app;
