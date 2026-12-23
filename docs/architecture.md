@@ -115,6 +115,10 @@ API change would need two commits).
   `q`) live in the URL, so refresh, back and shared links keep them. The server's own
   filters in `GET /exercises` are not used by the client for now; they stay for when the
   library grows (for example with external sources).
+- Exercise photos are static files in `client/public/exercise-images/`. The API returns
+  their paths, and the client builds the URL from its own origin (`/<path>`). They are
+  lazy-loaded, 3:2 thumbnails in the list. They are not resized yet (about 65 KB each);
+  small thumbnails can be generated later if the list feels heavy on mobile data.
 - `client/vercel.json` rewrites every path to `index.html`. Without it, opening or
   refreshing a URL such as `/plans` on Vercel would return 404, because only
   `index.html` exists as a file.

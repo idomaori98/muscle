@@ -57,8 +57,8 @@ confirmed; the line was removed (see `deployment.md`).
 ## Current state and next step
 
 - Everything is committed and pushed; nothing is half done.
-- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4, 5a, 5b and 5c-1 are done; next is
-  5c-2, exercise images (see "A1 plan"). 5c-1 is not yet verified on Vercel.
+- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4, 5a, 5b, 5c-1 and 5c-2 are done; next is
+  6, the plan tables (see "A1 plan"). 5c-2 is not yet verified on Vercel.
 
 ## A1 plan (started 2026-12-22)
 
@@ -81,9 +81,10 @@ Sub-steps, each reviewed by the owner before the next:
    - 5c-1. The library screen: compact rows, search and filter chips (muscle, equipment),
      filtering in the browser, state in the URL. Done locally; not yet on Vercel.
    - 5c-2. Exercise images. Decided 2026-12-23: static images only, no animation or
-     video for now, from free-exercise-db (public domain, Unlicense). Needs a media
-     column per exercise (a list, so video can be added later), a migration, and a
-     check that every one of our exercises has a matching image.
+     video for now, from free-exercise-db (public domain, Unlicense). Done locally: 57
+     of 58 exercises have two photos (details in `data-model.md`); `images` column,
+     migration 0001 (already applied to the shared database), thumbnail in the list.
+     Not yet on Vercel.
 6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
 7. Plans API: create, read, update.
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.

@@ -18,5 +18,11 @@ export const exercises = pgTable("exercises", {
     .notNull()
     .default(sql`'{}'::text[]`),
   equipment: text("equipment").$type<Equipment>().notNull(),
+  // Paths of the exercise photos, relative to the client site (for example
+  // "exercise-images/pull-up/0.jpg"). Empty when the exercise has no photo.
+  images: text("images")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

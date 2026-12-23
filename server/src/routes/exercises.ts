@@ -38,6 +38,7 @@ exercisesRouter.get("/", async (req, res) => {
         primaryMuscle: exercises.primaryMuscle,
         secondaryMuscles: exercises.secondaryMuscles,
         equipment: exercises.equipment,
+        images: exercises.images,
       })
       .from(exercises)
       .where(

@@ -1,13 +1,35 @@
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { sql } from "drizzle-orm";
 import { db } from "../db.js";
 import { exercises } from "../schema.js";
 import { exerciseSeeds } from "./exercises.js";
 
+// The photos live in the client's public folder, one folder per exercise slug.
+const imagesRoot = fileURLToPath(
+  new URL("../../../client/public/exercise-images/", import.meta.url),
+);
+
+// The folder is the source of truth: an exercise has the photos that exist on disk.
+// Sorted, so 0.jpg (start position) comes before 1.jpg (end position).
+function imagesFor(slug: string): string[] {
+  try {
+    return readdirSync(`${imagesRoot}${slug}`)
+      .filter((file) => file.endsWith(".jpg"))
+      .sort()
+      .map((file) => `exercise-images/${slug}/${file}`);
+  } catch {
+    return [];
+  }
+}
+
+const rows = exerciseSeeds.map((seed) => ({ ...seed, images: imagesFor(seed.slug) }));
+
 // Upsert by slug: new exercises are inserted, existing ones are updated in place
 // (keeping their id), so running this again is always safe.
 await db
   .insert(exercises)
-  .values(exerciseSeeds)
+  .values(rows)
   .onConflictDoUpdate({
     target: exercises.slug,
     set: {
@@ -15,10 +37,12 @@ await db
       primaryMuscle: sql`excluded.primary_muscle`,
       secondaryMuscles: sql`excluded.secondary_muscles`,
       equipment: sql`excluded.equipment`,
+      images: sql`excluded.images`,
     },
   });
 
-console.log(`Seeded ${exerciseSeeds.length} exercises.`);
+const withImages = rows.filter((row) => row.images.length > 0).length;
+console.log(`Seeded ${rows.length} exercises, ${withImages} with images.`);
 
 // Close the connection pool, otherwise the script would never exit.
 await db.$client.end();

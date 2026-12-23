@@ -94,10 +94,24 @@ function LibraryScreen() {
         <ul className={styles.list}>
           {visible.map((exercise) => (
             <li key={exercise.id} className={styles.item}>
-              <span className={styles.name}>{exercise.name}</span>
-              <span className={screen.muted}>
-                {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
-              </span>
+              {/* The box is always drawn, so rows without a photo stay aligned. */}
+              <div className={styles.thumb}>
+                {exercise.images[0] && (
+                  <img
+                    src={`/${exercise.images[0]}`}
+                    alt=""
+                    width={96}
+                    height={64}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <div className={styles.text}>
+                <span className={styles.name}>{exercise.name}</span>
+                <span className={screen.muted}>
+                  {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
+                </span>
+              </div>
             </li>
           ))}
         </ul>

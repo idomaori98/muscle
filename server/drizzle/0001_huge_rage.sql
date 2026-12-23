@@ -1,0 +1,1 @@
+ALTER TABLE "exercises" ADD COLUMN "images" text[] DEFAULT '{}'::text[] NOT NULL;

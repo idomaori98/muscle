@@ -1,5 +1,7 @@
 import type { Equipment, Muscle } from "@training/shared";
 
+// `images` is not listed here: the seed script fills it from the files found in
+// client/public/exercise-images/<slug>/ (see run.ts).
 export interface ExerciseSeed {
   slug: string;
   name: string;

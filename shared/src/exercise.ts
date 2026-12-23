@@ -39,4 +39,6 @@ export interface Exercise {
   primaryMuscle: Muscle;
   secondaryMuscles: Muscle[];
   equipment: Equipment;
+  // Photo paths relative to the client site; empty if there is no photo.
+  images: string[];
 }

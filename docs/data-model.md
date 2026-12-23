@@ -41,7 +41,7 @@ The reasons are in `architecture.md`.
 
 **`exercises`** (shared by all users): `id` (uuid), `slug` (unique, readable key such
 as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text array),
-`equipment`, `created_at`.
+`equipment`, `images` (text array of photo paths, empty if none), `created_at`.
 
 - Muscle and equipment are plain text, not database enums. The allowed values live in
   `shared/src/exercise.ts` (`MUSCLES`, `EQUIPMENT`) and are enforced by the server.
@@ -50,6 +50,25 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 - The `slug` is the seed's upsert key. `npm run db:seed` loads about 58 exercises from
   `server/src/seed/exercises.ts` and is safe to run again: existing rows keep their id,
   which plans will reference.
+
+## Exercise photos
+
+Each exercise has up to two photos (start and end position). They come from the open
+dataset free-exercise-db (Unlicense, public domain), copied unchanged into
+`client/public/exercise-images/<slug>/0.jpg` and `1.jpg` (about 7.5 MB; the source is
+recorded in the `ATTRIBUTION.md` there). They live in the client, so Vercel serves them
+from its own origin and the installable app can cache them later. The database stores
+only the paths, relative to the client site. `npm run db:seed` fills `images` from the
+files that exist in that folder, so the folder is the single source of truth.
+
+57 of the 58 exercises have photos. Bulgarian Split Squat has none: the dataset only has
+a split squat without the raised rear foot, which is a different exercise. Nine use the
+photos of a close variant (our exercise: photo used): Machine Chest Press: Machine Bench
+Press; Cable Fly: Cable Crossover; Lat Pulldown: Wide-Grip Lat Pulldown; Dumbbell Row:
+One-Arm Dumbbell Row; Cable Lateral Raise: Cable Seated Lateral Raise; Reverse Pec Deck:
+Reverse Machine Flyes; Chest-Supported Row: Lying T-Bar Row; Walking Lunge: Dumbbell
+Lunges; Wrist Curl: Palms-Up Dumbbell Wrist Curl Over A Bench. Only photos for now; video
+or animation is not planned (the agent can explain how to perform an exercise later).
 
 ## Migrations
 

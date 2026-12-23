@@ -20,7 +20,7 @@ features:
     status: implemented
     phase: A1
     related_docs: [docs/architecture.md]
-    source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/src/screens/PlansScreen.tsx, client/vercel.json]
+    source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/public/exercise-images/, client/src/screens/PlansScreen.tsx, client/vercel.json]
     dependencies: [project-skeleton]
 
   - id: exercise-library

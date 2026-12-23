@@ -37,7 +37,7 @@ Run from the repo root (npm workspaces):
   `npm install`; run it again after editing `shared/`, or use `npm run dev -w @training/shared` to watch).
 - `npm run db:generate -w @training/server`: write a SQL migration from `server/src/schema.ts`.
 - `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
-- `npm run db:seed -w @training/server`: load the exercise library (safe to repeat).
+- `npm run db:seed -w @training/server`: load the exercise library and link its photos from `client/public/exercise-images/` (safe to repeat).
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), and optional `PORT` and `CLIENT_ORIGIN` for the server and
