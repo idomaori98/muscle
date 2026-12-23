@@ -1,7 +1,7 @@
 # Implementation Plan
 
 > Status as of 2026-12-23: A0 is done. A1 is in progress: steps 1-5 are done and live,
-> step 6 (plan tables) is committed and pushed, step 7 (plans API) is in progress (7a, 7b done).
+> step 6 (plan tables) is committed and pushed, step 7 (plans API) is in progress (7a, 7b, 7c done).
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -28,7 +28,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-6 done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-7 done locally) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -66,7 +66,7 @@ Step 6 is done:
 
 Remaining:
 
-7. Plans API: create, read, update (7a shared schemas, done; 7b create and read, done; 7c update).
+7. Plans API: create, read, update (7a shared schemas, 7b create and read, 7c update), all done locally. Not yet checked on Vercel.
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
 9. Close A1: update docs and `features-index.yaml`.
 
