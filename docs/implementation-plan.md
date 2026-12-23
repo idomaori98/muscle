@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-7 done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -72,9 +72,14 @@ preflight for `PUT` from the client's origin; there are no automated tests yet):
    schemas, 7b create and read, 7c update). Design in "Decisions for step 7" below and in
    `code-structure.md`.
 
+Step 8 is in progress (sub-steps in "Decisions for step 8"). 8a is done: the Plans list
+screen with its empty state and the three routes; `/plans/new` and `/plans/:id` show a
+placeholder editor. Checked in the browser at phone size, with the empty state against the
+live API and the list with a mocked response (no plans were created in the database).
+
 Remaining:
 
-8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
+8. Plan editor screen: days, exercises, sets, rep range, weight and weight step (8b-8e).
 9. Close A1: update docs and `features-index.yaml`.
 
 ## Approved decisions (A1)

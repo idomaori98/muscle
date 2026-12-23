@@ -67,6 +67,10 @@ API change would need two commits).
   `q`) live in the URL, so refresh, back and shared links keep them. The server's own
   filters in `GET /exercises` are not used by the client for now; they stay for when the
   library grows (for example with external sources).
+- The Plans screen lists the plans from `GET /plans` (query key `plans`), with an empty
+  state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
+  `/plans/new`; both routes show the plan editor screen, which is still a placeholder
+  (steps 8b-8e).
 - Exercise photos are static files in `client/public/exercise-images/`. The API returns
   their paths, and the client builds the URL from its own origin (`/<path>`). They are
   lazy-loaded, 3:2 thumbnails in the list. They are not resized yet (about 65 KB each);

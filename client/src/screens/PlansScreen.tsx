@@ -1,10 +1,62 @@
-import styles from "../components/Screen.module.css";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router";
+import { fetchPlans } from "../api.ts";
+import screen from "../components/Screen.module.css";
+import styles from "./PlansScreen.module.css";
 
 function PlansScreen() {
+  const { data, isPending, isError, refetch } = useQuery({
+    queryKey: ["plans"],
+    queryFn: fetchPlans,
+    retry: 1,
+  });
+
   return (
-    <main className={styles.screen}>
-      <h1>My plans</h1>
-      <p className={styles.muted}>Your training plans will appear here.</p>
+    <main className={screen.screen}>
+      <div className={styles.header}>
+        <h1>My plans</h1>
+        {/* With no plans, the empty state below has its own button. */}
+        {data && data.length > 0 && (
+          <Link to="/plans/new" className={styles.button}>
+            New plan
+          </Link>
+        )}
+      </div>
+
+      {isPending && <p className={screen.muted}>Loading…</p>}
+
+      {isError && (
+        <div>
+          <p>Could not load the plans.</p>
+          <button type="button" className={styles.buttonOutline} onClick={() => refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {data && data.length === 0 && (
+        <div className={styles.empty}>
+          <p className={screen.muted}>You have no plans yet.</p>
+          <Link to="/plans/new" className={styles.button}>
+            Create your first plan
+          </Link>
+        </div>
+      )}
+
+      {data && data.length > 0 && (
+        <ul className={styles.list}>
+          {data.map((plan) => (
+            <li key={plan.id}>
+              <Link to={`/plans/${plan.id}`} className={styles.item}>
+                <span className={styles.name}>{plan.name}</span>
+                <span className={screen.muted}>
+                  {plan.dayCount} {plan.dayCount === 1 ? "day" : "days"}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }
