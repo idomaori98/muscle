@@ -86,7 +86,7 @@ Tests and lint commands are added when those exist.
 - `docs/agent.md`: the agent's behavior, how tools, memory, RAG, skills and MCP fit,
   and the agent design decisions.
 - `docs/data-model.md`: the conceptual entities, their relationships and the
-  queries the design must support. Tables are not designed yet.
+  queries the design must support, the tables built so far, and the migration workflow.
 - `docs/deployment.md`: hosting on Vercel, the two projects, environment variables
   and the problems met on the first deploy.
 - `docs/implementation-plan.md`: the milestones and their order, progress, the A0

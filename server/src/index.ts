@@ -2,6 +2,7 @@ import cors from "cors";
 import { sql } from "drizzle-orm";
 import express from "express";
 import { db } from "./db.js";
+import { exercisesRouter } from "./routes/exercises.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -25,6 +26,8 @@ app.get("/health/db", async (_req, res) => {
     res.status(503).json({ status: "error" });
   }
 });
+
+app.use("/exercises", exercisesRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

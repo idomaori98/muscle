@@ -85,6 +85,20 @@ imported by relative path or a tsconfig alias in both packages, which is brittle
 and separate repos for client and server (no natural way to share types, and every
 API change would need two commits).
 
+## API conventions
+
+- Routes live in `server/src/routes/`, one router per area, mounted in `index.ts`.
+- Every input (query string now, request bodies later) is parsed with a zod schema
+  before it is used. The allowed values come from the same lists the database seed
+  uses, so there is one source of truth.
+- Invalid input returns `400` with `{ error, issues }`, where `issues` is zod's own
+  list. Unexpected failures return `500` with a generic message, and the details go to
+  the server log only.
+- `GET /exercises` accepts `muscle` (primary muscle only), `equipment` and `q` (a
+  name search), and returns `{ exercises: [...] }` sorted by name. There is no
+  pagination, because the library is about 60 rows. Search text is escaped, since
+  `ILIKE` treats `%` and `_` as wildcards.
+
 ## Constraints
 
 - The data model should make offline support (phase C) easy to add later.
