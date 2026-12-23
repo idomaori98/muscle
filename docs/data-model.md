@@ -67,15 +67,18 @@ photos of a close variant (our exercise: photo used): Machine Chest Press: Machi
 Press; Cable Fly: Cable Crossover; Lat Pulldown: Wide-Grip Lat Pulldown; Dumbbell Row:
 One-Arm Dumbbell Row; Cable Lateral Raise: Cable Seated Lateral Raise; Reverse Pec Deck:
 Reverse Machine Flyes; Chest-Supported Row: Lying T-Bar Row; Walking Lunge: Dumbbell
-Lunges; Wrist Curl: Palms-Up Dumbbell Wrist Curl Over A Bench. Only photos for now; video
-or animation is not planned (the agent can explain how to perform an exercise later).
+Lunges; Wrist Curl: Palms-Up Dumbbell Wrist Curl Over A Bench. No video or animation.
 
 ## Migrations
 
 The schema is TypeScript (`server/src/schema.ts`). After a change run
 `npm run db:generate -w @training/server` to write a SQL file into `server/drizzle/`,
 review it, then `npm run db:migrate -w @training/server` to apply it. The SQL files are
-committed, so the history of the schema is in git. `push` is not used because it leaves
+committed, so the history of the schema is in git.
+
+There is one database for development and production. So a migration is applied before
+the code that needs it is deployed, and it must be backward compatible with the code
+that is live at that moment: add columns (with a default) rather than rename or drop. `push` is not used because it leaves
 no history. Both commands run from the developer's machine against `DATABASE_URL`.
 
 ## Rules from planning

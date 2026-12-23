@@ -1,6 +1,7 @@
 # Product
 
-> Status: agreed plan (2026-12-21). Only the A0 skeleton exists; no product feature is built.
+> Status: agreed plan (2026-12-21). Built so far (A1): the exercise library screen. The
+> other flows below are still plans.
 
 ## Purpose
 
@@ -28,6 +29,9 @@ explain in depth in an interview.
 
 ## Main user flows
 
+0. Exercise library (built): browse the shared catalog, search by name, filter by
+   muscle and equipment, and see two photos per exercise. No video or animation for
+   now; a user who wants to know how to perform an exercise will ask the agent later.
 1. Onboarding profile: body weight, height, experience, current lifts.
 2. Create a plan with a form, or in a conversation with the agent.
 3. Today's workout: log weight and reps for each set in a few taps.

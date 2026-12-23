@@ -5,9 +5,10 @@ agent that proposes plan changes for the user to approve. It is a portfolio
 project: the owner must understand every part well enough to explain it in an
 interview.
 
-Status: A0 (repo, skeleton and first deploy) is done: the app is live on Vercel
-(see `docs/deployment.md`). Everything beyond the skeleton in `docs/` is the
-agreed plan, not an implementation. Progress is tracked in
+Status: A0 (skeleton and first deploy) is done and A1 is in progress: the exercise
+library (table, API, screen with photos) is live on Vercel (see `docs/deployment.md`);
+the plan tables and editor are next. Anything in `docs/` beyond that is the agreed plan,
+not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.
 
 Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project
@@ -85,14 +86,16 @@ Tests and lint commands are added when those exist.
 - `docs/product.md`: the product goals, principles, user flows and progression rule.
 - `docs/architecture.md`: the technology stack, data separation, alternatives
   considered, and the reasons for each.
+- `docs/code-structure.md`: the monorepo, the shared package and its build, the client
+  structure and the API conventions.
 - `docs/agent.md`: the agent's behavior, how tools, memory, RAG, skills and MCP fit,
   and the agent design decisions.
 - `docs/data-model.md`: the conceptual entities, their relationships and the
   queries the design must support, the tables built so far, and the migration workflow.
 - `docs/deployment.md`: hosting on Vercel, the two projects, environment variables
   and the problems met on the first deploy.
-- `docs/implementation-plan.md`: the milestones and their order, progress, the A0
-  sub-steps, the post-v1 backlog and the pending decisions.
+- `docs/implementation-plan.md`: the milestones and their order, progress, the A1
+  steps, approved decisions, open questions and the post-v1 backlog.
 - `features-index.yaml`: a machine-readable map of features with status, phase
   and dependencies.
 

@@ -19,17 +19,17 @@ features:
     description: Routing, bottom navigation, design tokens and the data-fetching setup of the client.
     status: implemented
     phase: A1
-    related_docs: [docs/architecture.md]
-    source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/public/exercise-images/, client/src/screens/PlansScreen.tsx, client/vercel.json]
+    related_docs: [docs/code-structure.md]
+    source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/src/screens/PlansScreen.tsx, client/vercel.json]
     dependencies: [project-skeleton]
 
   - id: exercise-library
     name: Exercise Library
-    description: Shared catalog of exercises with muscle and equipment data.
-    status: in_progress
+    description: Shared catalog of exercises with muscle, equipment and photos, and the library screen with search and filters.
+    status: implemented
     phase: A1
-    related_docs: [docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, shared/src/exercise.ts, shared/src/index.ts, shared/package.json, shared/tsconfig.json, client/src/api.ts, client/src/lib/labels.ts, client/src/components/FilterChips.tsx, client/src/screens/LibraryScreen.tsx, server/src/seed/exercises.ts, server/src/seed/run.ts, server/drizzle.config.ts, server/drizzle/, server/src/routes/exercises.ts]
+    related_docs: [docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
+    source_files: [server/src/schema.ts, shared/src/exercise.ts, shared/src/index.ts, shared/package.json, shared/tsconfig.json, client/src/api.ts, client/src/lib/labels.ts, client/src/components/FilterChips.tsx, client/src/screens/LibraryScreen.tsx, client/public/exercise-images/, server/src/seed/exercises.ts, server/src/seed/run.ts, server/drizzle.config.ts, server/drizzle/, server/src/routes/exercises.ts]
     api_endpoints: ["GET /exercises"]
     dependencies: [project-skeleton]
 

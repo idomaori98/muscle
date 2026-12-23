@@ -37,6 +37,11 @@ without touching the client. The cost is that each project must know the other's
   `prepare: false`. `GET /health/db` checks that the database is reachable.
 - A changed variable applies only to the next deployment: use Redeploy.
 
+The client project also needs `client/vercel.json`, which rewrites every path to
+`index.html`; otherwise opening `/plans` directly returns 404. Both builds compile
+`shared/` first (see `code-structure.md`). Secret values are typed by the owner in the
+Vercel dashboard and in `server/.env`, never by the assistant.
+
 ## How the server runs on Vercel
 
 Vercel detects Express from `server/src/index.ts` and runs the default export as a
