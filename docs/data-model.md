@@ -67,6 +67,7 @@ email and password columns, so no plan row has to change.
 - Deleting a user, plan or day cascades down. An exercise used in a plan cannot be deleted
   from the library (`RESTRICT`). Workout sets (A2) will reference `exercises` directly, so
   deleting a plan never erases history.
+- Days have no weekday: `position` orders them as a rotation (see `implementation-plan.md`).
 - `position` orders days and exercises. It is not unique, so reordering can update rows one
   by one.
 - Progression settings are plain columns. `working_weight` is null until the first workout.

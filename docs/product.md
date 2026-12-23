@@ -33,12 +33,18 @@ explain in depth in an interview.
    muscle and equipment, and see two photos per exercise. No video or animation for
    now; a user who wants to know how to perform an exercise will ask the agent later.
 1. Onboarding profile: body weight, height, experience, current lifts.
-2. Create a plan with a form, or in a conversation with the agent.
+2. Create a plan with a form, or in a conversation with the agent. The user chooses how
+   many training days (1 to 7) and how many exercises in each day; nothing is fixed.
+   Later, ready-made templates (for example A/B or full body) that the user can edit or
+   save as they are (backlog).
 3. Today's workout: log weight and reps for each set in a few taps.
 4. End of workout: the progression engine computes the next targets, and the
    agent summarizes and proposes changes.
 5. History and per-exercise progress charts.
-6. Chat with the agent, for example "my shoulder hurts, swap the exercise".
+6. Chat with the agent, for example "my shoulder hurts, swap the exercise". The agent
+   can also review the current plan against the user's history and data and suggest
+   changes, or build a whole plan from the library's exercises. Both are proposals: the
+   plan changes only after the user approves.
 7. Memory screen: see what the agent remembers about you, and delete it.
 
 ## Progression rule (double progression)

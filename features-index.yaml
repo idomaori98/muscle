@@ -39,8 +39,16 @@ features:
     status: in_progress
     phase: A1
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/src/default-user.ts, server/src/seed/run.ts, server/drizzle/0002_clever_wildside.sql]
+    source_files: [server/src/schema.ts, server/src/default-user.ts, server/src/seed/run.ts, server/drizzle/0002_clever_wildside.sql, shared/src/plan.ts]
     dependencies: [exercise-library]
+
+  - id: plan-templates
+    name: Plan Templates
+    description: Ready-made plans (such as A/B or full body) that the user can edit or save as they are. Post-v1 backlog.
+    status: planned
+    phase: post-v1
+    related_docs: [docs/product.md, docs/implementation-plan.md]
+    dependencies: [plan-form]
 
   - id: workout-logging
     name: Workout Logging
@@ -108,7 +116,7 @@ features:
 
   - id: agent-chat
     name: Agent Chat
-    description: Free chat with conversation history, including building a plan.
+    description: Free chat with conversation history, including building a plan, reviewing the current plan against the user's history and proposing a whole plan from the library (created on approval).
     status: planned
     phase: B3
     related_docs: [docs/agent.md]

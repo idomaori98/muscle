@@ -1,7 +1,8 @@
 # Implementation Plan
 
 > Status as of 2026-12-23: A0 is done. A1 is in progress: steps 1-5 are done and live,
-> step 6 (plan tables) is built and migrated, step 7 (plans API) is next. Update the progress column as milestones finish.
+> step 6 (plan tables) is committed and pushed, step 7 (plans API) is in progress (7a done).
+> Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -47,7 +48,7 @@ still be discussed. Features per milestone: `../features-index.yaml`.
 
 ## A1 steps
 
-Done and live (each verified on Vercel). Reasons are in `architecture.md`.
+Steps 1-5 are done and live (each verified on Vercel). Reasons are in `architecture.md`.
 
 1. Decisions on screens, tables and database access.
 2. Supabase connection and `GET /health/db`.
@@ -56,12 +57,16 @@ Done and live (each verified on Vercel). Reasons are in `architecture.md`.
 5. Exercise library screen: `shared/` package (5a), router, query cache and bottom
    navigation (5b), list with search and filters (5c-1), photos (5c-2).
 
+Step 6 is done:
+
 6. Plan tables: `users`, `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`
-   (details in `data-model.md`). Migrated; not yet deployed with code that uses them.
+   (details in `data-model.md`). Migration 0002 is applied to the shared database and the
+   seed creates the fixed user. No endpoint uses the tables yet. Not checked directly with
+   a query; the migration and the seed's insert into `users` both succeeded.
 
 Remaining:
 
-7. Plans API: create, read, update.
+7. Plans API: create, read, update (7a shared schemas, 7b create and read, 7c update).
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
 9. Close A1: update docs and `features-index.yaml`.
 
@@ -85,10 +90,28 @@ Remaining:
 - Integer `position` for order. Cascade down the plan tree, restrict on library exercises.
 - Progression settings as plain columns, `working_weight` nullable, weights `numeric`.
 
+## Decisions for step 7 (approved 2026-12-23)
+
+- The whole plan travels in one request: `POST /plans`, `GET /plans/:id` (nested days and
+  exercises), `PUT /plans/:id` (replace, in one transaction) and `GET /plans` (list). The
+  replace keeps no row ids; revisit (upsert by id) if the agent needs stable ids (B2).
+- The user decides the size: 1 to 7 days, and any number of exercises per day (at least
+  one). Limits are only sanity caps, set in the shared zod schema.
+- Days are a rotation in order (`position`), not tied to weekdays, so skipping Sunday and
+  training Monday needs no fix: the next workout is the next day in the rotation, and the
+  real date is stored on the workout (A2). An optional weekday hint can be added later as a
+  nullable column.
+- The client never sends `user_id`. One server function returns the current user
+  (`DEFAULT_USER_ID` now, the JWT in A5), and one save function copies it to every row.
+- Weights are numbers in JSON with at most two decimals; the server converts them to and
+  from the `numeric` strings in one place.
+- The zod schemas and `Plan` types live in `shared/`, so the editor (step 8) validates the
+  same way. Sub-steps: 7a shared schemas, 7b create and read, 7c update.
+
 ## Open questions
 
-Step 7 (plans API) is the next to design. Nothing below is decided; options and a
-recommendation are presented to the owner before any code.
+Nothing below is decided; options and a recommendation are presented to the owner
+before any code.
 
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
 - **Auth details:** where the token is stored, and whether to support password reset and
@@ -107,6 +130,8 @@ recommendation are presented to the owner before any code.
 ## After version 1 (agreed backlog, not scheduled)
 
 - Asking the agent how to perform an exercise (instead of showing video).
+- Ready-made plan templates (such as A/B or full body), which the user can edit or save
+  as they are.
 - Importing a plan by pasting free text, which the agent turns into a plan the user approves.
 - A weekly summary, RPE (how hard each set felt), a rest timer, a deload week and
   personal records.

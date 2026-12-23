@@ -7,7 +7,7 @@ interview.
 
 Status: A0 (skeleton and first deploy) is done and A1 is in progress: the exercise
 library (table, API, screen with photos) is live on Vercel (see `docs/deployment.md`);
-the plan tables and editor are next. Anything in `docs/` beyond that is the agreed plan,
+the plan tables (`users`, `plans`, `plan_days`, `planned_exercises`) exist, and the plans API and editor are next. Anything in `docs/` beyond that is the agreed plan,
 not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.
 
@@ -38,7 +38,7 @@ Run from the repo root (npm workspaces):
   `npm install`; run it again after editing `shared/`, or use `npm run dev -w @training/shared` to watch).
 - `npm run db:generate -w @training/server`: write a SQL migration from `server/src/schema.ts`.
 - `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
-- `npm run db:seed -w @training/server`: load the exercise library and link its photos from `client/public/exercise-images/` (safe to repeat).
+- `npm run db:seed -w @training/server`: load the exercise library, link its photos from `client/public/exercise-images/`, and create the fixed default user (safe to repeat).
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), and optional `PORT` and `CLIENT_ORIGIN` for the server and

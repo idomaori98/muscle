@@ -14,7 +14,8 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `client/` (`@training/client`): the React + Vite PWA.
 - `server/` (`@training/server`): the Express API.
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
-  equipment lists and the `Exercise` type. Later: zod schemas.
+  equipment lists, the `Exercise` type, and the plan zod schemas and types (`plan.ts`).
+  The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 
 npm links the packages to each other, so both sides can write

@@ -16,7 +16,9 @@ never changes data on its own.
 
 ## What it does and doesn't do
 
-- **Does:** build a plan in conversation, summarize workouts, explain the
+- **Does:** build a plan in conversation, review the plan against the user's history
+  and propose changes, propose a whole new plan from the library's exercises (it is
+  created only on approval), summarize workouts, explain the
   progression engine's results, handle stalls and chat requests, and swap an
   exercise for a similar one from the library.
 - **Doesn't:** save a change without approval, compute what plain code can
