@@ -1,7 +1,7 @@
 # Implementation Plan
 
 > Status as of 2026-12-23: A0 is done. A1 is in progress: steps 1-5 are done and live,
-> step 6 (plan tables) is next. Update the progress column as milestones finish.
+> step 6 (plan tables) is built and migrated, step 7 (plans API) is next. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -27,7 +27,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-5 done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-6 done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -56,9 +56,11 @@ Done and live (each verified on Vercel). Reasons are in `architecture.md`.
 5. Exercise library screen: `shared/` package (5a), router, query cache and bottom
    navigation (5b), list with search and filters (5c-1), photos (5c-2).
 
+6. Plan tables: `users`, `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`
+   (details in `data-model.md`). Migrated; not yet deployed with code that uses them.
+
 Remaining:
 
-6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
 7. Plans API: create, read, update.
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
 9. Close A1: update docs and `features-index.yaml`.
@@ -77,16 +79,17 @@ Remaining:
 - The screen list is provisional and expected to change often. Keep the UI a thin layer
   over the data and the API.
 
+## Decisions for step 6 (approved 2026-12-23)
+
+- A `users` table now, with one fixed seeded user, instead of a bare uuid or a string.
+- Integer `position` for order. Cascade down the plan tree, restrict on library exercises.
+- Progression settings as plain columns, `working_weight` nullable, weights `numeric`.
+
 ## Open questions
 
-Step 6 is the next to design. Nothing below is decided; options and a recommendation
-are presented to the owner before any code.
+Step 7 (plans API) is the next to design. Nothing below is decided; options and a
+recommendation are presented to the owner before any code.
 
-- What `user_id` holds before sign-up exists (A5), and how it later maps to real users.
-- How day and exercise order are stored, and what happens to children when a plan or
-  day is deleted.
-- How the progression settings (sets, rep range, working weight, weight step) are
-  stored on a planned exercise.
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
 - **Auth details:** where the token is stored, and whether to support password reset and
   email verification, which need an email service (A5).

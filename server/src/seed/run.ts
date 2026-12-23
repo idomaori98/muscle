@@ -2,7 +2,8 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { sql } from "drizzle-orm";
 import { db } from "../db.js";
-import { exercises } from "../schema.js";
+import { DEFAULT_USER_ID } from "../default-user.js";
+import { exercises, users } from "../schema.js";
 import { exerciseSeeds } from "./exercises.js";
 
 // The photos live in the client's public folder, one folder per exercise slug.
@@ -43,6 +44,10 @@ await db
 
 const withImages = rows.filter((row) => row.images.length > 0).length;
 console.log(`Seeded ${rows.length} exercises, ${withImages} with images.`);
+
+// The fixed user that owns all plans until sign-up exists. Re-running does nothing.
+await db.insert(users).values({ id: DEFAULT_USER_ID }).onConflictDoNothing();
+console.log("Ensured the default user.");
 
 // Close the connection pool, otherwise the script would never exit.
 await db.$client.end();

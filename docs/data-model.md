@@ -1,7 +1,7 @@
 # Data Model
 
-> Status: concepts agreed in planning (2026-12-21). Only the `exercises` table exists
-> (A1). The other entities below are still conceptual. The code is the source of truth:
+> Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
+> exist (A1). The other entities below are still conceptual. The code is the source of truth:
 > `server/src/schema.ts`.
 
 ## Purpose
@@ -50,6 +50,28 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 - The `slug` is the seed's upsert key. `npm run db:seed` loads about 58 exercises from
   `server/src/seed/exercises.ts` and is safe to run again: existing rows keep their id,
   which plans will reference.
+
+## Users and plan tables
+
+**`users`**: `id`, `created_at`. Before sign-up (A5) there is one fixed row
+(`DEFAULT_USER_ID` in `server/src/default-user.ts`), created by `npm run db:seed`. A5 adds
+email and password columns, so no plan row has to change.
+
+**`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
+→ **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,
+`rep_max`, `working_weight`, `weight_step`).
+
+- Every row carries `user_id`, even children whose owner follows from the parent. This keeps
+  "this user's rows" queries simple and eases offline sync (C1); the API must keep the
+  child's `user_id` equal to the parent's.
+- Deleting a user, plan or day cascades down. An exercise used in a plan cannot be deleted
+  from the library (`RESTRICT`). Workout sets (A2) will reference `exercises` directly, so
+  deleting a plan never erases history.
+- `position` orders days and exercises. It is not unique, so reordering can update rows one
+  by one.
+- Progression settings are plain columns. `working_weight` is null until the first workout.
+  Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.
+  Check constraints: `sets > 0` and `0 < rep_min <= rep_max`.
 
 ## Exercise photos
 
