@@ -13,6 +13,7 @@ This file records the technology choices and why each one was made.
 |---|---|---|
 | Language | TypeScript end to end | Builds on known JS, Node, React and Vite. One new thing (the language), and the frontend and server share types. |
 | Frontend | React + Vite, as a PWA | Familiar from earlier projects. A PWA gives a phone experience without native mobile development. |
+| Client libraries | React Router, TanStack Query, plain CSS (decided 2026-12-23, A1) | Router: every screen has a URL, so the back button and links work, and it drives the bottom navigation. TanStack Query: caching, loading and error states and request cancellation for the many screens that fetch data. CSS variables plus CSS Modules: the look is changed in one tokens file, with no extra tool to explain. |
 | Backend | Express + zod | Familiar, so TypeScript stays the only new piece. zod validates request data. |
 | Database | One PostgreSQL on Supabase, with pgvector | The data is relational. Embeddings live next to the data they describe. |
 | Database access | Drizzle ORM (decided 2026-12-22, A1) | The schema is TypeScript code and the types are derived from it, yet queries still read like SQL, so each one can be explained. It supports pgvector for B5 and B6. |
@@ -95,6 +96,18 @@ Alternatives considered: plain sibling folders without workspaces (types would b
 imported by relative path or a tsconfig alias in both packages, which is brittle),
 and separate repos for client and server (no natural way to share types, and every
 API change would need two commits).
+
+## Client structure
+
+- `client/src/App.tsx` holds the route table (URL to screen); `main.tsx` sets up the
+  router and the query cache.
+- Screens are in `client/src/screens/`, shared pieces in `client/src/components/`.
+- The look is controlled by CSS variables in `client/src/index.css` (colors, spacing,
+  radius). Each component has its own CSS Module. The screen list is provisional, so a
+  screen should stay a thin layer over the data and the API.
+- `client/vercel.json` rewrites every path to `index.html`. Without it, opening or
+  refreshing a URL such as `/plans` on Vercel would return 404, because only
+  `index.html` exists as a file.
 
 ## API conventions
 

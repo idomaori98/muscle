@@ -57,8 +57,8 @@ confirmed; the line was removed (see `deployment.md`).
 ## Current state and next step
 
 - Everything is committed and pushed; nothing is half done.
-- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4 are done and sub-step 5a
-  is built (not yet committed or verified on Vercel); next is 5b (see "A1 plan").
+- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4, 5a and 5b are done; next is
+  5c, the library screen (see "A1 plan"). 5b is not yet verified on Vercel.
 
 ## A1 plan (started 2026-12-22)
 
@@ -75,8 +75,9 @@ Sub-steps, each reviewed by the owner before the next:
    `equipment` and `q`; tested locally with curl; not yet on Vercel).
 5. Exercise library screen, in three parts (decided 2026-12-23: React Router, TanStack
    Query, plain CSS with CSS variables and CSS Modules):
-   - 5a. `shared/` as a compiled package with the types and lists. Done locally.
+   - 5a. `shared/` as a compiled package with the types and lists. Done, verified on Vercel.
    - 5b. Install React Router and TanStack Query; bottom navigation and empty screens.
+     Done locally (checked in a mobile-size browser); not yet verified on Vercel.
    - 5c. The library screen: list, search, filters.
 6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
 7. Plans API: create, read, update.

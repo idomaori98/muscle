@@ -19,7 +19,7 @@ unrelated repo: never commit there.
 Layout: an npm workspaces monorepo with `client/`, `server/` and `shared/`
 (see `docs/architecture.md`).
 
-TypeScript end to end, React + Vite (PWA), Express + zod, PostgreSQL on Supabase
+TypeScript end to end, React + Vite (PWA) with React Router and TanStack Query, Express + zod, PostgreSQL on Supabase
 with pgvector, Gemini (`@google/genai`) for chat and embeddings, our own JWT
 auth, and Vercel hosting. The reasons are in `docs/architecture.md`.
 

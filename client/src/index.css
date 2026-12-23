@@ -1,6 +1,25 @@
+/* Design tokens: the whole look of the app is controlled from these variables.
+   To restyle (colors, spacing, radius), change them here and nowhere else. */
+:root {
+  --color-bg: #111;
+  --color-surface: #1c1c1e;
+  --color-border: #2c2c2e;
+  --color-text: #f5f5f5;
+  --color-text-muted: #9a9aa0;
+  --color-accent: #ff7a1a;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+
+  --radius: 0.75rem;
+  --nav-height: 3.5rem;
+}
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
-  background: #111;
-  color: #f5f5f5;
+  background: var(--color-bg);
+  color: var(--color-text);
 }

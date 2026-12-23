@@ -14,6 +14,15 @@ features:
     api_endpoints: ["GET /health", "GET /health/db"]
     dependencies: []
 
+  - id: app-shell
+    name: App Shell and Navigation
+    description: Routing, bottom navigation, design tokens and the data-fetching setup of the client.
+    status: implemented
+    phase: A1
+    related_docs: [docs/architecture.md]
+    source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/src/screens/PlansScreen.tsx, client/vercel.json]
+    dependencies: [project-skeleton]
+
   - id: exercise-library
     name: Exercise Library
     description: Shared catalog of exercises with muscle and equipment data.

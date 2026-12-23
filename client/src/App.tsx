@@ -1,24 +1,20 @@
-import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
+import BottomNav from "./components/BottomNav.tsx";
+import LibraryScreen from "./screens/LibraryScreen.tsx";
+import PlansScreen from "./screens/PlansScreen.tsx";
 
-// Where the API lives. Set VITE_API_URL to override it (e.g. in production).
-const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
-
+// The list of screens (URL -> screen). Adding or moving a screen is a change here.
 function App() {
-  const [serverStatus, setServerStatus] = useState("checking...");
-
-  useEffect(() => {
-    fetch(`${apiUrl}/health`)
-      .then((res) => res.json())
-      .then((data) => setServerStatus(data.status))
-      .catch(() => setServerStatus("unreachable"));
-  }, []);
-
   return (
-    <main style={{ padding: "2rem 1rem" }}>
-      <h1>Training App</h1>
-      <p>Log your sets. Get coached.</p>
-      <p>Server: {serverStatus}</p>
-    </main>
+    <>
+      <Routes>
+        <Route path="/" element={<Navigate to="/library" replace />} />
+        <Route path="/library" element={<LibraryScreen />} />
+        <Route path="/plans" element={<PlansScreen />} />
+        <Route path="*" element={<Navigate to="/library" replace />} />
+      </Routes>
+      <BottomNav />
+    </>
   );
 }
 

@@ -1,0 +1,9 @@
+/* Shared page layout. The bottom padding leaves room for the fixed navigation bar. */
+.screen {
+  padding: var(--space-4) var(--space-3)
+    calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-4));
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
