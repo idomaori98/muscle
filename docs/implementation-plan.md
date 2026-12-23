@@ -65,9 +65,15 @@ Step 6 is done:
    seed creates the fixed user. No endpoint uses the tables yet. Not checked directly with
    a query; the migration and the seed's insert into `users` both succeeded.
 
+Step 7 is done and verified on the live API (checked with `curl`, including the CORS
+preflight for `PUT` from the client's origin; there are no automated tests yet):
+
+7. Plans API: `GET /plans`, `GET /plans/:id`, `POST /plans`, `PUT /plans/:id` (7a shared
+   schemas, 7b create and read, 7c update). Design in "Decisions for step 7" below and in
+   `code-structure.md`.
+
 Remaining:
 
-7. Plans API: create, read, update (7a shared schemas, 7b create and read, 7c update), all done and verified on Vercel.
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
 9. Close A1: update docs and `features-index.yaml`.
 
@@ -109,11 +115,41 @@ Remaining:
 - The zod schemas and `Plan` types live in `shared/`, so the editor (step 8) validates the
   same way. Sub-steps: 7a shared schemas, 7b create and read, 7c update.
 
+## Decisions for step 8 (approved 2026-12-23)
+
+- **Screen flow:** one editor screen with a tab strip at the top (Day 1, Day 2, ...) and
+  only the selected day shown. The whole plan is one form state and one save, matching the
+  one-request API. Chosen over one long form (too long on a phone) and a wizard (slow for
+  an experienced lifter who only edits one set).
+- **Picking an exercise:** "Add exercise" opens a bottom sheet with the library's search
+  and filters, and closing it returns to the same editor. Chosen over a separate screen
+  because the form state stays alive in one screen and the library components can be
+  reused.
+- **Reordering:** up and down arrow buttons for days and for exercises, which swap a
+  neighbour in the array. Chosen over drag and drop (an extra dependency, and touch drag
+  clashes with scrolling). Order is only array order, so drag can be added later without
+  changing the data.
+- **Entry and empty state:** the Plans screen lists the plans from `GET /plans` (name and
+  day count). Tapping one opens the editor at `/plans/:id`; a "New plan" button opens an
+  empty editor at `/plans/new`. With no plans, an empty state offers "Create your first
+  plan". Which plan is "active" is not decided; it is needed only in A2.
+- **Sub-steps:** 8a Plans list screen and routes; 8b editor shell (load, plan name, day
+  tabs, add, remove and move days); 8c exercises in a day (bottom sheet picker, remove and
+  move); 8d exercise fields (sets, rep range, weight, weight step) with the shared zod
+  validation; 8e save (`POST` or `PUT`), errors, and return to the list.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
+- **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
+  and when to add it is not decided.
+- **`working_weight` and whole-plan replace (A4):** `PUT` replaces the whole plan with what
+  the editor sends. When the progression engine starts changing `working_weight`, an editor
+  that saved a stale value could overwrite it, and replacing gives days and exercises new
+  ids. Whether to switch to an upsert by id or keep progression state elsewhere is not
+  decided; revisit it at A4 or when the agent needs stable ids (B2).
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
 - **Auth details:** where the token is stored, and whether to support password reset and
   email verification, which need an email service (A5).
