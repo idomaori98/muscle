@@ -62,8 +62,9 @@ email and password columns, so no plan row has to change.
 `rep_max`, `working_weight`, `weight_step`).
 
 - Every row carries `user_id`, even children whose owner follows from the parent. This keeps
-  "this user's rows" queries simple and eases offline sync (C1); the API must keep the
-  child's `user_id` equal to the parent's.
+  "this user's rows" queries simple and eases offline sync (C1); the API keeps the
+  child's `user_id` equal to the parent's by copying one value to every row on save
+  (`createPlan` in `server/src/plan-store.ts`).
 - Deleting a user, plan or day cascades down. An exercise used in a plan cannot be deleted
   from the library (`RESTRICT`). Workout sets (A2) will reference `exercises` directly, so
   deleting a plan never erases history.

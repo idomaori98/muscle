@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import express from "express";
 import { db } from "./db.js";
 import { exercisesRouter } from "./routes/exercises.js";
+import { plansRouter } from "./routes/plans.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -10,6 +11,9 @@ const port = Number(process.env.PORT) || 3001;
 const clientOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
 app.use(cors({ origin: clientOrigin }));
+// Parses JSON request bodies into `req.body` (needed by POST /plans). Without it,
+// `req.body` is undefined.
+app.use(express.json());
 
 // Used to check that the server is up (by us now, and by the host later).
 app.get("/health", (_req, res) => {
@@ -28,6 +32,7 @@ app.get("/health/db", async (_req, res) => {
 });
 
 app.use("/exercises", exercisesRouter);
+app.use("/plans", plansRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

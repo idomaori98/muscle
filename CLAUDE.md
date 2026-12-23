@@ -7,7 +7,7 @@ interview.
 
 Status: A0 (skeleton and first deploy) is done and A1 is in progress: the exercise
 library (table, API, screen with photos) is live on Vercel (see `docs/deployment.md`);
-the plan tables (`users`, `plans`, `plan_days`, `planned_exercises`) exist, and the plans API and editor are next. Anything in `docs/` beyond that is the agreed plan,
+the plan tables (`users`, `plans`, `plan_days`, `planned_exercises`) exist, and `POST /plans`, `GET /plans` and `GET /plans/:id` exist (update and the editor are next). Anything in `docs/` beyond that is the agreed plan,
 not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.
 

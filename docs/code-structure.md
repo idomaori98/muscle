@@ -84,6 +84,14 @@ API change would need two commits).
 - Invalid input returns `400` with `{ error, issues }`, where `issues` is zod's own
   list. Unexpected failures return `500` with a generic message, and the details go to
   the server log only.
+- - Plans: `GET /plans` (list: id, name, day count), `GET /plans/:id` (one nested plan) and
+  `POST /plans` (create from one nested body, `201`). Routes are thin; reading and writing
+  the plan tables is in `server/src/plan-store.ts`, so the update and the agent can reuse it.
+  The body is parsed with the shared `planInputSchema`; unknown exercise ids return `400`,
+  an unknown or foreign plan `404`. `express.json()` parses request bodies.
+- The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
+  from the body. Every plan query filters by it. New plans get ids generated in the server,
+  and the whole plan is saved in one transaction.
 - `GET /exercises` accepts `muscle` (primary muscle only), `equipment` and `q` (a
   name search), and returns `{ exercises: [...] }` sorted by name. There is no
   pagination, because the library is about 60 rows. Search text is escaped, since
