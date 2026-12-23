@@ -57,8 +57,8 @@ confirmed; the line was removed (see `deployment.md`).
 ## Current state and next step
 
 - Everything is committed and pushed; nothing is half done.
-- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4, 5a and 5b are done; next is
-  5c, the library screen (see "A1 plan"). 5b is not yet verified on Vercel.
+- A1 (exercise library and plan form) started on 2026-12-22. Sub-steps 1-4, 5a, 5b and 5c-1 are done; next is
+  5c-2, exercise images (see "A1 plan"). 5c-1 is not yet verified on Vercel.
 
 ## A1 plan (started 2026-12-22)
 
@@ -78,7 +78,12 @@ Sub-steps, each reviewed by the owner before the next:
    - 5a. `shared/` as a compiled package with the types and lists. Done, verified on Vercel.
    - 5b. Install React Router and TanStack Query; bottom navigation and empty screens.
      Done locally (checked in a mobile-size browser); not yet verified on Vercel.
-   - 5c. The library screen: list, search, filters.
+   - 5c-1. The library screen: compact rows, search and filter chips (muscle, equipment),
+     filtering in the browser, state in the URL. Done locally; not yet on Vercel.
+   - 5c-2. Exercise images. Decided 2026-12-23: static images only, no animation or
+     video for now, from free-exercise-db (public domain, Unlicense). Needs a media
+     column per exercise (a list, so video can be added later), a migration, and a
+     check that every one of our exercises has a matching image.
 6. Plan tables: `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`.
 7. Plans API: create, read, update.
 8. Plan editor screen: days, exercises, sets, rep range, weight and weight step.
@@ -86,6 +91,7 @@ Sub-steps, each reviewed by the owner before the next:
 
 ## After version 1 (agreed backlog, not scheduled)
 
+- Asking the agent how to perform an exercise (instead of showing video).
 - Importing a plan by pasting free text, which the agent turns into a plan the user approves.
 - A weekly summary.
 - RPE (rating how hard each set felt).

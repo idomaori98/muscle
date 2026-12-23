@@ -88,6 +88,11 @@ output. The server and client builds run `tsc -b` with a project reference to
 sees the server or client folder. The root `postinstall` also builds it after every
 `npm install`, so local development works without extra steps. After editing `shared/`,
 run `npm run build -w @training/shared` (or `npm run dev -w @training/shared` to watch).
+A project that imports `@training/shared` must list it under `references` in its own
+tsconfig (the client puts it in `tsconfig.app.json`). TypeScript 7 builds projects in
+parallel, so a reference only on the outer "solution" file does not order the build,
+and a clean build failed because the app was checked before `shared/dist` existed.
+Each `tsBuildInfoFile` is kept inside `dist/`, so deleting `dist` also forces a rebuild.
 We compile it, instead of importing its TypeScript source directly, because the
 server's production build and Vercel's function bundler expect plain JavaScript from
 packages in `node_modules`.
@@ -105,6 +110,11 @@ API change would need two commits).
 - The look is controlled by CSS variables in `client/src/index.css` (colors, spacing,
   radius). Each component has its own CSS Module. The screen list is provisional, so a
   screen should stay a thin layer over the data and the API.
+- The Library screen fetches the whole exercise list once (`client/src/api.ts`, cached
+  by TanStack Query) and filters it in the browser. The filters (`muscle`, `equipment`,
+  `q`) live in the URL, so refresh, back and shared links keep them. The server's own
+  filters in `GET /exercises` are not used by the client for now; they stay for when the
+  library grows (for example with external sources).
 - `client/vercel.json` rewrites every path to `index.html`. Without it, opening or
   refreshing a URL such as `/plans` on Vercel would return 404, because only
   `index.html` exists as a file.

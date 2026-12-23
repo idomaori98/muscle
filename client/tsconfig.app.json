@@ -22,5 +22,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // The app imports @training/shared, so it must be built after it.
+  "references": [{ "path": "../shared" }]
 }
