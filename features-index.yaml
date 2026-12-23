@@ -20,7 +20,7 @@ features:
     status: in_progress
     phase: A1
     related_docs: [docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/src/exercise-options.ts, server/src/seed/exercises.ts, server/src/seed/run.ts, server/drizzle.config.ts, server/drizzle/, server/src/routes/exercises.ts]
+    source_files: [server/src/schema.ts, shared/src/exercise.ts, shared/src/index.ts, shared/package.json, shared/tsconfig.json, server/src/seed/exercises.ts, server/src/seed/run.ts, server/drizzle.config.ts, server/drizzle/, server/src/routes/exercises.ts]
     api_endpoints: ["GET /exercises"]
     dependencies: [project-skeleton]
 

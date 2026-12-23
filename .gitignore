@@ -4,6 +4,7 @@ node_modules/
 # Build output
 dist/
 build/
+*.tsbuildinfo
 .vercel/
 
 # Environment variables and secrets (API keys, DB passwords, JWT secret)

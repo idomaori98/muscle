@@ -1,8 +1,8 @@
+import { EQUIPMENT, MUSCLES, type Exercise } from "@training/shared";
 import { and, asc, eq, ilike } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "../db.js";
-import { EQUIPMENT, MUSCLES } from "../exercise-options.js";
 import { exercises } from "../schema.js";
 
 // What a client may send in the query string: GET /exercises?muscle=chest&q=press
@@ -28,8 +28,17 @@ exercisesRouter.get("/", async (req, res) => {
   const { muscle, equipment, q } = parsed.data;
 
   try {
-    const rows = await db
-      .select()
+    // Selecting named columns (not the whole row) keeps the response equal to the
+    // shared `Exercise` type: no internal columns such as created_at leak out.
+    const rows: Exercise[] = await db
+      .select({
+        id: exercises.id,
+        slug: exercises.slug,
+        name: exercises.name,
+        primaryMuscle: exercises.primaryMuscle,
+        secondaryMuscles: exercises.secondaryMuscles,
+        equipment: exercises.equipment,
+      })
       .from(exercises)
       .where(
         and(

@@ -1,4 +1,4 @@
-import type { Equipment, Muscle } from "../exercise-options.js";
+import type { Equipment, Muscle } from "@training/shared";
 
 export interface ExerciseSeed {
   slug: string;

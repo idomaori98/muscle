@@ -1,6 +1,6 @@
-// The allowed muscles and equipment for exercises. The database stores them as plain
-// text; these lists are the single source of truth for which values are valid.
-// They will move to `shared/` when the client and zod need them too.
+// The exercise library vocabulary, shared by the server and the client.
+// The database stores muscles and equipment as plain text; these lists are the
+// single source of truth for which values are valid.
 
 export const MUSCLES = [
   "chest",
@@ -30,3 +30,13 @@ export const EQUIPMENT = [
 
 export type Muscle = (typeof MUSCLES)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
+
+// An exercise as the API returns it (GET /exercises).
+export interface Exercise {
+  id: string;
+  slug: string;
+  name: string;
+  primaryMuscle: Muscle;
+  secondaryMuscles: Muscle[];
+  equipment: Equipment;
+}

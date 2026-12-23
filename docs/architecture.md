@@ -61,7 +61,8 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 
 - `client/` (`@training/client`): the React + Vite PWA.
 - `server/` (`@training/server`): the Express API.
-- `shared/` (`@training/shared`): types, and later zod schemas, used by both sides.
+- `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
+  equipment lists and the `Exercise` type. Later: zod schemas.
 - `package.json` at the root declares the three workspaces.
 
 npm links the packages to each other, so both sides can write
@@ -79,6 +80,16 @@ Client and server talk over CORS: in development they run on different origins
 (default `http://localhost:5173`). The client reads the API address from
 `VITE_API_URL` (default `http://localhost:3001`). Both variables are set per
 environment at deploy time (A0 step 6).
+
+`shared/` is compiled with `tsc` into `shared/dist`, and the packages import that
+output. The server and client builds run `tsc -b` with a project reference to
+`shared/`, so it is always built first. The same happens on Vercel, whose build only
+sees the server or client folder. The root `postinstall` also builds it after every
+`npm install`, so local development works without extra steps. After editing `shared/`,
+run `npm run build -w @training/shared` (or `npm run dev -w @training/shared` to watch).
+We compile it, instead of importing its TypeScript source directly, because the
+server's production build and Vercel's function bundler expect plain JavaScript from
+packages in `node_modules`.
 
 Alternatives considered: plain sibling folders without workspaces (types would be
 imported by relative path or a tsconfig alias in both packages, which is brittle),

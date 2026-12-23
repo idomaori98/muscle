@@ -1,3 +1,4 @@
+import type { Equipment, Muscle } from "@training/shared";
 import { sql } from "drizzle-orm";
 import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
@@ -8,12 +9,14 @@ export const exercises = pgTable("exercises", {
   // so re-running the seed never duplicates rows or changes existing ids.
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
-  // Valid values are listed in exercise-options.ts and enforced by the server.
-  primaryMuscle: text("primary_muscle").notNull(),
+  // Valid values are listed in shared/ (MUSCLES, EQUIPMENT) and enforced by the server.
+  // `$type` only tells TypeScript the type; the database column is still plain text.
+  primaryMuscle: text("primary_muscle").$type<Muscle>().notNull(),
   secondaryMuscles: text("secondary_muscles")
     .array()
+    .$type<Muscle[]>()
     .notNull()
     .default(sql`'{}'::text[]`),
-  equipment: text("equipment").notNull(),
+  equipment: text("equipment").$type<Equipment>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

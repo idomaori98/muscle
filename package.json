@@ -6,5 +6,8 @@
     "client",
     "server",
     "shared"
-  ]
+  ],
+  "scripts": {
+    "postinstall": "npm run build -w @training/shared"
+  }
 }

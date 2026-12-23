@@ -44,9 +44,9 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 `equipment`, `created_at`.
 
 - Muscle and equipment are plain text, not database enums. The allowed values live in
-  `server/src/exercise-options.ts` and are enforced by the server. Changing the list
-  is then a code change, with no migration. They move to `shared/` when the client
-  needs them.
+  `shared/src/exercise.ts` (`MUSCLES`, `EQUIPMENT`) and are enforced by the server.
+  Changing a list is then a code change, with no migration. The same file defines the
+  `Exercise` type that the API returns and the client uses.
 - The `slug` is the seed's upsert key. `npm run db:seed` loads about 58 exercises from
   `server/src/seed/exercises.ts` and is safe to run again: existing rows keep their id,
   which plans will reference.
