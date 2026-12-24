@@ -1,8 +1,8 @@
 # Implementation Plan
 
-> Status as of 2026-12-23: A0 is done. A1 is in progress: steps 1-5 are done and live,
-> step 6 (plan tables) is committed and pushed, step 7 (plans API) is done and live,
-> step 8 (plan editor) is next.
+> Status as of 2026-12-24: A0 is done. A1 is in progress: steps 1-7 are done and live,
+> step 8 (plan editor, sub-steps 8a-8e) is built and committed locally, not pushed or
+> deployed yet. Step 9 (close A1) is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8d done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-8 done locally, step 9 left) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -72,30 +72,37 @@ preflight for `PUT` from the client's origin; there are no automated tests yet):
    schemas, 7b create and read, 7c update). Design in "Decisions for step 7" below and in
    `code-structure.md`.
 
-Step 8 is in progress (sub-steps in "Decisions for step 8"). 8a is done: the Plans list
+Step 8 is done (sub-steps in "Decisions for step 8"). 8a: the Plans list
 screen with its empty state and the three routes; `/plans/new` and `/plans/:id` show a
 placeholder editor. Checked in the browser at phone size, with the empty state against the
 live API and the list with a mocked response (no plans were created in the database).
-8b is done: the editor shell (load an existing plan or start empty, plan name, day tabs,
+8b: the editor shell (load an existing plan or start empty, plan name, day tabs,
 add, rename and delete days). Moving days was built and then removed at the owner's
-request: it is rarely needed, and can be added back if it proves necessary. Checked in the browser at phone size, including "not found" for an
-unknown id; loading a real plan into the form was not checked because the database has
-no plans yet (it will be exercised once 8e can save one).
+request: it is rarely needed, and can be added back if it proves necessary. Checked in
+the browser at phone size, including "not found" for an unknown id; loading a real plan into the form was not checked because the database has
+no plans yet (the owner can try it now that 8e can save one).
 
-8c is done: exercises in a day. "Add exercise" opens the bottom-sheet picker (search and
+8c: exercises in a day. "Add exercise" opens the bottom-sheet picker (search and
 filters, shared with the Library screen); each exercise can move up, move down or be
 removed; new ones get default sets, reps and step until 8d makes them editable. Checked in
 the browser at phone size (add, search, move, remove, Escape closes), and the Library
 screen was re-checked after sharing its row and filter code with the picker.
 
-8d is done: each exercise has sets, reps min and max, weight and weight step fields,
+8d: each exercise has sets, reps min and max, weight and weight step fields,
 validated live with the shared zod schema (own messages per field, red border, a warning
 mark on the day tab). Checked in the browser at phone size with valid and invalid values
 (0 sets, min above max, three decimals, zero step, text, a comma decimal).
 
+8e: a sticky Save button validates everything (plan and day names, a day needs an
+exercise), sends `POST` or `PUT`, refreshes the list and returns to it; a failed save
+keeps the editor open with a message. Checked in the browser at phone size with a
+mocked save (the empty-plan errors, a failed request, and the exact body of the `POST`),
+not against the real API: there is no `DELETE /plans/:id`, so a real test plan would
+stay in the shared database. The first real save and the loading of a saved plan into the
+editor are for the owner to try.
+
 Remaining:
 
-8. Plan editor screen: days, exercises, sets, rep range, weight and weight step (8b-8e).
 9. Close A1: update docs and `features-index.yaml`.
 
 ## Approved decisions (A1)

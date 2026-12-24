@@ -1,4 +1,4 @@
-import type { Exercise, Plan, PlanSummary } from "@training/shared";
+import type { Exercise, Plan, PlanInput, PlanSummary } from "@training/shared";
 
 // Where the API lives. Set VITE_API_URL to override it (e.g. in production).
 export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -29,6 +29,21 @@ export async function fetchPlans(): Promise<PlanSummary[]> {
 export async function fetchPlan(id: string): Promise<Plan | null> {
   const res = await fetch(`${apiUrl}/plans/${id}`);
   if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { plan: Plan } = await res.json();
+  return data.plan;
+}
+
+// Saves a whole plan: POST /plans for a new one, PUT /plans/:id to replace an existing
+// one (the server replaces the days and exercises in one transaction).
+export async function savePlan(id: string | undefined, input: PlanInput): Promise<Plan> {
+  const res = await fetch(id ? `${apiUrl}/plans/${id}` : `${apiUrl}/plans`, {
+    method: id ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
   if (!res.ok) {
     throw new Error(`Request failed with status ${res.status}`);
   }

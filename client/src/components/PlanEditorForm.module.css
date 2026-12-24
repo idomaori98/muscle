@@ -130,3 +130,35 @@
   color: var(--color-accent);
   font: inherit;
 }
+
+.error {
+  color: #ff5a4f;
+  font-size: 0.85rem;
+}
+
+/* Stays at the bottom of the screen, above the navigation bar. */
+.saveBar {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+
+.save {
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+}
+
+.save:disabled {
+  opacity: 0.6;
+}

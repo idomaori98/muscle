@@ -49,7 +49,7 @@ function ExistingPlan({ id }: { id: string }) {
     );
   }
 
-  return <PlanEditorForm initial={draftFromPlan(data)} />;
+  return <PlanEditorForm initial={draftFromPlan(data)} planId={id} />;
 }
 
 export default PlanEditorScreen;

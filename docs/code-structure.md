@@ -81,11 +81,16 @@ API change would need two commits).
   buttons (`moveItem`, `client/src/lib/arrays.ts`).
   The numbers of an exercise are kept as text in the draft, because a number input must
   be able to hold "" or "2." while typing. `toPlanInput` turns the draft into the API's
-  shape (a comma counts as a decimal point), and `validateExerciseFields`
+  shape (a comma counts as a decimal point), and `validateDraft`
   (`client/src/lib/validate-draft.ts`) runs the shared `planInputSchema` on every change.
   Zod decides what is valid; the messages shown are our own, per field. A day tab shows a
   warning mark when one of its exercises has an error. Problems outside the exercise
-  fields (empty plan or day name, a day with no exercises) are reported when saving (8e).
+  fields (empty plan or day name, a day with no exercises) are shown only after the first
+  tap on Save, so a new plan does not start covered in errors.
+  Save (`savePlan` in `client/src/api.ts`) sends `POST /plans` for a new plan or
+  `PUT /plans/:id` for an existing one, then refreshes the cached plans list, drops the
+  cached plans (a replace gives days and exercises new ids) and returns to the list. If
+  the request fails the editor stays open with the draft intact and an error message.
   The form keeps
   the whole plan as one draft (`client/src/lib/draft-plan.ts`): days carry a client-only
   `key` for React lists, which is never sent.

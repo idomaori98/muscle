@@ -1,16 +1,25 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Exercise, MAX_EXERCISES_PER_DAY, MAX_PLAN_DAYS } from "@training/shared";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
-import { fetchExercises } from "../api.ts";
+import { Link, useNavigate } from "react-router";
+import { fetchExercises, savePlan } from "../api.ts";
 import { moveItem } from "../lib/arrays.ts";
 import {
   type DraftDay,
   type DraftPlan,
   newDraftDay,
   newDraftExercise,
+  toPlanInput,
 } from "../lib/draft-plan.ts";
-import { EXERCISE_FIELDS, errorKey, validateExerciseFields } from "../lib/validate-draft.ts";
+import {
+  EXERCISE_FIELDS,
+  NAME_KEY,
+  dayExercisesKey,
+  dayNameKey,
+  errorKey,
+  isExerciseFieldKey,
+  validateDraft,
+} from "../lib/validate-draft.ts";
 import ExercisePicker from "./ExercisePicker.tsx";
 import PlannedExerciseFields from "./PlannedExerciseFields.tsx";
 import { formatLabel } from "../lib/labels.ts";
@@ -18,13 +27,28 @@ import screen from "./Screen.module.css";
 import styles from "./PlanEditorForm.module.css";
 
 // The editor's form: the plan name and the days, one day shown at a time (tabs).
-// The whole plan is one piece of state, so a single save (step 8e) can send it at once.
-function PlanEditorForm({ initial }: { initial: DraftPlan }) {
+// The whole plan is one piece of state, so a single save sends it at once. `planId` is
+// set when editing an existing plan (save replaces it) and missing for a new one.
+function PlanEditorForm({ initial, planId }: { initial: DraftPlan; planId?: string }) {
   const [name, setName] = useState(initial.name);
   const [days, setDays] = useState<DraftDay[]>(initial.days);
   const [selected, setSelected] = useState(0);
 
   const [picking, setPicking] = useState(false);
+  // False until the first tap on Save; then every problem is shown, not only the numbers.
+  const [showAll, setShowAll] = useState(false);
+
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: (draft: DraftPlan) => savePlan(planId, toPlanInput(draft)),
+    onSuccess: async () => {
+      // The list and any cached copy of a plan are out of date now.
+      await queryClient.invalidateQueries({ queryKey: ["plans"] });
+      queryClient.removeQueries({ queryKey: ["plan"] });
+      navigate("/plans");
+    },
+  });
 
   // The same cached list the Library uses. It gives the names for the planned exercises
   // (the plan only stores ids) and feeds the picker.
@@ -37,9 +61,29 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
   const day = days[selected];
 
   // The shared zod schema checks the numbers on every change, so a mistake shows at once.
-  const errors = useMemo(() => validateExerciseFields({ name, days }), [name, days]);
+  const allErrors = useMemo(() => validateDraft({ name, days }), [name, days]);
+  const errors = useMemo(
+    () =>
+      showAll
+        ? allErrors
+        : Object.fromEntries(Object.entries(allErrors).filter(([key]) => isExerciseFieldKey(key))),
+    [allErrors, showAll],
+  );
   const dayHasErrors = (dayIndex: number) =>
     Object.keys(errors).some((key) => key.startsWith(`${dayIndex}.`));
+
+  function onSave() {
+    setShowAll(true);
+    const keys = Object.keys(allErrors);
+    if (keys.length > 0) {
+      // Jump to the first day with a problem, and to the top where the name is.
+      const first = days.findIndex((_, index) => keys.some((key) => key.startsWith(`${index}.`)));
+      if (first >= 0) setSelected(first);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    save.mutate({ name, days });
+  }
 
   function updateExercise(index: number, patch: Partial<DraftDay["exercises"][number]>) {
     updateExercises((list) => list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
@@ -89,8 +133,10 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
           value={name}
           maxLength={80}
           placeholder="For example: Push Pull Legs"
+          aria-invalid={errors[NAME_KEY] ? true : undefined}
           onChange={(event) => setName(event.target.value)}
         />
+        {errors[NAME_KEY] && <span className={styles.error}>{errors[NAME_KEY]}</span>}
       </label>
 
       <div className={styles.tabs} role="tablist" aria-label="Days">
@@ -121,8 +167,12 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
             className={styles.input}
             value={day.name}
             maxLength={50}
+            aria-invalid={errors[dayNameKey(selected)] ? true : undefined}
             onChange={(event) => updateDayName(event.target.value)}
           />
+          {errors[dayNameKey(selected)] && (
+            <span className={styles.error}>{errors[dayNameKey(selected)]}</span>
+          )}
         </label>
 
         <div className={styles.actions}>
@@ -136,7 +186,12 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
           </button>
         </div>
 
-        {day.exercises.length === 0 && <p className={screen.muted}>No exercises in this day yet.</p>}
+        {day.exercises.length === 0 &&
+          (errors[dayExercisesKey(selected)] ? (
+            <p className={styles.error}>{errors[dayExercisesKey(selected)]}</p>
+          ) : (
+            <p className={screen.muted}>No exercises in this day yet.</p>
+          ))}
 
         <ul className={styles.exercises}>
           {day.exercises.map((planned, index) => {
@@ -200,6 +255,17 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
           </button>
         )}
       </section>
+
+      <div className={styles.saveBar}>
+        {save.isError && (
+          <p className={styles.error} role="alert">
+            Could not save the plan. Check the connection and try again.
+          </p>
+        )}
+        <button type="button" className={styles.save} disabled={save.isPending} onClick={onSave}>
+          {save.isPending ? "Saving…" : "Save plan"}
+        </button>
+      </div>
 
       {picking && (
         <ExercisePicker
