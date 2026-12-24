@@ -3,9 +3,10 @@ import { EQUIPMENT, MUSCLES } from "@training/shared";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { fetchExercises } from "../api.ts";
+import ExerciseRow from "../components/ExerciseRow.tsx";
 import FilterChips from "../components/FilterChips.tsx";
 import screen from "../components/Screen.module.css";
-import { formatLabel } from "../lib/labels.ts";
+import { filterExercises } from "../lib/filter-exercises.ts";
 import styles from "./LibraryScreen.module.css";
 
 // A value from the URL is only trusted if it is on the allowed list.
@@ -40,15 +41,10 @@ function LibraryScreen() {
     retry: 1,
   });
 
-  const visible = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return (data ?? []).filter(
-      (exercise) =>
-        (!muscle || exercise.primaryMuscle === muscle) &&
-        (!equipment || exercise.equipment === equipment) &&
-        (!needle || exercise.name.toLowerCase().includes(needle)),
-    );
-  }, [data, muscle, equipment, q]);
+  const visible = useMemo(
+    () => filterExercises(data ?? [], { muscle, equipment, q }),
+    [data, muscle, equipment, q],
+  );
 
   return (
     <main className={screen.screen}>
@@ -94,24 +90,7 @@ function LibraryScreen() {
         <ul className={styles.list}>
           {visible.map((exercise) => (
             <li key={exercise.id} className={styles.item}>
-              {/* The box is always drawn, so rows without a photo stay aligned. */}
-              <div className={styles.thumb}>
-                {exercise.images[0] && (
-                  <img
-                    src={`/${exercise.images[0]}`}
-                    alt=""
-                    width={96}
-                    height={64}
-                    loading="lazy"
-                  />
-                )}
-              </div>
-              <div className={styles.text}>
-                <span className={styles.name}>{exercise.name}</span>
-                <span className={screen.muted}>
-                  {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
-                </span>
-              </div>
+              <ExerciseRow exercise={exercise} />
             </li>
           ))}
         </ul>

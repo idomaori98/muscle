@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8b done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8c done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -81,6 +81,12 @@ add, rename and delete days). Moving days was built and then removed at the owne
 request: it is rarely needed, and can be added back if it proves necessary. Checked in the browser at phone size, including "not found" for an
 unknown id; loading a real plan into the form was not checked because the database has
 no plans yet (it will be exercised once 8e can save one).
+
+8c is done: exercises in a day. "Add exercise" opens the bottom-sheet picker (search and
+filters, shared with the Library screen); each exercise can move up, move down or be
+removed; new ones get default sets, reps and step until 8d makes them editable. Checked in
+the browser at phone size (add, search, move, remove, Escape closes), and the Library
+screen was re-checked after sharing its row and filter code with the picker.
 
 Remaining:
 

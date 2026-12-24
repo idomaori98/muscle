@@ -72,7 +72,13 @@ API change would need two commits).
   `/plans/new`; both routes show the plan editor screen.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
-  form's state can start from the loaded plan with no effect to copy it. The form keeps
+  form's state can start from the loaded plan with no effect to copy it.
+  "Add exercise" opens `ExercisePicker`, a bottom sheet with its own local search and
+  filters over the cached exercise list. It shares `ExerciseRow` and `filterExercises`
+  (`client/src/lib/filter-exercises.ts`) with the Library screen, so the two cannot
+  drift apart. A new planned exercise gets default values from `newPlannedExercise`
+  (3 sets, 8-12 reps, 2.5 kg step, no weight yet); exercises move with up and down
+  buttons (`moveItem`, `client/src/lib/arrays.ts`). The form keeps
   the whole plan as one draft (`client/src/lib/draft-plan.ts`): days carry a client-only
   `key` for React lists, which is never sent.
 - Exercise photos are static files in `client/public/exercise-images/`. The API returns

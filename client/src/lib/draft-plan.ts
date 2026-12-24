@@ -14,6 +14,13 @@ export interface DraftPlan {
   days: DraftDay[];
 }
 
+// Starting values for an exercise just added to a day. They are ordinary defaults for a
+// lifter (3 sets of 8-12, a 2.5 kg step); the weight stays empty until the first workout.
+// The editor lets the user change all of them (step 8d).
+export function newPlannedExercise(exerciseId: string): PlannedExerciseInput {
+  return { exerciseId, sets: 3, repMin: 8, repMax: 12, workingWeight: null, weightStep: 2.5 };
+}
+
 export function newDraftDay(name: string): DraftDay {
   return { key: crypto.randomUUID(), name, exercises: [] };
 }

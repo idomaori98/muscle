@@ -1,7 +1,17 @@
-import { MAX_PLAN_DAYS } from "@training/shared";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { type Exercise, MAX_EXERCISES_PER_DAY, MAX_PLAN_DAYS } from "@training/shared";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import { type DraftDay, type DraftPlan, newDraftDay } from "../lib/draft-plan.ts";
+import { fetchExercises } from "../api.ts";
+import { moveItem } from "../lib/arrays.ts";
+import {
+  type DraftDay,
+  type DraftPlan,
+  newDraftDay,
+  newPlannedExercise,
+} from "../lib/draft-plan.ts";
+import ExercisePicker from "./ExercisePicker.tsx";
+import { formatLabel } from "../lib/labels.ts";
 import screen from "./Screen.module.css";
 import styles from "./PlanEditorForm.module.css";
 
@@ -12,12 +22,36 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
   const [days, setDays] = useState<DraftDay[]>(initial.days);
   const [selected, setSelected] = useState(0);
 
+  const [picking, setPicking] = useState(false);
+
+  // The same cached list the Library uses. It gives the names for the planned exercises
+  // (the plan only stores ids) and feeds the picker.
+  const exercisesQuery = useQuery({ queryKey: ["exercises"], queryFn: fetchExercises, retry: 1 });
+  const exercisesById = useMemo(
+    () => new Map((exercisesQuery.data ?? []).map((exercise) => [exercise.id, exercise])),
+    [exercisesQuery.data],
+  );
+
   const day = days[selected];
 
   function updateDayName(value: string) {
     setDays((previous) =>
       previous.map((item, index) => (index === selected ? { ...item, name: value } : item)),
     );
+  }
+
+  // Changes only the exercises of the selected day.
+  function updateExercises(change: (list: DraftDay["exercises"]) => DraftDay["exercises"]) {
+    setDays((previous) =>
+      previous.map((item, index) =>
+        index === selected ? { ...item, exercises: change(item.exercises) } : item,
+      ),
+    );
+  }
+
+  function addExercise(exercise: Exercise) {
+    updateExercises((list) => [...list, newPlannedExercise(exercise.id)]);
+    setPicking(false);
   }
 
   function addDay() {
@@ -90,12 +124,69 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
           </button>
         </div>
 
-        <p className={screen.muted}>
-          {day.exercises.length === 0
-            ? "No exercises yet. Adding them comes in the next step."
-            : `${day.exercises.length} exercises`}
-        </p>
+        {day.exercises.length === 0 && <p className={screen.muted}>No exercises in this day yet.</p>}
+
+        <ul className={styles.exercises}>
+          {day.exercises.map((planned, index) => {
+            const exercise = exercisesById.get(planned.exerciseId);
+            return (
+              <li key={`${index}-${planned.exerciseId}`} className={styles.exercise}>
+                <div className={styles.exerciseText}>
+                  <span className={styles.exerciseName}>{exercise?.name ?? "…"}</span>
+                  {exercise && (
+                    <span className={screen.muted}>
+                      {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
+                    </span>
+                  )}
+                </div>
+                <div className={styles.exerciseActions}>
+                  <button
+                    type="button"
+                    className={styles.icon}
+                    aria-label="Move up"
+                    disabled={index === 0}
+                    onClick={() => updateExercises((list) => moveItem(list, index, -1))}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.icon}
+                    aria-label="Move down"
+                    disabled={index === day.exercises.length - 1}
+                    onClick={() => updateExercises((list) => moveItem(list, index, 1))}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.icon} ${styles.danger}`}
+                    aria-label="Remove exercise"
+                    onClick={() => updateExercises((list) => list.filter((_, i) => i !== index))}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {day.exercises.length < MAX_EXERCISES_PER_DAY && (
+          <button type="button" className={styles.add} onClick={() => setPicking(true)}>
+            + Add exercise
+          </button>
+        )}
       </section>
+
+      {picking && (
+        <ExercisePicker
+          exercises={exercisesQuery.data}
+          isError={exercisesQuery.isError}
+          onPick={addExercise}
+          onClose={() => setPicking(false)}
+        />
+      )}
     </main>
   );
 }
