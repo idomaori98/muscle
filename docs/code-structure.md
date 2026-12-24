@@ -74,8 +74,7 @@ API change would need two commits).
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it. The form keeps
   the whole plan as one draft (`client/src/lib/draft-plan.ts`): days carry a client-only
-  `key` for React lists, which is never sent. Reordering uses `moveItem`
-  (`client/src/lib/arrays.ts`), since order is only array order.
+  `key` for React lists, which is never sent.
 - Exercise photos are static files in `client/public/exercise-images/`. The API returns
   their paths, and the client builds the URL from its own origin (`/<path>`). They are
   lazy-loaded, 3:2 thumbnails in the list. They are not resized yet (about 65 KB each);

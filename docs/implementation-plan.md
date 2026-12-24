@@ -77,8 +77,8 @@ screen with its empty state and the three routes; `/plans/new` and `/plans/:id` 
 placeholder editor. Checked in the browser at phone size, with the empty state against the
 live API and the list with a mocked response (no plans were created in the database).
 8b is done: the editor shell (load an existing plan or start empty, plan name, day tabs,
-add, rename, move and delete days). Days are moved with earlier/later buttons, since the
-tabs run sideways. Checked in the browser at phone size, including "not found" for an
+add, rename and delete days). Moving days was built and then removed at the owner's
+request: it is rarely needed, and can be added back if it proves necessary. Checked in the browser at phone size, including "not found" for an
 unknown id; loading a real plan into the form was not checked because the database has
 no plans yet (it will be exercised once 8e can save one).
 
@@ -135,7 +135,8 @@ Remaining:
   and filters, and closing it returns to the same editor. Chosen over a separate screen
   because the form state stays alive in one screen and the library components can be
   reused.
-- **Reordering:** up and down arrow buttons for days and for exercises, which swap a
+- **Reordering:** up and down arrow buttons for exercises (days are not reorderable for
+  now; the owner removed it from 8b, add it back if needed), which swap a
   neighbour in the array. Chosen over drag and drop (an extra dependency, and touch drag
   clashes with scrolling). Order is only array order, so drag can be added later without
   changing the data.
@@ -144,7 +145,7 @@ Remaining:
   empty editor at `/plans/new`. With no plans, an empty state offers "Create your first
   plan". Which plan is "active" is not decided; it is needed only in A2.
 - **Sub-steps:** 8a Plans list screen and routes; 8b editor shell (load, plan name, day
-  tabs, add, remove and move days); 8c exercises in a day (bottom sheet picker, remove and
+  tabs, add, rename and remove days); 8c exercises in a day (bottom sheet picker, remove and
   move); 8d exercise fields (sets, rep range, weight, weight step) with the shared zod
   validation; 8e save (`POST` or `PUT`), errors, and return to the list.
 

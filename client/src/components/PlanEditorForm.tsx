@@ -1,7 +1,6 @@
 import { MAX_PLAN_DAYS } from "@training/shared";
 import { useState } from "react";
 import { Link } from "react-router";
-import { moveItem } from "../lib/arrays.ts";
 import { type DraftDay, type DraftPlan, newDraftDay } from "../lib/draft-plan.ts";
 import screen from "./Screen.module.css";
 import styles from "./PlanEditorForm.module.css";
@@ -24,11 +23,6 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
   function addDay() {
     setDays((previous) => [...previous, newDraftDay(`Day ${previous.length + 1}`)]);
     setSelected(days.length);
-  }
-
-  function moveDay(delta: number) {
-    setDays((previous) => moveItem(previous, selected, delta));
-    setSelected(selected + delta);
   }
 
   function removeDay() {
@@ -86,22 +80,6 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
         </label>
 
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.small}
-            disabled={selected === 0}
-            onClick={() => moveDay(-1)}
-          >
-            ← Earlier
-          </button>
-          <button
-            type="button"
-            className={styles.small}
-            disabled={selected === days.length - 1}
-            onClick={() => moveDay(1)}
-          >
-            Later →
-          </button>
           <button
             type="button"
             className={`${styles.small} ${styles.danger}`}
