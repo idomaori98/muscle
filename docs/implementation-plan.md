@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8b done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -76,6 +76,11 @@ Step 8 is in progress (sub-steps in "Decisions for step 8"). 8a is done: the Pla
 screen with its empty state and the three routes; `/plans/new` and `/plans/:id` show a
 placeholder editor. Checked in the browser at phone size, with the empty state against the
 live API and the list with a mocked response (no plans were created in the database).
+8b is done: the editor shell (load an existing plan or start empty, plan name, day tabs,
+add, rename, move and delete days). Days are moved with earlier/later buttons, since the
+tabs run sideways. Checked in the browser at phone size, including "not found" for an
+unknown id; loading a real plan into the form was not checked because the database has
+no plans yet (it will be exercised once 8e can save one).
 
 Remaining:
 

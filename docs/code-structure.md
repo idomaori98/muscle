@@ -69,8 +69,13 @@ API change would need two commits).
   library grows (for example with external sources).
 - The Plans screen lists the plans from `GET /plans` (query key `plans`), with an empty
   state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
-  `/plans/new`; both routes show the plan editor screen, which is still a placeholder
-  (steps 8b-8e).
+  `/plans/new`; both routes show the plan editor screen.
+- The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
+  `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
+  form's state can start from the loaded plan with no effect to copy it. The form keeps
+  the whole plan as one draft (`client/src/lib/draft-plan.ts`): days carry a client-only
+  `key` for React lists, which is never sent. Reordering uses `moveItem`
+  (`client/src/lib/arrays.ts`), since order is only array order.
 - Exercise photos are static files in `client/public/exercise-images/`. The API returns
   their paths, and the client builds the URL from its own origin (`/<path>`). They are
   lazy-loaded, 3:2 thumbnails in the list. They are not resized yet (about 65 KB each);
