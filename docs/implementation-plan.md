@@ -1,8 +1,8 @@
 # Implementation Plan
 
-> Status as of 2026-12-24: A0 is done. A1 is in progress: steps 1-7 are done and live,
-> step 8 (plan editor, sub-steps 8a-8e) is built and committed locally, not pushed or
-> deployed yet. Step 9 (close A1) is next.
+> Status as of 2026-12-24: A0 is done. A1 is in progress: steps 1-8 are done, pushed and
+> deployed (the live client loads the editor and the live API's exercises; a real save
+> from the live site has not been tried yet). Step 9 (close A1) is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-8 done locally, step 9 left) |
+| A1 | Exercise library and the plan form | in progress (steps 1-8 done and deployed, step 9 left) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -101,9 +101,13 @@ not against the real API: there is no `DELETE /plans/:id`, so a real test plan w
 stay in the shared database. The first real save and the loading of a saved plan into the
 editor are for the owner to try.
 
+Step 8 was pushed and deployed on 2026-12-24 and checked on the live site without saving
+(the editor opens, and the picker loads the 58 exercises from the live API).
+
 Remaining:
 
-9. Close A1: update docs and `features-index.yaml`.
+9. Close A1: update docs and `features-index.yaml` (set `plan-form` to implemented once
+   the owner has tried a real save and a reload of a saved plan on the live site).
 
 ## Approved decisions (A1)
 
@@ -162,6 +166,10 @@ Remaining:
   day count). Tapping one opens the editor at `/plans/:id`; a "New plan" button opens an
   empty editor at `/plans/new`. With no plans, an empty state offers "Create your first
   plan". Which plan is "active" is not decided; it is needed only in A2.
+- **Not decided by the owner, chosen by Claude (proposals, easy to change):** the starting
+  values of a new exercise (3 sets, 8-12 reps, 2.5 kg step, no weight); allowing the same
+  exercise twice in a day; the wording of the validation messages; and that errors other
+  than the exercise numbers (names, an empty day) appear only after the first tap on Save.
 - **Sub-steps:** 8a Plans list screen and routes; 8b editor shell (load, plan name, day
   tabs, add, rename and remove days); 8c exercises in a day (bottom sheet picker, remove and
   move); 8d exercise fields (sets, rep range, weight, weight step) with the shared zod
@@ -173,7 +181,14 @@ Nothing below is decided; options and a recommendation are presented to the owne
 before any code.
 
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
-  and when to add it is not decided.
+  and when to add it is not decided. It matters now: the editor can create plans in the
+  one shared database, so a test plan cannot be removed through the app. Until it exists,
+  the editor was checked with a mocked save instead of the real API.
+- **Leaving the editor with unsaved changes:** the back link and the bottom navigation
+  drop the draft silently. Whether to warn is not discussed.
+- **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,
+  `validateDraft`, `moveItem`, `filterExercises`) are easy candidates; when to add tests
+  is not decided (the progression engine in A4 is already agreed to be tested).
 - **`working_weight` and whole-plan replace (A4):** `PUT` replaces the whole plan with what
   the editor sends. When the progression engine starts changing `working_weight`, an editor
   that saved a stale value could overwrite it, and replacing gives days and exercises new
