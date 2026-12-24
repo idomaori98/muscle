@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8c done) |
+| A1 | Exercise library and the plan form | in progress (steps 1-7 done, 8a-8d done) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -87,6 +87,11 @@ filters, shared with the Library screen); each exercise can move up, move down o
 removed; new ones get default sets, reps and step until 8d makes them editable. Checked in
 the browser at phone size (add, search, move, remove, Escape closes), and the Library
 screen was re-checked after sharing its row and filter code with the picker.
+
+8d is done: each exercise has sets, reps min and max, weight and weight step fields,
+validated live with the shared zod schema (own messages per field, red border, a warning
+mark on the day tab). Checked in the browser at phone size with valid and invalid values
+(0 sets, min above max, three decimals, zero step, text, a comma decimal).
 
 Remaining:
 

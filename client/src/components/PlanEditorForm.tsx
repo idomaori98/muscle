@@ -8,9 +8,11 @@ import {
   type DraftDay,
   type DraftPlan,
   newDraftDay,
-  newPlannedExercise,
+  newDraftExercise,
 } from "../lib/draft-plan.ts";
+import { EXERCISE_FIELDS, errorKey, validateExerciseFields } from "../lib/validate-draft.ts";
 import ExercisePicker from "./ExercisePicker.tsx";
+import PlannedExerciseFields from "./PlannedExerciseFields.tsx";
 import { formatLabel } from "../lib/labels.ts";
 import screen from "./Screen.module.css";
 import styles from "./PlanEditorForm.module.css";
@@ -34,6 +36,15 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
 
   const day = days[selected];
 
+  // The shared zod schema checks the numbers on every change, so a mistake shows at once.
+  const errors = useMemo(() => validateExerciseFields({ name, days }), [name, days]);
+  const dayHasErrors = (dayIndex: number) =>
+    Object.keys(errors).some((key) => key.startsWith(`${dayIndex}.`));
+
+  function updateExercise(index: number, patch: Partial<DraftDay["exercises"][number]>) {
+    updateExercises((list) => list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  }
+
   function updateDayName(value: string) {
     setDays((previous) =>
       previous.map((item, index) => (index === selected ? { ...item, name: value } : item)),
@@ -50,7 +61,7 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
   }
 
   function addExercise(exercise: Exercise) {
-    updateExercises((list) => [...list, newPlannedExercise(exercise.id)]);
+    updateExercises((list) => [...list, newDraftExercise(exercise.id)]);
     setPicking(false);
   }
 
@@ -93,6 +104,7 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
             onClick={() => setSelected(index)}
           >
             {item.name.trim() || `Day ${index + 1}`}
+            {dayHasErrors(index) && <span aria-label="has errors"> ⚠</span>}
           </button>
         ))}
         {days.length < MAX_PLAN_DAYS && (
@@ -129,44 +141,54 @@ function PlanEditorForm({ initial }: { initial: DraftPlan }) {
         <ul className={styles.exercises}>
           {day.exercises.map((planned, index) => {
             const exercise = exercisesById.get(planned.exerciseId);
+            const dayIndex = selected;
             return (
               <li key={`${index}-${planned.exerciseId}`} className={styles.exercise}>
-                <div className={styles.exerciseText}>
-                  <span className={styles.exerciseName}>{exercise?.name ?? "…"}</span>
-                  {exercise && (
-                    <span className={screen.muted}>
-                      {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
-                    </span>
+                <div className={styles.exerciseTop}>
+                  <div className={styles.exerciseText}>
+                    <span className={styles.exerciseName}>{exercise?.name ?? "…"}</span>
+                    {exercise && (
+                      <span className={screen.muted}>
+                        {formatLabel(exercise.primaryMuscle)} · {formatLabel(exercise.equipment)}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.exerciseActions}>
+                    <button
+                      type="button"
+                      className={styles.icon}
+                      aria-label="Move up"
+                      disabled={index === 0}
+                      onClick={() => updateExercises((list) => moveItem(list, index, -1))}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.icon}
+                      aria-label="Move down"
+                      disabled={index === day.exercises.length - 1}
+                      onClick={() => updateExercises((list) => moveItem(list, index, 1))}
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.icon} ${styles.danger}`}
+                      aria-label="Remove exercise"
+                      onClick={() => updateExercises((list) => list.filter((_, i) => i !== index))}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+                <PlannedExerciseFields
+                  value={planned}
+                  errors={Object.fromEntries(
+                    EXERCISE_FIELDS.map((field) => [field, errors[errorKey(dayIndex, index, field)]]),
                   )}
-                </div>
-                <div className={styles.exerciseActions}>
-                  <button
-                    type="button"
-                    className={styles.icon}
-                    aria-label="Move up"
-                    disabled={index === 0}
-                    onClick={() => updateExercises((list) => moveItem(list, index, -1))}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.icon}
-                    aria-label="Move down"
-                    disabled={index === day.exercises.length - 1}
-                    onClick={() => updateExercises((list) => moveItem(list, index, 1))}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.icon} ${styles.danger}`}
-                    aria-label="Remove exercise"
-                    onClick={() => updateExercises((list) => list.filter((_, i) => i !== index))}
-                  >
-                    ✕
-                  </button>
-                </div>
+                  onChange={(patch) => updateExercise(index, patch)}
+                />
               </li>
             );
           })}

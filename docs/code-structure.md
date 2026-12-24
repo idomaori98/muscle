@@ -76,9 +76,17 @@ API change would need two commits).
   "Add exercise" opens `ExercisePicker`, a bottom sheet with its own local search and
   filters over the cached exercise list. It shares `ExerciseRow` and `filterExercises`
   (`client/src/lib/filter-exercises.ts`) with the Library screen, so the two cannot
-  drift apart. A new planned exercise gets default values from `newPlannedExercise`
+  drift apart. A new planned exercise gets default values from `newDraftExercise`
   (3 sets, 8-12 reps, 2.5 kg step, no weight yet); exercises move with up and down
-  buttons (`moveItem`, `client/src/lib/arrays.ts`). The form keeps
+  buttons (`moveItem`, `client/src/lib/arrays.ts`).
+  The numbers of an exercise are kept as text in the draft, because a number input must
+  be able to hold "" or "2." while typing. `toPlanInput` turns the draft into the API's
+  shape (a comma counts as a decimal point), and `validateExerciseFields`
+  (`client/src/lib/validate-draft.ts`) runs the shared `planInputSchema` on every change.
+  Zod decides what is valid; the messages shown are our own, per field. A day tab shows a
+  warning mark when one of its exercises has an error. Problems outside the exercise
+  fields (empty plan or day name, a day with no exercises) are reported when saving (8e).
+  The form keeps
   the whole plan as one draft (`client/src/lib/draft-plan.ts`): days carry a client-only
   `key` for React lists, which is never sent.
 - Exercise photos are static files in `client/public/exercise-images/`. The API returns
