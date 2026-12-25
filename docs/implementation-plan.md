@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0 to A3 are done. A5 is next and has no design yet.
+> Status as of 2026-12-25: A0 to A3 are done and live. A5 is next and has no design yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -27,15 +27,26 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 ## Next steps
 
-1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
-   `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
-   destructive: review the SQL and compare row counts.
-2. **A5 (sign-up, onboarding, demo account),** with the owner's go-ahead: present options
-   first (A4 was dropped).
+No milestone is in progress. The order of the two items below was recommended by Claude on
+2026-12-25; the owner has not answered.
 
-Known and not yet done: the unused columns above are still in the database, and no automated
-tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
-grey the next time, which closed A2.
+1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
+   `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`) and
+   their two checks. No live code reads them. Generate the SQL, show it to the owner, compare
+   row counts, and run it only after an explicit yes. It goes first so that two migrations
+   are never written at the same time (A5 changes the schema too).
+2. **A5 (sign-up, onboarding profile, per-user data separation, demo account),** when the
+   owner starts it: present options first, with no code (A4 was dropped). The existing rows
+   belong to the fixed default user, including the owner's real workouts, so the design must
+   say which account gets them.
+
+Known and not yet done:
+
+- No automated tests exist.
+- A3 was checked on the live site and in a phone-sized browser. The owner has not reported
+  trying history or charts on a real phone.
+- Deleting a workout was tested in a rolled-back transaction and with a mocked reply in the
+  UI, never for real on the live site.
 
 ## Milestones
 
@@ -59,6 +70,11 @@ grey the next time, which closed A2.
 
 At the end of phase A there is a complete app that can be used and shown. The order may
 still be discussed. Features per milestone: `../features-index.yaml`.
+
+## A3 (done 2026-12-25)
+
+Built and live: the History tab, one workout's details with delete, and a chart per exercise,
+with four API endpoints and no migration. How they work is in `code-structure.md`.
 
 ## A1 (done 2026-12-25)
 
@@ -239,6 +255,9 @@ before any code.
   them "A", "B" instead, now that the order has no meaning.
 - **Editing a saved workout:** A3 adds deleting only. Whether editing is needed too is left
   open.
+- **Two workouts on the same day** look almost the same in the history list and on the chart,
+  which show dates only. Claude offered to add the finish time; the owner did not answer.
+- **A chart from the Library:** agreed as something that can be added later, not scheduled.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,

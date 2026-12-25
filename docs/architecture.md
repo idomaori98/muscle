@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: agreed decisions (2026-12-21), updated through A1 (2026-12-23). The code is the
+> Status: agreed decisions (2026-12-21), updated through A3 (2026-12-25). The code is the
 > source of truth; how it is organized is in `code-structure.md`.
 
 ## Purpose
