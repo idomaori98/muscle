@@ -14,7 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 // The owner of every per-user row. The first row is the fixed default user, created by the
-// seed before sign-up existed (A5). It becomes the owner's account by getting an email and
+// seed before sign-up existed (A5). It is the owner's account, after getting an email and
 // a password, so no plan or workout row has to change.
 export const users = pgTable(
   "users",

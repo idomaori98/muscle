@@ -25,18 +25,18 @@ decisions: which are approved, which are only proposals, and which are still ope
   So a test that saves or deletes runs inside a transaction that is rolled
   back, against a mocked response, or against a temporary database: PGlite (Postgres in
   memory, installed outside the repo) with the files of `server/drizzle/` applied. It never
-  leaves test rows behind.
+  leaves test rows behind. A test server runs on its own port, never 3001, and the test first
+  checks that the process on that port is the one it started: on 2026-12-25 a test reached the
+  owner's dev server on 3001 instead, and created four test users in the real database (deleted the same day).
 
 ## Next steps
 
-A5 is in progress: login works in the API and in the client, but the data is not per user yet. The
+A5 is in progress: login works, and each user sees only their own data. The
 approved decisions are in "Decisions for A5". Steps:
 
 1. Migration 0008, email and password on `users`: done (2026-12-25).
 2. API: sign up, log in, log out: done (2026-12-25). Checked over HTTP
    against a temporary in-memory Postgres.
-   The plans and workouts routes do not use the login yet (step 5): `getCurrentUserId`
-   still returns the default user for every request.
 3. Connect the client:
    - 3a: the client calls `/api/...` on its own site, forwarded to the API by
      `client/vercel.json` and by Vite's proxy: done and checked on the live site (2026-12-25).
@@ -47,12 +47,13 @@ approved decisions are in "Decisions for A5". Steps:
    owner's account: done (2026-12-25). The owner ran it on the real database and logged in.
 5. Lock the app and the API:
    - 5a, the client: a workout in progress belongs to a user, and a guest sees only login and
-     sign-up. Built, and checked in a phone-sized browser against a temporary in-memory
-     Postgres (2026-12-25).
+     sign-up. Done (2026-12-25), checked in a phone-sized browser against a temporary in-memory
+     Postgres.
    - 5b, the server: `getCurrentUserId` reads the login cookie, and a request with no valid
-     login gets 401. **Next**, right after 5a: until then the data is open to anyone who calls
-     the API.
-6. Onboarding profile. 7. Demo account. Both still need design.
+     login gets 401. Built (2026-12-25). Checked over HTTP against a temporary in-memory
+     Postgres: every route rejects a missing, forged or expired token, and one user cannot
+     read, change or delete another's plan or workout.
+6. Onboarding profile. **Next.** 7. Demo account. Both still need design.
 
 Known and not yet done:
 

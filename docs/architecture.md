@@ -20,7 +20,7 @@ This file records the technology choices and why each one was made.
 | Database access | Drizzle ORM (decided 2026-12-22, A1) | The schema is TypeScript code and the types are derived from it, yet queries still read like SQL, so each one can be explained. It supports pgvector for B5 and B6. |
 | AI provider | Gemini, for chat and for embeddings | One provider and one key, a free tier, and already familiar. |
 | Agent mechanisms | Our own code on `@google/genai`, plus the official MCP SDK | The agent loop, RAG, memory and skill loading are built by hand, so every part can be explained. No agent framework. |
-| Auth | Our own, with JWT | One 30-day token in an `httpOnly` cookie, and passwords hashed with Node's `scrypt` (decided 2026-12-25, A5, being built). The reasons are in `implementation-plan.md`. |
+| Auth | Our own, with JWT | One 30-day token in an `httpOnly` cookie, and passwords hashed with Node's `scrypt` (decided 2026-12-25, A5). The reasons are in `implementation-plan.md`. |
 | Hosting | Vercel for the frontend and Express | Worked before. If long agent calls become a problem in phase B, move only the server. |
 
 ## Data separation

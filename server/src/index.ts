@@ -1,6 +1,7 @@
 import cors from "cors";
 import { sql } from "drizzle-orm";
 import express from "express";
+import { requireUser } from "./current-user.js";
 import { db } from "./db.js";
 import { authRouter } from "./routes/auth.js";
 import { exercisesRouter } from "./routes/exercises.js";
@@ -34,6 +35,9 @@ app.get("/health/db", async (_req, res) => {
 });
 
 app.use("/auth", authRouter);
+
+// Everything below needs a login. A new router goes here, unless it is meant to be open.
+app.use(requireUser);
 app.use("/exercises", exercisesRouter);
 app.use("/plans", plansRouter);
 app.use("/workouts", workoutsRouter);

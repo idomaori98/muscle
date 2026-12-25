@@ -203,7 +203,11 @@ API change would need two commits).
   because command arguments are saved in the terminal's history. A login that is already open
   stays valid after a password change, because tokens cannot be cancelled.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
-- The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
+- `requireUser` (`server/src/current-user.ts`) runs before every router except `/health` and
+  `/auth`, and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a
+  new router is locked unless it is put above it on purpose. The exercise library is locked too,
+  to keep one rule.
+- The owner of a request comes from `getCurrentUserId` (same file), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,
   and the whole plan is saved in one transaction.
 - `GET /exercises` accepts `muscle` (primary muscle only), `equipment` and `q` (a
