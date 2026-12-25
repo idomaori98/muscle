@@ -5,18 +5,11 @@ agent that proposes plan changes for the user to approve. It is a portfolio
 project: the owner must understand every part well enough to explain it in an
 interview.
 
-Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are
-done and live on Vercel (see `docs/deployment.md`). Built so far: the exercise library
-(table, API, screen with photos), the plan tables (`users`, `plans`, `plan_days`,
-`planned_exercises`), the plans API (`GET /plans`, `GET /plans/:id`, `POST /plans`,
-`PUT /plans/:id`) and the plan editor. A2 (workout logging) is in
-progress: the `workouts` and `workout_sets` tables and the workouts API (`POST /workouts`,
-`GET /workouts/last-sets`) and the workout screen (pick a day, fill in
-the sets, Finish) are built, and the app installs to the home
-screen as "Muscle". The unused column
-`users.active_plan_id` is left from an idea it replaced, and is due to be dropped.
-Anything in `docs/` beyond that is the agreed plan, not an implementation. Progress, decisions and open questions are in
-`docs/implementation-plan.md`.
+Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are done.
+A2 (workout logging) is built and live too: start a workout from a plan day, fill in the
+sets, Finish, and install to the home screen as "Muscle". What is left in A2, the
+decisions and the open questions are in `docs/implementation-plan.md`; read its
+"Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
 Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project
 folder is its own git repo (branch `main`). The home directory is an old,
@@ -101,8 +94,8 @@ Tests and lint commands are added when those exist.
   queries the design must support, the tables built so far, and the migration workflow.
 - `docs/deployment.md`: hosting on Vercel, the two projects, environment variables
   and the problems met on the first deploy.
-- `docs/implementation-plan.md`: the milestones and their order, progress, the A1
-  steps, approved decisions, open questions and the post-v1 backlog.
+- `docs/implementation-plan.md`: the milestones and their order, progress, next steps,
+  approved decisions, open questions and the post-v1 backlog.
 - `features-index.yaml`: a machine-readable map of features with status, phase
   and dependencies.
 

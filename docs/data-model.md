@@ -1,8 +1,8 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1), and so do the workout tables (A2). The other entities below are still conceptual. The code is the source of truth:
-> `server/src/schema.ts`.
+> exist (A1), and so do the workout tables (A2). The other entities below are still
+> conceptual. The code is the source of truth: `server/src/schema.ts`.
 
 ## Purpose
 
@@ -74,7 +74,8 @@ email and password columns, so no plan row has to change.
 - Days have no weekday and no "next" day: the user picks one for each workout.
 - `position` is the display order of days and exercises. It is not unique, so reordering can update rows one
   by one.
-- Progression settings are plain columns. `working_weight` is null until the first workout.
+- Progression settings are plain columns. `working_weight` is null until the user
+  fills it in the editor; saving a workout does not change it.
   Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.
   Check constraints: `sets > 0` and `0 < rep_min <= rep_max`.
 
@@ -127,8 +128,9 @@ committed, so the history of the schema is in git.
 
 There is one database for development and production. So a migration is applied before
 the code that needs it is deployed, and it must be backward compatible with the code
-that is live at that moment: add columns (with a default) rather than rename or drop. `push` is not used because it leaves
-no history. Both commands run from the developer's machine against `DATABASE_URL`.
+that is live at that moment: add columns (with a default) rather than rename or drop. To drop a
+column, first deploy the code that stopped reading it, and only then run the migration.
+`push` is not used because it leaves no history. Both commands run from the developer's machine against `DATABASE_URL`.
 
 ## Rules from planning
 

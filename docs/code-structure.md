@@ -86,8 +86,9 @@ API change would need two commits).
   sets repeat its last one. The first time, only the plan's weight is known and the rep range
   is shown as a hint.
 - The draft (`client/src/lib/workout-draft.ts`) is kept in `localStorage` until Finish, so it
-  survives closing the app. Every change is written at once. It copies the names and targets of the day, so the workout screen
-  needs no request. There is one at a time: while it exists, the Plans screen shows "Continue
+  survives closing the app. Every change is written at once. It copies the names and targets of
+  the day, so the workout screen needs no request. It belongs to one browser: a workout started
+  in Safari may not appear in the app installed on an iPhone, which keeps its own storage. There is one at a time: while it exists, the Plans screen shows "Continue
   workout" instead of the Start buttons. The storage key carries a version number, so a later
   change of shape never reads an old draft.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key

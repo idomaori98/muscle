@@ -1,7 +1,7 @@
 # Product
 
-> Status: agreed plan (2026-12-21). Built so far (A1): the exercise library and the
-> plan editor. The other flows below are still plans.
+> Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
+> (A1) and logging a workout (A2). The other flows below are still plans.
 
 ## Purpose
 
@@ -37,8 +37,12 @@ explain in depth in an interview.
    many training days (1 to 7) and how many exercises in each day; nothing is fixed.
    Later, ready-made templates (for example A/B or full body) that the user can edit or
    save as they are (backlog).
-3. Workout: pick a day of a plan (such as A, B or Full body), tap "Start workout" and log weight and reps for each set, with last
-   time's numbers in faint grey next to it. "Finish workout" saves it.
+3. Workout (built): tap "Start workout" on a plan, pick a day (such as A, B or Full body; there
+   is no "next" day) and log weight and reps for each set, with last time's numbers in faint
+   grey. A box left untouched is saved with its grey number. A set that was not done is removed,
+   and sets can be added. "Finish workout" asks whether to use today's numbers next time or keep
+   the previous ones, so a weak day does not lower them, and saves the workout either way.
+   A workout never changes the plan itself.
 4. End of workout: the progression engine computes the next targets, and the
    agent summarizes and proposes changes.
 5. History and per-exercise progress charts.

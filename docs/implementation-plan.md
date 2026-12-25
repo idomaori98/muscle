@@ -1,9 +1,7 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is in progress: the whole workout flow (pick a day, fill in the sets, Finish) and
-> its API are live; the owner has still to do a real workout on a phone. Installing
-> to the home screen is deployed. Left in A2: drop the unused `users.active_plan_id`.
+> Status as of 2026-12-25: A0 and A1 are done and live. A2 (workout logging) is built and
+> live, and stays open until the two items in "Next steps" are done.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -24,6 +22,23 @@ decisions: which are approved, which are only proposals, and which are still ope
   remembered the right fact.
 - The owner types secrets (such as `DATABASE_URL`) into `server/.env` and into Vercel
   themselves. `server/.env` is git-ignored.
+- **Testing writes:** development and the live site share one database, and the app cannot
+  delete a plan or a workout. So a test that saves runs inside a transaction that is rolled
+  back, or against a mocked response, and never leaves test rows behind.
+
+## Next steps
+
+Left in A2:
+
+1. **Proposal, waiting for the owner's yes:** a migration that drops the unused column
+   `users.active_plan_id`. The live server no longer reads it, so it is safe to drop now.
+   It is destructive: review the SQL, and compare row counts before and after.
+2. **The owner tries it on a real phone:** install the app, do one workout, tap Finish, and see
+   its numbers in grey the next time. No real workout has been saved yet (0 rows on
+   2026-12-25); the save was only checked with writes that were rolled back.
+
+Then A2 closes and A3 (history and charts) starts, with the owner's go-ahead. A3 has no design
+yet: present options for its screens and API first.
 
 ## Milestones
 
@@ -31,7 +46,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
-| A2 | Today's workout and set logging. Installable to the home screen | in progress (workout flow deployed) |
+| A2 | Today's workout and set logging. Installable to the home screen | in progress (built and live, see "Next steps") |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
@@ -48,61 +63,12 @@ decisions: which are approved, which are only proposals, and which are still ope
 At the end of phase A there is a complete app that can be used and shown. The order may
 still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A1 steps (done)
+## A1 (done 2026-12-25)
 
-Steps 1-5 are done and live (each verified on Vercel). Reasons are in `architecture.md`.
-
-1. Decisions on screens, tables and database access.
-2. Supabase connection and `GET /health/db`.
-3. `exercises` table, first migration, seed of 58 exercises.
-4. `GET /exercises`, validated with zod.
-5. Exercise library screen: `shared/` package (5a), router, query cache and bottom
-   navigation (5b), list with search and filters (5c-1), photos (5c-2).
-
-Step 6 is done:
-
-6. Plan tables: `users`, `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`
-   (details in `data-model.md`). Migration 0002 is applied to the shared database and the
-   seed creates the fixed user.
-
-Step 7 is done and verified on the live API (checked with `curl`, including the CORS
-preflight for `PUT` from the client's origin; there are no automated tests yet):
-
-7. Plans API: `GET /plans`, `GET /plans/:id`, `POST /plans`, `PUT /plans/:id` (7a shared
-   schemas, 7b create and read, 7c update). Design in "Decisions for step 7" below and in
-   `code-structure.md`.
-
-Step 8 is done (sub-steps in "Decisions for step 8"). 8a: the Plans list
-screen with its empty state and the three routes; `/plans/new` and `/plans/:id` show a
-placeholder editor. Checked in the browser at phone size, with the empty state against the
-live API and the list with a mocked response (no plans were created in the database).
-8b: the editor shell (load an existing plan or start empty, plan name, day tabs,
-add, rename and delete days). Moving days was built and then removed at the owner's
-request: it is rarely needed, and can be added back if it proves necessary. Checked in
-the browser at phone size, including "not found" for an unknown id.
-
-8c: exercises in a day. "Add exercise" opens the bottom-sheet picker (search and
-filters, shared with the Library screen); each exercise can move up, move down or be
-removed; new ones get default sets, reps and step until 8d makes them editable. Checked in
-the browser at phone size (add, search, move, remove, Escape closes), and the Library
-screen was re-checked after sharing its row and filter code with the picker.
-
-8d: each exercise has sets, reps min and max, weight and weight step fields,
-validated live with the shared zod schema (own messages per field, red border, a warning
-mark on the day tab). Checked in the browser at phone size with valid and invalid values
-(0 sets, min above max, three decimals, zero step, text, a comma decimal).
-
-8e: a sticky Save button validates everything (plan and day names, a day needs an
-exercise), sends `POST` or `PUT`, refreshes the list and returns to it; a failed save
-keeps the editor open with a message. Checked in the browser at phone size with a
-mocked save (the empty-plan errors, a failed request, and the exact body of the `POST`).
-
-Step 8 was pushed and deployed on 2026-12-24.
-
-Step 9 (close A1) is done. On 2026-12-25 the live database held two plans saved through
-the app. On the live site at phone size, the Plans screen lists both, and opening one
-loads its name, day, exercises and numbers into the editor. Saving a change to an existing
-plan from the live editor was not checked (`PUT` itself was checked with `curl` in step 7).
+Built and live: the database connection, the exercise library (table, seed, API, screen with
+photos), the plan tables, the plans API and the plan editor. How they work is in
+`code-structure.md` and `data-model.md`. Saving a change to an existing plan from the live
+editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Approved decisions (A1)
 
@@ -118,13 +84,13 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - The screen list is provisional and expected to change often. Keep the UI a thin layer
   over the data and the API.
 
-## Decisions for step 6 (approved 2026-12-23)
+## Decisions for the plan tables (A1 step 6, approved 2026-12-23)
 
 - A `users` table now, with one fixed seeded user, instead of a bare uuid or a string.
 - Integer `position` for order. Cascade down the plan tree, restrict on library exercises.
 - Progression settings as plain columns, `working_weight` nullable, weights `numeric`.
 
-## Decisions for step 7 (approved 2026-12-23)
+## Decisions for the plans API (A1 step 7, approved 2026-12-23)
 
 - The whole plan travels in one request: `POST /plans`, `GET /plans/:id` (nested days and
   exercises), `PUT /plans/:id` (replace, in one transaction) and `GET /plans` (list). The
@@ -141,7 +107,7 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - The zod schemas and `Plan` types live in `shared/`, so the editor (step 8) validates the
   same way. Sub-steps: 7a shared schemas, 7b create and read, 7c update.
 
-## Decisions for step 8 (approved 2026-12-23)
+## Decisions for the plan editor (A1 step 8, approved 2026-12-23)
 
 - **Screen flow:** one editor screen with a tab strip at the top (Day 1, Day 2, ...) and
   only the selected day shown. The whole plan is one form state and one save, matching the
@@ -195,34 +161,27 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - **`POST /workouts` with an id from the phone (approved 2026-12-25):** sending the same
   workout again is safe. A repeat replaces the saved one (chosen by Claude), so numbers fixed
   after a failed Finish are not lost. Checked over HTTP against the real database in a
-  rolled-back transaction; no client uses it yet.
+  rolled-back transaction.
 - **`GET /workouts/last-sets` (approved 2026-12-25):** one request for all the exercises of the
   day. "Last" goes by the finish time, so saving an older workout late does not win. With no
-  last time, the screen will show the plan's numbers. Checked like `POST /workouts`.
+  last time, the screen shows the plan's numbers. Checked like `POST /workouts`.
 - **An untouched field means "same as last time" (the owner, 2026-12-25):** what was not typed
   is saved with the grey number, for weight and reps separately. Chosen over a check button on
   each set.
 - **Starting (built 2026-12-25):** every plan opens the day list first, also a plan with one
   day (chosen by Claude: one simple flow, and it shows what is in the workout). One workout at
-  a time. The screen is built in three parts: starting, the set fields, and Finish.
+  a time.
 - **A remove button on each set, and "Add set" (the owner, 2026-12-25):** an untouched set is
   saved, so a set that was not done is removed. An exercise with no sets is skipped.
-- **Set fields (built 2026-12-25):** checked in the browser at phone size, the first time
-  against the real API and "last time" with a mocked answer, because no workout is saved yet.
-- **Finish (built 2026-12-25):** when an exercise is done for the first time there are no grey
-  numbers, so Finish asks for the missing ones (proposed, not objected to by the owner). The
-  whole flow was checked in the browser at phone size against a server whose writes were
-  rolled back: a failed request, a lost reply (one workout, not two), the next workout showing
-  the saved numbers, and a weak day leaving them as they were. Deployed on 2026-12-25 and opened on the live site without saving; not
-  tried on a real phone.
+- **The first time of an exercise (built 2026-12-25):** there are no grey numbers from a last
+  time, so the plan's weight is grey, the rep range is a hint, and Finish asks for what is
+  missing (proposed, not objected to by the owner).
 - **Home screen (2026-12-25):** the owner chose the dumbbell icon. The app's name is "Muscle"
   (proposed, not objected to by the owner); the `@training/*` package names stay, because the
   user never sees them. No service worker: opening offline belongs to C1, and a cached old
-  version is a problem we do not need yet. Not tried on a real phone.
-- **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
-  active" button) was built and deployed on 2026-12-25, then removed the same day. Only the
-  unused column `users.active_plan_id` is left. The live server no longer reads it, so a
-  migration can drop it now.
+  version is a problem we do not need yet.
+- **Superseded:** an active plan (a "Set active" button and `PUT /active-plan`) was built and
+  deployed on 2026-12-25, then removed the same day. Do not bring it back.
 
 ## Open questions
 
@@ -233,7 +192,10 @@ before any code.
   them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
   and when to add it is not decided. It matters now: the editor creates plans in the
-  one shared database, and a plan cannot be removed through the app.
+  one shared database, and a plan cannot be removed through the app. One plan that looks like
+  a leftover from trying the app ("scdsd") is there; whether to remove it is the owner's call.
+- **Fixing or deleting a saved workout:** neither is possible, so a mistake stays in the history
+  and in the grey numbers. Not discussed as a feature; A3 (history) is a natural place for it.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,
@@ -244,6 +206,10 @@ before any code.
   that saved a stale value could overwrite it, and replacing gives days and exercises new
   ids. Whether to switch to an upsert by id or keep progression state elsewhere is not
   decided; revisit it at A4 or when the agent needs stable ids (B2).
+- **Grey numbers and the progression engine (A4):** today the grey numbers are what was lifted
+  last time, and the plan's `working_weight` is only used the first time. How the engine's next
+  targets will be shown next to them, and whether a workout saved with "Keep previous numbers"
+  counts for progression or a stall, is not discussed.
 - **Stall threshold:** how many sessions without progress count as a stall (A4).
 - **Auth details:** where the token is stored, and whether to support password reset and
   email verification, which need an email service (A5).
