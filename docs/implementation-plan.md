@@ -3,6 +3,7 @@
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
 > logging) is in progress. The active plan was built, deployed and then replaced by a
 > "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
+> The workout tables exist in the database (migration 0004); their API is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -187,6 +188,10 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   answer only decides whether its numbers become the grey "last time" of the next workout.
 - **"Last time" is the last time the exercise was done, in any day or plan:** proposed on
   2026-12-25, not objected to by the owner.
+- **Two workout tables (approved 2026-12-25):** `workouts` and `workout_sets`, where each set
+  names its exercise. Chosen over a third table between them, which is only needed for
+  per-exercise notes. Details in `data-model.md`. Migration 0004 was applied on 2026-12-25;
+  its checks and delete rules were tried on the real database in a rolled-back transaction.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
   active" button) was built and deployed on 2026-12-25, then removed from the code. The
   column `users.active_plan_id` stays until the removal is deployed, because the live server
@@ -197,8 +202,6 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
-- **Workout tables (A2):** two tables (`workouts` and `workout_sets`, each set naming its
-  exercise), or three, with a row per exercise between them.
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether

@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1). The other entities below are still conceptual. The code is the source of truth:
+> exist (A1), and so do the workout tables (A2). The other entities below are still conceptual. The code is the source of truth:
 > `server/src/schema.ts`.
 
 ## Purpose
@@ -70,7 +70,7 @@ email and password columns, so no plan row has to change.
   child's `user_id` equal to the parent's by copying one value to every row on save
   (`createPlan` in `server/src/plan-store.ts`).
 - Deleting a user, plan or day cascades down. An exercise used in a plan cannot be deleted
-  from the library (`RESTRICT`). Workout sets (A2) will reference `exercises` directly, so
+  from the library (`RESTRICT`). Workout sets reference `exercises` directly, so
   deleting a plan never erases history.
 - Days have no weekday and no "next" day: the user picks one for each workout.
 - `position` is the display order of days and exercises. It is not unique, so reordering can update rows one
@@ -78,6 +78,27 @@ email and password columns, so no plan row has to change.
 - Progression settings are plain columns. `working_weight` is null until the first workout.
   Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.
   Check constraints: `sets > 0` and `0 < rep_min <= rep_max`.
+
+## Workout tables
+
+Added by migration 0004. No endpoint uses them yet.
+
+**`workouts`** (`user_id`, `plan_id`, `plan_name`, `day_name`, `started_at`, `finished_at`,
+`use_next_time`) → **`workout_sets`** (`user_id`, `workout_id`, `exercise_id`,
+`exercise_position`, `set_number`, `weight`, `reps`).
+
+- A workout is written once, on Finish, so every row is a complete workout. Until then it
+  lives only on the phone.
+- `plan_name` and `day_name` are copies, so the history stays correct after the plan is
+  renamed, edited or deleted (`plan_id` then becomes null). There is no link to `plan_days`,
+  because saving a plan gives its days new ids.
+- `use_next_time` is the answer to the question after Finish. When false, the workout stays in
+  the history but is skipped when looking for the "last time" numbers.
+- Two tables, not three: a set names its exercise directly, so "last time" and the charts
+  read one table. The cost is that there is no place for a note on a whole exercise.
+- `weight` is what was really lifted; 0 means bodyweight. Checks: `set_number > 0`,
+  `weight >= 0`, `reps > 0`. A set's place in the workout is unique.
+- The index on `user_id, exercise_id` serves the "last time" lookup.
 
 ## Exercise photos
 

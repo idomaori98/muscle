@@ -2,12 +2,15 @@ import type { Equipment, Muscle } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  boolean,
   check,
+  index,
   integer,
   numeric,
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -105,5 +108,58 @@ export const plannedExercises = pgTable(
   (t) => [
     check("planned_exercises_sets_positive", sql`${t.sets} > 0`),
     check("planned_exercises_rep_range", sql`${t.repMin} > 0 AND ${t.repMin} <= ${t.repMax}`),
+  ],
+);
+
+// A finished workout. It is written once, when the user taps Finish; until then it lives
+// only on the phone, so every row here is complete.
+export const workouts = pgTable("workouts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // Null once the plan is deleted. The names are copies, so the history stays readable
+  // after the plan is renamed, edited or deleted. There is no link to `plan_days`, because
+  // saving a plan gives its days new ids.
+  planId: uuid("plan_id").references(() => plans.id, { onDelete: "set null" }),
+  planName: text("plan_name").notNull(),
+  dayName: text("day_name").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+  // The answer to the question after Finish. False (a weak day) keeps the workout in the
+  // history, but the next workout shows the numbers from before it.
+  useNextTime: boolean("use_next_time").notNull().default(true),
+});
+
+// One set that was actually done. It points to the library exercise and not to the plan,
+// so "last time" works across plans and deleting a plan never erases history.
+export const workoutSets = pgTable(
+  "workout_sets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    workoutId: uuid("workout_id")
+      .notNull()
+      .references(() => workouts.id, { onDelete: "cascade" }),
+    exerciseId: uuid("exercise_id")
+      .notNull()
+      .references(() => exercises.id, { onDelete: "restrict" }),
+    // The exercise's place in the workout. It also tells apart the same exercise done twice.
+    exercisePosition: integer("exercise_position").notNull(),
+    setNumber: integer("set_number").notNull(),
+    // 0 means no added weight, as in a bodyweight pull-up.
+    weight: numeric("weight", { precision: 6, scale: 2 }).notNull(),
+    reps: integer("reps").notNull(),
+  },
+  (t) => [
+    check("workout_sets_set_number_positive", sql`${t.setNumber} > 0`),
+    check("workout_sets_weight_not_negative", sql`${t.weight} >= 0`),
+    check("workout_sets_reps_positive", sql`${t.reps} > 0`),
+    // No duplicate sets. Its index also serves "all sets of this workout".
+    unique("workout_sets_place").on(t.workoutId, t.exercisePosition, t.setNumber),
+    // For "the last time this user did this exercise".
+    index("workout_sets_user_exercise").on(t.userId, t.exerciseId),
   ],
 );
