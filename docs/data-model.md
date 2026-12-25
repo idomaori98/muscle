@@ -59,8 +59,8 @@ email and password columns, so no plan row has to change.
 
 - `active_plan_id` is the plan that "today's workout" follows (A2). It is null when none is
   chosen, and deleting that plan sets it back to null (`SET NULL`). The foreign key does not
-  check who owns the plan, so the server must. Added by migration 0003; no endpoint uses it
-  yet.
+  check who owns the plan, so the server must. Added by migration 0003. `PUT /active-plan`
+  sets it, and creating a plan sets it when it is null.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,

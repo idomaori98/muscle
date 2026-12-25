@@ -1,8 +1,8 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is in progress: step 1 (the active plan) has started. Its column exists in the
-> database (migration 0003, applied 2026-12-25). The API to choose it is next.
+> logging) is in progress: step 1 (the active plan) has started. Its column (migration
+> 0003, applied) and API are built locally; the Plans screen does not use them yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -178,6 +178,13 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   two active plans are impossible, and switching is one update. Chosen over an `is_active`
   flag on `plans`, which needs a partial unique index and a two-row update. The cost: the two
   tables point at each other, and the server must check that the plan is the user's own.
+- **`PUT /active-plan` with `{ planId }` (approved 2026-12-25):** it replaces one value, so a
+  repeated request (weak signal at the gym) is harmless, and `null` clears it. Chosen over
+  `POST /plans/:id/activate`, which would need a second endpoint for clearing.
+- **Proposed with it, not objected to by the owner:** `GET /plans` returns `isActive` per
+  plan, so the Plans screen needs no extra request; a new plan becomes active only when the
+  user has no active plan. Checked over HTTP against the real database inside a transaction
+  that was rolled back, so no test data was saved.
 
 ## Open questions
 

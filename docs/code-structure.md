@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of A1 (2026-12-23). The code is the source of truth.
+> Status: reflects the code as of A2 step 1 (2026-12-25). The code is the source of truth.
 
 ## Purpose
 
@@ -111,11 +111,15 @@ API change would need two commits).
 - Invalid input returns `400` with `{ error, issues }`, where `issues` is zod's own
   list. Unexpected failures return `500` with a generic message, and the details go to
   the server log only.
-- - Plans: `GET /plans` (list: id, name, day count), `GET /plans/:id` (one nested plan) and
+- Plans: `GET /plans` (list: id, name, day count, `isActive`), `GET /plans/:id` (one nested plan) and
   `POST /plans` (create from one nested body, `201`) and `PUT /plans/:id` (replace the whole plan in one transaction; the plan keeps its id, days and exercises get new ones). Routes are thin; reading and writing
   the plan tables is in `server/src/plan-store.ts`, so the update and the agent can reuse it.
   The body is parsed with the shared `planInputSchema`; unknown exercise ids return `400`,
   an unknown or foreign plan `404` (also for `PUT`). `express.json()` parses request bodies.
+- `PUT /active-plan` takes `{ planId }` (a plan id, or `null` for none) and returns
+  `{ activePlanId }`. An unknown or foreign plan returns `404`. The ownership check is part
+  of the `UPDATE` (`setActivePlan` in `plan-store.ts`), because the foreign key only checks
+  that the plan exists. `POST /plans` also makes the new plan active when none is.
 - The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,
   and the whole plan is saved in one transaction.

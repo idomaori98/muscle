@@ -2,6 +2,7 @@ import cors from "cors";
 import { sql } from "drizzle-orm";
 import express from "express";
 import { db } from "./db.js";
+import { activePlanRouter } from "./routes/active-plan.js";
 import { exercisesRouter } from "./routes/exercises.js";
 import { plansRouter } from "./routes/plans.js";
 
@@ -33,6 +34,7 @@ app.get("/health/db", async (_req, res) => {
 
 app.use("/exercises", exercisesRouter);
 app.use("/plans", plansRouter);
+app.use("/active-plan", activePlanRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

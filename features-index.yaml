@@ -56,8 +56,9 @@ features:
     description: The one plan that today's workout follows, and switching to another plan.
     status: in_progress
     phase: A2
-    related_docs: [docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql]
+    related_docs: [docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
+    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql, shared/src/plan.ts, server/src/plan-store.ts, server/src/routes/active-plan.ts, server/src/index.ts]
+    api_endpoints: ["PUT /active-plan", "GET /plans"]
     dependencies: [plan-form]
 
   - id: workout-logging

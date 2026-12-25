@@ -45,6 +45,11 @@ export const planInputSchema = z.object({
   days: z.array(planDayInputSchema).min(1).max(MAX_PLAN_DAYS),
 });
 
+// The body of PUT /active-plan. null means that no plan is active.
+export const activePlanInputSchema = z.object({
+  planId: z.uuid().nullable(),
+});
+
 export type PlannedExerciseInput = z.infer<typeof plannedExerciseInputSchema>;
 export type PlanDayInput = z.infer<typeof planDayInputSchema>;
 export type PlanInput = z.infer<typeof planInputSchema>;
@@ -69,4 +74,6 @@ export interface PlanSummary {
   id: string;
   name: string;
   dayCount: number;
+  // True for the one plan that "today's workout" follows; at most one in the list.
+  isActive: boolean;
 }

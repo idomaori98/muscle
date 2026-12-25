@@ -2,10 +2,10 @@
 // status code; everything that touches the plan tables is here, so the same functions
 // can later serve the update (7c) and the agent's approved proposals (B2).
 import type { Plan, PlanInput, PlanSummary, PlannedExercise } from "@training/shared";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, exists, inArray, isNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db.js";
-import { exercises, planDays, plannedExercises, plans } from "./schema.js";
+import { exercises, planDays, plannedExercises, plans, users } from "./schema.js";
 
 // The database stores weights as `numeric`, which the driver returns as strings
 // ("62.50"). The API speaks numbers, and this is the only place that converts.
@@ -57,13 +57,18 @@ async function insertDays(tx: Tx, userId: string, planId: string, input: PlanInp
   await tx.insert(plannedExercises).values(exerciseRows);
 }
 
-// Saves a plan with all its days and exercises, or nothing: one transaction.
+// Saves a plan with all its days and exercises, or nothing: one transaction. If the user
+// has no active plan, the new one becomes active; an existing choice is never replaced.
 export async function createPlan(userId: string, input: PlanInput): Promise<Plan> {
   const planId = randomUUID();
 
   await db.transaction(async (tx) => {
     await tx.insert(plans).values({ id: planId, userId, name: input.name });
     await insertDays(tx, userId, planId, input);
+    await tx
+      .update(users)
+      .set({ activePlanId: planId })
+      .where(and(eq(users.id, userId), isNull(users.activePlanId)));
   });
 
   // Read it back so the response is exactly what GET returns (with the new ids).
@@ -94,6 +99,27 @@ export async function replacePlan(
     return true;
   });
   return found ? getPlan(userId, planId) : null;
+}
+
+// Sets the user's active plan, or clears it with null. Returns false, and changes nothing,
+// if this user has no such plan. The ownership check is part of the UPDATE itself, so it
+// takes one query and there is no gap between checking and writing.
+export async function setActivePlan(userId: string, planId: string | null): Promise<boolean> {
+  const ownsPlan =
+    planId === null
+      ? undefined
+      : exists(
+          db
+            .select({ id: plans.id })
+            .from(plans)
+            .where(and(eq(plans.id, planId), eq(plans.userId, userId))),
+        );
+  const updated = await db
+    .update(users)
+    .set({ activePlanId: planId })
+    .where(and(eq(users.id, userId), ownsPlan))
+    .returning({ id: users.id });
+  return updated.length > 0;
 }
 
 // One plan with its days and exercises in order, or null if this user has no such plan.
@@ -151,14 +177,20 @@ export async function getPlan(userId: string, planId: string): Promise<Plan | nu
   };
 }
 
-// The user's plans, newest first, each with its number of days.
+// The user's plans, newest first, each with its number of days and whether it is active.
 export async function listPlans(userId: string): Promise<PlanSummary[]> {
   const rows = await db
-    .select({ id: plans.id, name: plans.name, dayCount: count(planDays.id) })
+    .select({
+      id: plans.id,
+      name: plans.name,
+      dayCount: count(planDays.id),
+      activePlanId: users.activePlanId,
+    })
     .from(plans)
+    .innerJoin(users, eq(users.id, plans.userId))
     .leftJoin(planDays, eq(planDays.planId, plans.id))
     .where(eq(plans.userId, userId))
-    .groupBy(plans.id)
+    .groupBy(plans.id, users.id)
     .orderBy(desc(plans.createdAt));
-  return rows;
+  return rows.map(({ activePlanId, ...plan }) => ({ ...plan, isActive: plan.id === activePlanId }));
 }
