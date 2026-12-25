@@ -3,7 +3,13 @@ import { Router } from "express";
 import { z } from "zod";
 import { getCurrentUserId } from "../current-user.js";
 import { checkExercises } from "../exercise-checks.js";
-import { getLastSets, getWorkout, listWorkouts, saveWorkout } from "../workout-store.js";
+import {
+  deleteWorkout,
+  getLastSets,
+  getWorkout,
+  listWorkouts,
+  saveWorkout,
+} from "../workout-store.js";
 
 export const workoutsRouter = Router();
 
@@ -59,6 +65,25 @@ workoutsRouter.get("/:id", async (req, res) => {
     res.json({ workout });
   } catch (error) {
     console.error("Reading workout failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// DELETE /workouts/:id: remove a saved workout from the history.
+workoutsRouter.delete("/:id", async (req, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: "Invalid workout id" });
+    return;
+  }
+  try {
+    if (!(await deleteWorkout(getCurrentUserId(req), id.data))) {
+      res.status(404).json({ error: "Workout not found" });
+      return;
+    }
+    res.status(204).end();
+  } catch (error) {
+    console.error("Deleting workout failed:", error);
     res.status(500).json({ error: "Internal error" });
   }
 });

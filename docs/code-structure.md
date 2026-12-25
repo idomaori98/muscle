@@ -94,7 +94,9 @@ API change would need two commits).
   change of shape never reads an old draft.
 - The History tab (`/history`, `HistoryScreen`) lists the saved workouts from `GET /workouts`
   (query key `workouts`): the date in the phone's time zone, the day and plan names, and the
-  exercise and set counts. The rows cannot be opened yet (A3 step 3).
+  exercise and set counts. A row opens `/history/:id` (`WorkoutDetailsScreen`, query key
+  `["workout", id]`): every set, with names from the cached library, and "Delete workout" with a
+  confirmation. After a delete the cached list is removed and fetched again.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.
@@ -159,6 +161,8 @@ API change would need two commits).
   set counts. `GET /workouts/:id` returns `{ workout }` with the exercises and sets in order
   (`404` if this user has no such workout). Exercises are ids only, because the client already
   has the library.
+- `DELETE /workouts/:id` (`204`, or `404`) removes a saved workout with its sets. The "last
+  time" numbers then come from the workout before it.
 - `GET /workouts/last-sets?exerciseIds=<id>,<id>` returns `{ lastSets }`: for each exercise,
   the sets of the last workout that included it, in any plan, skipping workouts saved with
   `useNextTime: false`. An exercise never done is missing from the result, and one done twice

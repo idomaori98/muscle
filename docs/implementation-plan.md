@@ -21,8 +21,8 @@ decisions: which are approved, which are only proposals, and which are still ope
   remembered the right fact.
 - The owner types secrets (such as `DATABASE_URL`) into `server/.env` and into Vercel
   themselves. `server/.env` is git-ignored.
-- **Testing writes:** development and the live site share one database, and the app cannot
-  delete a workout. So a test that saves runs inside a transaction that is rolled
+- **Testing writes:** development and the live site share one database, and the data is real.
+  So a test that saves or deletes runs inside a transaction that is rolled
   back, or against a mocked response, and never leaves test rows behind.
 
 ## Next steps
@@ -30,8 +30,9 @@ decisions: which are approved, which are only proposals, and which are still ope
 1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
    `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
    destructive: review the SQL and compare row counts.
-2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Steps 1 (reading
-   saved workouts in the API) and 2 (the History tab) are built; step 3 is the details screen.
+2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Steps 1 to 3
+   (reading workouts in the API, the History tab, and the details screen with delete) are
+   built; step 4 is the history of one exercise in the API.
 
 Known and not yet done: the unused columns above are still in the database, and no automated
 tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
@@ -232,8 +233,8 @@ before any code.
 
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
-- **Editing a saved workout:** A3 adds deleting only (step 3). Whether editing is needed too
-  is left open.
+- **Editing a saved workout:** A3 adds deleting only. Whether editing is needed too is left
+  open.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,

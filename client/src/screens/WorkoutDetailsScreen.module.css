@@ -1,0 +1,48 @@
+.back {
+  display: inline-block;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.exercise {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.name {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.sets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.retry,
+.delete {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+}
+
+.delete {
+  margin-top: var(--space-4);
+  border-color: #ff5a4f;
+  color: #ff5a4f;
+}

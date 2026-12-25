@@ -81,12 +81,12 @@ features:
 
   - id: workout-history
     name: History and Charts
-    description: Past workouts and per-exercise progress charts. So far the API that reads saved workouts and the History list.
+    description: Past workouts and per-exercise progress charts. So far the History list, one workout in detail and deleting it.
     status: in_progress
     phase: A3
     related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
-    source_files: [shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, client/src/screens/HistoryScreen.tsx, client/src/screens/HistoryScreen.module.css, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx]
-    api_endpoints: ["GET /workouts", "GET /workouts/:id"]
+    source_files: [shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, client/src/screens/HistoryScreen.tsx, client/src/screens/HistoryScreen.module.css, client/src/screens/WorkoutDetailsScreen.tsx, client/src/screens/WorkoutDetailsScreen.module.css, client/src/lib/format-date.ts, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx]
+    api_endpoints: ["GET /workouts", "GET /workouts/:id", "DELETE /workouts/:id"]
     dependencies: [workout-logging]
 
   - id: progression-engine

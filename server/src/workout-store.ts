@@ -133,6 +133,16 @@ export async function getWorkout(userId: string, workoutId: string): Promise<Wor
   };
 }
 
+// Deletes a workout; its sets go with it (cascade). The "last time" numbers then come from
+// the workout before it. Returns false if this user has no such workout.
+export async function deleteWorkout(userId: string, workoutId: string): Promise<boolean> {
+  const deleted = await db
+    .delete(workouts)
+    .where(and(eq(workouts.id, workoutId), eq(workouts.userId, userId)))
+    .returning({ id: workouts.id });
+  return deleted.length > 0;
+}
+
 // The sets of the last time this user did each of these exercises, in any plan. Workouts
 // the user chose not to follow (`useNextTime` false) are skipped. An exercise that was
 // never done is missing from the result.

@@ -1,4 +1,13 @@
-import type { Exercise, LastSets, Plan, PlanInput, PlanSummary, WorkoutInput, WorkoutSummary } from "@training/shared";
+import type {
+  Exercise,
+  LastSets,
+  Plan,
+  PlanInput,
+  PlanSummary,
+  Workout,
+  WorkoutInput,
+  WorkoutSummary,
+} from "@training/shared";
 
 // Where the API lives. Set VITE_API_URL to override it (e.g. in production).
 export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -94,4 +103,23 @@ export async function fetchWorkouts(): Promise<WorkoutSummary[]> {
   }
   const data: { workouts: WorkoutSummary[] } = await res.json();
   return data.workouts;
+}
+
+// One saved workout for the details screen. A missing workout (404) is `null`.
+export async function fetchWorkout(id: string): Promise<Workout | null> {
+  const res = await fetch(`${apiUrl}/workouts/${id}`);
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { workout: Workout } = await res.json();
+  return data.workout;
+}
+
+// Deletes a saved workout. One that is already gone (404) counts as deleted, as for a plan.
+export async function deleteWorkout(id: string): Promise<void> {
+  const res = await fetch(`${apiUrl}/workouts/${id}`, { method: "DELETE" });
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
 }
