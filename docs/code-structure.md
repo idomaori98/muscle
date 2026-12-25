@@ -118,6 +118,12 @@ API change would need two commits).
   their paths, and the client builds the URL from its own origin (`/<path>`). They are
   lazy-loaded, 3:2 thumbnails in the list. They are not resized yet (about 65 KB each);
   small thumbnails can be generated later if the list feels heavy on mobile data.
+- The app installs to the home screen as "Muscle". `client/public/manifest.webmanifest` holds
+  the name, icons, colors and full-screen mode, and opens the app on `/plans`, where a workout
+  starts. iPhones read the icon and the status bar color from tags in `client/index.html`. The
+  PNG files in `client/public/icons/` are made from the drawing in `favicon.svg`; the maskable
+  and Apple ones have square corners, because the phone cuts the shape itself. There is no
+  service worker, so the app needs a connection to open (offline is C1).
 - `client/vercel.json` rewrites every path to `index.html`. Without it, opening or
   refreshing a URL such as `/plans` on Vercel would return 404, because only
   `index.html` exists as a file.

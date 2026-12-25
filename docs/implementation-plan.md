@@ -1,11 +1,9 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is in progress. The active plan was built, deployed and then replaced by a
-> "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
-> The workout tables exist (migration 0004) and the workouts API
-> (save, and "last time" numbers) is built locally. The whole workout flow (pick a day,
-> fill in the sets, Finish) is built locally too. Deploying it is next.
+> logging) is in progress: the whole workout flow (pick a day, fill in the sets, Finish) and
+> its API are live; the owner has still to do a real workout on a phone. Installing
+> to the home screen is deployed. Left in A2: drop the unused `users.active_plan_id`.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -33,7 +31,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
-| A2 | Today's workout and set logging. Installable to the home screen | in progress (workout flow being designed) |
+| A2 | Today's workout and set logging. Installable to the home screen | in progress (workout flow deployed) |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
@@ -215,11 +213,16 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   numbers, so Finish asks for the missing ones (proposed, not objected to by the owner). The
   whole flow was checked in the browser at phone size against a server whose writes were
   rolled back: a failed request, a lost reply (one workout, not two), the next workout showing
-  the saved numbers, and a weak day leaving them as they were. Not tried on a real phone.
+  the saved numbers, and a weak day leaving them as they were. Deployed on 2026-12-25 and opened on the live site without saving; not
+  tried on a real phone.
+- **Home screen (2026-12-25):** the owner chose the dumbbell icon. The app's name is "Muscle"
+  (proposed, not objected to by the owner); the `@training/*` package names stay, because the
+  user never sees them. No service worker: opening offline belongs to C1, and a cached old
+  version is a problem we do not need yet. Not tried on a real phone.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
-  active" button) was built and deployed on 2026-12-25, then removed from the code. The
-  column `users.active_plan_id` stays until the removal is deployed, because the live server
-  still reads it; a later migration drops it.
+  active" button) was built and deployed on 2026-12-25, then removed the same day. Only the
+  unused column `users.active_plan_id` is left. The live server no longer reads it, so a
+  migration can drop it now.
 
 ## Open questions
 
@@ -248,8 +251,6 @@ before any code.
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
-- **App name:** the owner calls it `muscle` (the repo too), but the UI title, README
-  heading and `@training/*` scope say "Training App". Rename or not is open.
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
 - **Phase B:** Gemini chat and embedding models (B1, B5), demo-account usage limits (B1),
   knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and

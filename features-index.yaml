@@ -23,6 +23,15 @@ features:
     source_files: [client/src/main.tsx, client/src/App.tsx, client/src/index.css, client/src/components/BottomNav.tsx, client/src/components/Screen.module.css, client/src/screens/LibraryScreen.tsx, client/src/screens/PlansScreen.tsx, client/src/screens/PlansScreen.module.css, client/src/screens/PlanEditorScreen.tsx, client/vercel.json]
     dependencies: [project-skeleton]
 
+  - id: home-screen-install
+    name: Install to the Home Screen
+    description: Web app manifest, icons and iPhone tags, so the app opens full screen from an icon. No offline support.
+    status: implemented
+    phase: A2
+    related_docs: [docs/code-structure.md, docs/implementation-plan.md]
+    source_files: [client/public/manifest.webmanifest, client/public/icons/, client/public/favicon.svg, client/index.html]
+    dependencies: [app-shell]
+
   - id: exercise-library
     name: Exercise Library
     description: Shared catalog of exercises with muscle, equipment and photos, and the library screen with search and filters.

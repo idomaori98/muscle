@@ -1,4 +1,4 @@
-# Training App
+# Muscle
 
 A mobile-first PWA for experienced strength-training lifters, with an AI coach
 that proposes plan changes for the user to approve.

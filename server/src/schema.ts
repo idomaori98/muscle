@@ -19,8 +19,8 @@ import {
 // plan row needs to change, because they already point here.
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  // Not used any more: the active plan was replaced by "Start workout" (A2). The column is
-  // dropped only after the code that read it is off the live site. `AnyPgColumn` is needed
+  // Not used any more: the active plan was replaced by "Start workout" (A2). The live server
+  // no longer reads it, so the next migration can drop it. `AnyPgColumn` is needed
   // because users and plans point at each other.
   activePlanId: uuid("active_plan_id").references((): AnyPgColumn => plans.id, {
     onDelete: "set null",
