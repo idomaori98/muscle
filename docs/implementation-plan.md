@@ -1,7 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0 and A1 are done and live. A2 (workout logging) is built and
-> live, and stays open until the item in "Next steps" is done.
+> Status as of 2026-12-25: A0, A1 and A2 are done and live. A3 is next and has no design yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -16,7 +15,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 - For a step, the usual cycle is: build and test locally, explain it in Hebrew, wait for
   the owner's approval, commit, then push when the owner says so, then check the live
   site (the API with `curl`, the client in a browser at phone size).
-- **Verification:** in phase A, demo each flow on a phone (or a browser in mobile mode)
+- **Verification:** in phase A, demo each flow on a phone (or a browser in mobile mode).
   In phase B, ask the agent a fixed set of
   questions and check that it called the right tool, retrieved the right passage, or
   remembered the right fact.
@@ -28,14 +27,15 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 ## Next steps
 
-Left in A2:
+1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
+   `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
+   destructive: review the SQL and compare row counts.
+2. **A3 (history and charts),** with the owner's go-ahead: present options for its screens and
+   API first.
 
-**The owner tries it on a real phone:** install the app, do one workout, tap Finish, and see
-its numbers in grey the next time. No real workout has been saved yet (0 rows on
-2026-12-25); the save was only checked with writes that were rolled back.
-
-Then A2 closes and A3 (history and charts) starts, with the owner's go-ahead. A3 has no design
-yet: present options for its screens and API first.
+Known and not yet done: the unused columns above are still in the database, and no automated
+tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
+grey the next time, which closed A2.
 
 ## Milestones
 
@@ -43,7 +43,7 @@ yet: present options for its screens and API first.
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
-| A2 | Today's workout and set logging. Installable to the home screen | in progress (built and live, see "Next steps") |
+| A2 | Today's workout and set logging. Installable to the home screen | done (2026-12-25) |
 | A3 | History and charts | not started |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
@@ -86,6 +86,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - A `users` table now, with one fixed seeded user, instead of a bare uuid or a string.
 - Integer `position` for order. Cascade down the plan tree, restrict on library exercises.
 - Progression settings as plain columns, `working_weight` nullable, weights `numeric`.
+  The settings columns were replaced by `planned_sets` (see "Decisions for planned sets").
 
 ## Decisions for the plans API (A1 step 7, approved 2026-12-23)
 
@@ -127,6 +128,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   values of a new exercise (3 sets, 8-12 reps, 2.5 kg step, no weight); allowing the same
   exercise twice in a day; the wording of the validation messages; and that errors other
   than the exercise numbers (names, an empty day) appear only after the first tap on Save.
+- **Since 2026-12-25** an exercise is edited set by set, so the 8d fields and the defaults above
+  are history (see "Decisions for planned sets").
 - **Sub-steps:** 8a Plans list screen and routes; 8b editor shell (load, plan name, day
   tabs, add, rename and remove days); 8c exercises in a day (bottom sheet picker, remove and
   move); 8d exercise fields (sets, rep range, weight, weight step) with the shared zod
@@ -170,9 +173,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   a time.
 - **A remove button on each set, and "Add set" (the owner, 2026-12-25):** an untouched set is
   saved, so a set that was not done is removed. An exercise with no sets is skipped.
-- **The first time of an exercise (built 2026-12-25):** there are no grey numbers from a last
-  time, so the plan's weight is grey, the rep range is a hint, and Finish asks for what is
-  missing (proposed, not objected to by the owner).
+- **The first time of an exercise (built 2026-12-25):** the grey numbers are the plan's sets
+  (before planned sets it was the plan's weight, with the rep range as a hint).
 - **Home screen (2026-12-25):** the owner chose the dumbbell icon. The app's name is "Muscle"
   (proposed, not objected to by the owner); the `@training/*` package names stay, because the
   user never sees them. No service worker: opening offline belongs to C1, and a cached old
@@ -184,9 +186,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Weight is required with external equipment (the owner, 2026-12-25):** any exercise whose
   equipment is not `bodyweight` needs a weight above 0, in the plan and in every logged set.
   The rule is `requiresWeight` in `shared/`. The server enforces it (400 "Weight is
-  required"); the editor and workout screens do not check it yet. It replaces entering the
-  starting weight at the first workout. Plans already saved without a weight are left as they
-  are and need one on the next save.
+  required"), and the editor and workout screens check it too. It replaces entering the
+  starting weight at the first workout. A plan saved without a weight needs one on the next
+  save.
 
 ## Decisions for planned sets (the owner, 2026-12-25)
 
@@ -196,12 +198,17 @@ editor was never checked; `PUT` itself was checked with `curl`.
   column, which the database cannot check.
 - **No progression rule.** Later the user may ask the agent whether to raise something, based
   on the last few workouts (B2 or B3). This drops milestone A4.
+- **Chosen by Claude, told to the owner, not objected to:** the weight step was removed with the
+  rule, and a new exercise starts with 3 sets of 8 reps and no weight.
 - **The grey numbers stay** what was done last time; the plan's sets are only used the first time.
 - **Steps:** schema and migration 0006; plan API; editor; workout screen. The old columns are
-  dropped by a later migration, once the live code no longer reads them. A plan saved by the
-  old live code after 0006 has no `planned_sets`, so copy those before the new code goes live.
+  dropped by a later migration. All four steps are live (2026-12-25).
 - **Deleting a plan** (the owner, 2026-12-25): built, as a "Delete plan" button in the editor.
   Past workouts stay, with an empty `plan_id`.
+
+- **A workout never changes the plan, also with per-set planning** (the owner, 2026-12-25,
+  after a real workout): the plan stays the target and the grey numbers show what was done.
+  Updating the plan from a workout was offered and declined.
 
 ## Open questions
 
@@ -219,6 +226,10 @@ before any code.
   is not decided.
 - **Whole-plan replace (B2):** `PUT` gives days and exercises new ids. Whether to switch to
   an upsert by id is revisited when the agent needs stable ids.
+- **Proposals after a workout (B1, B2):** `agent.md` says the agent gives a summary plus
+  proposals after every workout. After dropping the progression rule, the owner described
+  advice on request. `product.md` now says only "summarizes" after a workout. Whether
+  unasked proposals stay is not decided.
 - **Auth details:** where the token is stored, and whether to support password reset and
   email verification, which need an email service (A5).
 - **Separate test database:** there is one database for development and production, so

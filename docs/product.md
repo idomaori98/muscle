@@ -7,8 +7,8 @@
 
 A mobile-first PWA for experienced strength-training lifters. Users manage a
 training plan and log sets at the gym. After each workout an AI coach agent
-summarizes the session and proposes how to progress. The agent changes the plan
-only after the user approves.
+summarizes the session, and when asked it advises on progression. The agent changes the
+plan only after the user approves.
 
 It is a portfolio project. Every part must be simple enough for the owner to
 explain in depth in an interview.
@@ -56,6 +56,11 @@ explain in depth in an interview.
 Each planned exercise is a list of sets, and each set has its own reps and weight (the
 owner, 2026-12-25). There is no automatic progression rule. Later, the user may ask the agent whether
 to raise something, and it answers from the last few workouts; any change is a proposal.
+
+A weight above 0 is required for every set on an exercise with external equipment (the
+owner, 2026-12-25), because a set without it says nothing and would come back as the grey
+number. On a bodyweight exercise it is only the added weight, so it is optional. A workout
+never changes the plan: the plan is the target and the grey numbers show what was done.
 
 ## Users
 

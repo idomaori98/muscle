@@ -6,8 +6,8 @@ project: the owner must understand every part well enough to explain it in an
 interview.
 
 Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are done.
-A2 (workout logging) is built and live too: start a workout from a plan day, fill in the
-sets, Finish, and install to the home screen as "Muscle". What is left in A2, the
+A2 (workout logging) is done too: start a workout from a plan day, fill in the
+sets, Finish, and install to the home screen as "Muscle". The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 

@@ -50,7 +50,7 @@ The tool and skill names above are examples from planning, not final names.
   to an MCP server that the agent connects to as a client. That step shows what
   problem MCP solves.
 - **MCP is provider-neutral.** The Gemini agent and Claude Desktop use the same server.
-- **The app works without AI.** Logging and progression never wait for the model.
+- **The app works without AI.** Logging never waits for the model.
 
 ## Constraints
 
