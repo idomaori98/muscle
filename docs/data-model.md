@@ -79,7 +79,7 @@ email and password columns, so no plan row has to change.
 **`planned_sets`** (`planned_exercise_id`, `set_number`, `reps`, `weight`), migration 0006:
 one row per planned set, deleted with its exercise. It replaces `sets`, `rep_min`, `rep_max`,
 `working_weight` and `weight_step` above. The plan API reads and writes only `planned_sets`;
-the editor and the workout screen move over next. Then a migration drops the old columns.
+and so does the editor; the workout screen moves over next. Then a migration drops the old columns.
 
 ## Workout tables
 

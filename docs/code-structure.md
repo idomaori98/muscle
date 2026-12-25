@@ -98,16 +98,18 @@ API change would need two commits).
   filters over the cached exercise list. It shares `ExerciseRow` and `filterExercises`
   (`client/src/lib/filter-exercises.ts`) with the Library screen, so the two cannot
   drift apart. A new planned exercise gets default values from `newDraftExercise`
-  (3 sets, 8-12 reps, 2.5 kg step, no weight yet); exercises move with up and down
-  buttons (`moveItem`, `client/src/lib/arrays.ts`).
-  The numbers of an exercise are kept as text in the draft, because a number input must
+  (3 sets of 8 reps, no weight yet); exercises move with up and down
+  buttons (`moveItem`, `client/src/lib/arrays.ts`). `PlannedSets` shows a row per set
+  (weight and reps); "Add set" copies the last row, and the last set cannot be removed.
+  The numbers of a set are kept as text in the draft, because a number input must
   be able to hold "" or "2." while typing. `toPlanInput` turns the draft into the API's
   shape (a comma counts as a decimal point), and `validateDraft`
-  (`client/src/lib/validate-draft.ts`) runs the shared `planInputSchema` on every change.
-  Zod decides what is valid; the messages shown are our own, per field. A day tab shows a
-  warning mark when one of its exercises has an error. Problems outside the exercise
-  fields (empty plan or day name, a day with no exercises) are shown only after the first
-  tap on Save, so a new plan does not start covered in errors.
+  (`client/src/lib/validate-draft.ts`) runs the shared `planInputSchema` and the weight
+  rule (`requiresWeight`) on every change. Zod decides what is valid; the messages shown are
+  our own. A day tab shows a warning mark when one of its sets has an error. A missing
+  required weight, and problems outside the sets (empty plan or day name, a day with no
+  exercises), are shown only after the first tap on Save, so a new plan does not start
+  covered in errors.
   Save (`savePlan` in `client/src/api.ts`) sends `POST /plans` for a new plan or
   `PUT /plans/:id` for an existing one, then refreshes the cached plans list, drops the
   cached plans (a replace gives days and exercises new ids) and returns to the list. If

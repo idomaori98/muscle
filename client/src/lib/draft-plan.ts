@@ -4,17 +4,18 @@ import { parseNumber } from "./parse-number.ts";
 // The plan while it is being edited. Same shape as the API's input, with two differences:
 // - each day has a `key`, a client-only id that keeps React's list stable when days are
 //   deleted. It is never sent to the server.
-// - the numbers of an exercise are kept as the text in the input boxes. A number input
-//   must be able to hold "" or "2." while the user types, which a number cannot.
+// - the numbers of a set are kept as the text in the input boxes. A number input must be
+//   able to hold "" or "2." while the user types, which a number cannot.
 //   `toPlanInput` converts the text to numbers (for validation now, and for saving).
+export interface DraftSet {
+  reps: string;
+  // Empty text means no added weight (null).
+  weight: string;
+}
+
 export interface DraftExercise {
   exerciseId: string;
-  sets: string;
-  repMin: string;
-  repMax: string;
-  // Empty text means "no weight yet" (null).
-  workingWeight: string;
-  weightStep: string;
+  sets: DraftSet[];
 }
 
 export interface DraftDay {
@@ -28,11 +29,10 @@ export interface DraftPlan {
   days: DraftDay[];
 }
 
-// Starting values for an exercise just added to a day. They are ordinary defaults for a
-// lifter (3 sets of 8-12, a 2.5 kg step); the weight stays empty until the first workout.
-// The user can change all of them in the editor.
+// Starting values for an exercise just added to a day: 3 sets of 8. The weights stay empty,
+// and the user can change everything in the editor.
 export function newDraftExercise(exerciseId: string): DraftExercise {
-  return { exerciseId, sets: "3", repMin: "8", repMax: "12", workingWeight: "", weightStep: "2.5" };
+  return { exerciseId, sets: Array.from({ length: 3 }, () => ({ reps: "8", weight: "" })) };
 }
 
 // The draft as the API's input shape, ready to validate with the shared zod schema.
@@ -43,11 +43,10 @@ export function toPlanInput(draft: DraftPlan): PlanInput {
       name: day.name,
       exercises: day.exercises.map((exercise) => ({
         exerciseId: exercise.exerciseId,
-        sets: parseNumber(exercise.sets),
-        repMin: parseNumber(exercise.repMin),
-        repMax: parseNumber(exercise.repMax),
-        workingWeight: exercise.workingWeight.trim() === "" ? null : parseNumber(exercise.workingWeight),
-        weightStep: parseNumber(exercise.weightStep),
+        sets: exercise.sets.map((set) => ({
+          reps: parseNumber(set.reps),
+          weight: set.weight.trim() === "" ? null : parseNumber(set.weight),
+        })),
       })),
     })),
   };
@@ -70,11 +69,10 @@ export function draftFromPlan(plan: Plan): DraftPlan {
       name: day.name,
       exercises: day.exercises.map((exercise) => ({
         exerciseId: exercise.exerciseId,
-        sets: String(exercise.sets),
-        repMin: String(exercise.repMin),
-        repMax: String(exercise.repMax),
-        workingWeight: exercise.workingWeight === null ? "" : String(exercise.workingWeight),
-        weightStep: String(exercise.weightStep),
+        sets: exercise.sets.map((set) => ({
+          reps: String(set.reps),
+          weight: set.weight === null ? "" : String(set.weight),
+        })),
       })),
     })),
   };

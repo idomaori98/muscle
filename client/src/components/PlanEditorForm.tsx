@@ -12,16 +12,16 @@ import {
   toPlanInput,
 } from "../lib/draft-plan.ts";
 import {
-  EXERCISE_FIELDS,
   NAME_KEY,
   dayExercisesKey,
   dayNameKey,
   errorKey,
-  isExerciseFieldKey,
+  isLiveErrorKey,
+  missingKey,
   validateDraft,
 } from "../lib/validate-draft.ts";
 import ExercisePicker from "./ExercisePicker.tsx";
-import PlannedExerciseFields from "./PlannedExerciseFields.tsx";
+import PlannedSets from "./PlannedSets.tsx";
 import { formatLabel } from "../lib/labels.ts";
 import screen from "./Screen.module.css";
 import styles from "./PlanEditorForm.module.css";
@@ -60,13 +60,16 @@ function PlanEditorForm({ initial, planId }: { initial: DraftPlan; planId?: stri
 
   const day = days[selected];
 
-  // The shared zod schema checks the numbers on every change, so a mistake shows at once.
-  const allErrors = useMemo(() => validateDraft({ name, days }), [name, days]);
+  // The shared rules check the numbers on every change, so a mistake shows at once.
+  const allErrors = useMemo(
+    () => validateDraft({ name, days }, (id) => exercisesById.get(id)?.equipment),
+    [name, days, exercisesById],
+  );
   const errors = useMemo(
     () =>
       showAll
         ? allErrors
-        : Object.fromEntries(Object.entries(allErrors).filter(([key]) => isExerciseFieldKey(key))),
+        : Object.fromEntries(Object.entries(allErrors).filter(([key]) => isLiveErrorKey(key))),
     [allErrors, showAll],
   );
   const dayHasErrors = (dayIndex: number) =>
@@ -237,12 +240,16 @@ function PlanEditorForm({ initial, planId }: { initial: DraftPlan; planId?: stri
                     </button>
                   </div>
                 </div>
-                <PlannedExerciseFields
-                  value={planned}
-                  errors={Object.fromEntries(
-                    EXERCISE_FIELDS.map((field) => [field, errors[errorKey(dayIndex, index, field)]]),
-                  )}
-                  onChange={(patch) => updateExercise(index, patch)}
+                <PlannedSets
+                  sets={planned.sets}
+                  weightOptional={exercise?.equipment === "bodyweight"}
+                  errors={planned.sets.map((_, set) => ({
+                    reps: errors[errorKey(dayIndex, index, set, "reps")],
+                    weight:
+                      errors[errorKey(dayIndex, index, set, "weight")] ??
+                      errors[missingKey(dayIndex, index, set)],
+                  }))}
+                  onChange={(sets) => updateExercise(index, { sets })}
                 />
               </li>
             );
