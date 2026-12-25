@@ -176,6 +176,10 @@ API change would need two commits).
   the sets of the last workout that included it, in any plan, skipping workouts saved with
   `useNextTime: false`. An exercise never done is missing from the result, and one done twice
   in that workout has two items, in order. One request serves a whole day.
+- `POST /auth/signup` (`201`, or `409` for a taken email), `POST /auth/login` (`401` with one
+  answer for an unknown email and a wrong password) and `GET /auth/me` (`401` when logged out)
+  return `{ user }`. `POST /auth/logout` returns `204`. The token and its cookie are only in
+  `server/src/session.ts`, hashing only in `server/src/password.ts`.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,

@@ -2,6 +2,7 @@ import cors from "cors";
 import { sql } from "drizzle-orm";
 import express from "express";
 import { db } from "./db.js";
+import { authRouter } from "./routes/auth.js";
 import { exercisesRouter } from "./routes/exercises.js";
 import { plansRouter } from "./routes/plans.js";
 import { workoutsRouter } from "./routes/workouts.js";
@@ -32,6 +33,7 @@ app.get("/health/db", async (_req, res) => {
   }
 });
 
+app.use("/auth", authRouter);
 app.use("/exercises", exercisesRouter);
 app.use("/plans", plansRouter);
 app.use("/workouts", workoutsRouter);

@@ -103,7 +103,8 @@ features:
     status: in_progress
     phase: A5
     related_docs: [docs/architecture.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql]
+    source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql, shared/src/auth.ts, server/src/password.ts, server/src/session.ts, server/src/user-store.ts, server/src/routes/auth.ts, server/src/index.ts]
+    api_endpoints: ["POST /auth/signup", "POST /auth/login", "POST /auth/logout", "GET /auth/me"]
     dependencies: [project-skeleton]
 
   - id: user-profile

@@ -35,6 +35,9 @@ without touching the client. The cost is that each project must know the other's
   its own connection and Postgres limits them; the pooler shares a few real ones. In
   Transaction mode prepared statements are unsupported, so the driver runs with
   `prepare: false`. `GET /health/db` checks that the database is reachable.
+- Server (`muscle`): `JWT_SECRET` signs the login tokens, at least 32 random characters. It is
+  required: the server stops at startup without it. Production and `server/.env` use different
+  values. Changing it logs everyone out. It must be set before the auth code is deployed.
 - A changed variable applies only to the next deployment: use Redeploy.
 
 The client project also needs `client/vercel.json`, which rewrites every path to

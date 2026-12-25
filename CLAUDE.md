@@ -42,7 +42,7 @@ Run from the repo root (npm workspaces):
 - `npm run db:seed -w @training/server`: load the exercise library, link its photos from `client/public/exercise-images/`, and create the fixed default user (safe to repeat).
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
-Transaction pooler string), and optional `PORT` and `CLIENT_ORIGIN` for the server and
+Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), and optional `PORT` and `CLIENT_ORIGIN` for the server and
 `VITE_API_URL` for the client. `GET /health/db` checks the database connection.
 
 Tests and lint commands are added when those exist.

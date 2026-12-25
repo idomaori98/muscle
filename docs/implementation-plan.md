@@ -30,8 +30,10 @@ decisions: which are approved, which are only proposals, and which are still ope
 A5 is in progress. Its decisions are in "Decisions for A5". Steps:
 
 1. Migration 0008, email and password on `users`: done (2026-12-25).
-2. API: sign up, log in, log out. Next.
-3. The `/api` rewrite and the login and sign-up screens.
+2. API: sign up, log in, log out: done (2026-12-25). Checked over HTTP
+   against a temporary in-memory Postgres.
+   The plans and workouts routes do not use the login yet (step 5).
+3. The `/api` rewrite and the login and sign-up screens. Next.
 4. A local script that turns the default user into the owner's account.
 5. Lock the API: no valid login, 401. After step 4, so the owner is not
    locked out.
@@ -257,6 +259,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **The default user becomes the owner's account:** a local script adds an email and a
   password that the owner types. Chosen over signing up and moving the rows.
 - **`scrypt` for password hashing,** built into Node.
+- **`jsonwebtoken` signs and checks the token** (the owner). `jose` was recommended.
+- **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
+  rules, and sign-up is open to anyone. Not built: a limit on login attempts.
 
 ## Open questions
 
