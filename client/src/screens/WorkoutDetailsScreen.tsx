@@ -25,6 +25,7 @@ function WorkoutDetailsScreen() {
     onSuccess: () => {
       // Removed and not only marked old, so the deleted workout never flashes on the list.
       queryClient.removeQueries({ queryKey: ["workouts"] });
+      queryClient.removeQueries({ queryKey: ["exercise-history"] });
       navigate("/history", { replace: true });
     },
   });
@@ -74,7 +75,10 @@ function WorkoutDetailsScreen() {
           {workout.exercises.map((exercise, index) => (
             <section key={index} className={styles.exercise}>
               <h2 className={styles.name}>
-                {library.find((item) => item.id === exercise.exerciseId)?.name}
+                <Link to={`/history/exercise/${exercise.exerciseId}`} className={styles.chartLink}>
+                  <span>{library.find((item) => item.id === exercise.exerciseId)?.name}</span>
+                  <span className={styles.chartHint}>Chart →</span>
+                </Link>
               </h2>
               <ol className={styles.sets}>
                 {exercise.sets.map((set, setIndex) => (

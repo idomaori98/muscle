@@ -1,5 +1,6 @@
 import type {
   Exercise,
+  ExerciseSession,
   LastSets,
   Plan,
   PlanInput,
@@ -122,4 +123,14 @@ export async function deleteWorkout(id: string): Promise<void> {
   if (!res.ok && res.status !== 404) {
     throw new Error(`Request failed with status ${res.status}`);
   }
+}
+
+// Every workout that included one exercise, oldest first, for its chart.
+export async function fetchExerciseHistory(exerciseId: string): Promise<ExerciseSession[]> {
+  const res = await fetch(`${apiUrl}/workouts/exercise-history/${exerciseId}`);
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { sessions: ExerciseSession[] } = await res.json();
+  return data.sessions;
 }

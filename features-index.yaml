@@ -81,11 +81,11 @@ features:
 
   - id: workout-history
     name: History and Charts
-    description: Past workouts and per-exercise progress charts. So far the History list, one workout in detail, deleting it, and the data for one exercise's chart.
-    status: in_progress
+    description: Past workouts (list, details, delete) and a progress chart per exercise.
+    status: implemented
     phase: A3
     related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
-    source_files: [shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, client/src/screens/HistoryScreen.tsx, client/src/screens/HistoryScreen.module.css, client/src/screens/WorkoutDetailsScreen.tsx, client/src/screens/WorkoutDetailsScreen.module.css, client/src/lib/format-date.ts, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx]
+    source_files: [shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, client/src/screens/HistoryScreen.tsx, client/src/screens/HistoryScreen.module.css, client/src/screens/WorkoutDetailsScreen.tsx, client/src/screens/WorkoutDetailsScreen.module.css, client/src/lib/format-date.ts, client/src/screens/ExerciseChartScreen.tsx, client/src/screens/ExerciseChartScreen.module.css, client/src/components/ProgressChart.tsx, client/src/components/ProgressChart.module.css, client/src/lib/exercise-metrics.ts, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx]
     api_endpoints: ["GET /workouts", "GET /workouts/:id", "DELETE /workouts/:id", "GET /workouts/exercise-history/:exerciseId"]
     dependencies: [workout-logging]
 

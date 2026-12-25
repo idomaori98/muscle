@@ -3,6 +3,7 @@ import BottomNav from "./components/BottomNav.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
 import HistoryScreen from "./screens/HistoryScreen.tsx";
 import WorkoutDetailsScreen from "./screens/WorkoutDetailsScreen.tsx";
+import ExerciseChartScreen from "./screens/ExerciseChartScreen.tsx";
 import LibraryScreen from "./screens/LibraryScreen.tsx";
 import PlansScreen from "./screens/PlansScreen.tsx";
 import StartWorkoutScreen from "./screens/StartWorkoutScreen.tsx";
@@ -22,6 +23,7 @@ function App() {
         <Route path="/workout" element={<WorkoutScreen />} />
         <Route path="/history" element={<HistoryScreen />} />
         <Route path="/history/:id" element={<WorkoutDetailsScreen />} />
+        <Route path="/history/exercise/:exerciseId" element={<ExerciseChartScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
       </Routes>
       <BottomNav />

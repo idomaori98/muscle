@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0, A1 and A2 are done and live. A3 is in progress.
+> Status as of 2026-12-25: A0 to A3 are done. A5 is next and has no design yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -30,9 +30,8 @@ decisions: which are approved, which are only proposals, and which are still ope
 1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
    `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
    destructive: review the SQL and compare row counts.
-2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Steps 1 to 4
-   (reading workouts in the API, the History tab, the details screen with delete, and the
-   history of one exercise in the API) are built; step 5 is the chart screen.
+2. **A5 (sign-up, onboarding, demo account),** with the owner's go-ahead: present options
+   first (A4 was dropped).
 
 Known and not yet done: the unused columns above are still in the database, and no automated
 tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
@@ -45,7 +44,7 @@ grey the next time, which closed A2.
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
 | A2 | Today's workout and set logging. Installable to the home screen | done (2026-12-25) |
-| A3 | History and charts | in progress |
+| A3 | History and charts | done (2026-12-25) |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
 | B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
@@ -225,6 +224,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **No pagination** of the history list while there are few workouts.
 - **Steps:** 1 `GET /workouts` and `GET /workouts/:id`; 2 History tab and list; 3 details screen
   and `DELETE /workouts/:id`; 4 the history of one exercise in the API; 5 chart screen.
+
+- **Chosen by Claude while building (proposals, easy to change):** a bodyweight exercise with
+  added weight shows "Added weight" and "Most reps" instead of an estimated 1RM, which would
+  ignore body weight; the chart has one evenly spaced point per workout, not a time scale; the
+  same numbers are listed under the chart.
 
 ## Open questions
 

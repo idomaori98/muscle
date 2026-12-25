@@ -46,3 +46,17 @@
   border-color: #ff5a4f;
   color: #ff5a4f;
 }
+
+.chartLink {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.chartHint {
+  flex: none;
+  color: var(--color-accent);
+  font-weight: 400;
+}

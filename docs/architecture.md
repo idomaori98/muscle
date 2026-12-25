@@ -14,6 +14,7 @@ This file records the technology choices and why each one was made.
 | Language | TypeScript end to end | Builds on known JS, Node, React and Vite. One new thing (the language), and the frontend and server share types. |
 | Frontend | React + Vite, as a PWA | Familiar from earlier projects. A PWA gives a phone experience without native mobile development. |
 | Client libraries | React Router, TanStack Query, plain CSS (decided 2026-12-23, A1) | Router: every screen has a URL, so the back button and links work, and it drives the bottom navigation. TanStack Query: caching, loading and error states and request cancellation for the many screens that fetch data. CSS variables plus CSS Modules: the look is changed in one tokens file, with no extra tool to explain. |
+| Charts | Recharts (decided 2026-12-25, A3) | Charts as React components, with a tooltip that works on touch. It is large, so only the chart screen loads it. Chart.js (draws on a canvas) and hand-written SVG (axes and touch by hand) were the alternatives. |
 | Backend | Express + zod | Familiar, so TypeScript stays the only new piece. zod validates request data. |
 | Database | One PostgreSQL on Supabase, with pgvector | The data is relational. Embeddings live next to the data they describe. |
 | Database access | Drizzle ORM (decided 2026-12-22, A1) | The schema is TypeScript code and the types are derived from it, yet queries still read like SQL, so each one can be explained. It supports pgvector for B5 and B6. |

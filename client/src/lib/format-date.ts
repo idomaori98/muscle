@@ -8,3 +8,8 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
+
+// Without the year and weekday, for the chart.
+const shortFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
+export const formatShortDate = (iso: string) => shortFormat.format(new Date(iso));

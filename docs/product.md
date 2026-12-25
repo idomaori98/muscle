@@ -1,7 +1,7 @@
 # Product
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
-> (A1) and logging a workout (A2). The other flows below are still plans.
+> (A1), logging a workout (A2), and history with charts (A3). The other flows below are still plans.
 
 ## Purpose
 
@@ -44,7 +44,8 @@ explain in depth in an interview.
    the previous ones, so a weak day does not lower them, and saves the workout either way.
    A workout never changes the plan itself.
 4. End of workout: the agent summarizes the session.
-5. History and per-exercise progress charts.
+5. History (built): a list of past workouts, the sets of each one, deleting one, and a chart
+   per exercise over time.
 6. Chat with the agent, for example "my shoulder hurts, swap the exercise". The agent
    can also review the current plan against the user's history and data and suggest
    changes, or build a whole plan from the library's exercises. Both are proposals: the

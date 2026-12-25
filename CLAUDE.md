@@ -7,7 +7,8 @@ interview.
 
 Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are done.
 A2 (workout logging) is done too: start a workout from a plan day, fill in the
-sets, Finish, and install to the home screen as "Muscle". The next steps, the
+sets, Finish, and install to the home screen as "Muscle". A3 (history and charts) is
+done: past workouts, deleting one, and a progress chart per exercise. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
@@ -20,7 +21,7 @@ unrelated repo: never commit there.
 Layout: an npm workspaces monorepo with `client/`, `server/` and `shared/`
 (see `docs/architecture.md`).
 
-TypeScript end to end, React + Vite (PWA) with React Router and TanStack Query, Express + zod, PostgreSQL on Supabase
+TypeScript end to end, React + Vite (PWA) with React Router, TanStack Query and Recharts, Express + zod, PostgreSQL on Supabase
 with pgvector, Gemini (`@google/genai`) for chat and embeddings, our own JWT
 auth, and Vercel hosting. The reasons are in `docs/architecture.md`.
 

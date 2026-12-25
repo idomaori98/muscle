@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of A2 (2026-12-25). The code is the source of truth.
+> Status: reflects the code as of A3 (2026-12-25). The code is the source of truth.
 
 ## Purpose
 
@@ -97,6 +97,12 @@ API change would need two commits).
   exercise and set counts. A row opens `/history/:id` (`WorkoutDetailsScreen`, query key
   `["workout", id]`): every set, with names from the cached library, and "Delete workout" with a
   confirmation. After a delete the cached list is removed and fetched again.
+- An exercise name on the details screen opens `/history/exercise/:exerciseId`
+  (`ExerciseChartScreen`, query key `["exercise-history", id]`). `client/src/lib/exercise-metrics.ts`
+  turns each workout's sets into one number: heaviest weight or estimated 1RM, and for a
+  bodyweight exercise reps (and the added weight, if any). `ProgressChart` is the only file that
+  imports Recharts and is loaded with `React.lazy`, because the library is about as large as the
+  rest of the app. If that download fails, the screen still lists the numbers.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.
