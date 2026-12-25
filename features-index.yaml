@@ -103,7 +103,7 @@ features:
     status: in_progress
     phase: A5
     related_docs: [docs/architecture.md, docs/code-structure.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql, shared/src/auth.ts, server/src/password.ts, server/src/session.ts, server/src/user-store.ts, server/src/routes/auth.ts, server/src/index.ts, server/src/scripts/set-owner-account.ts, client/src/api.ts, client/vite.config.ts, client/vercel.json, client/src/App.tsx, client/src/lib/current-user.ts, client/src/components/AuthForm.tsx, client/src/components/AuthForm.module.css, client/src/screens/LoginScreen.tsx, client/src/screens/SignupScreen.tsx, client/src/screens/AccountScreen.tsx, client/src/screens/AccountScreen.module.css, client/src/screens/PlansScreen.tsx]
+    source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql, shared/src/auth.ts, server/src/password.ts, server/src/session.ts, server/src/user-store.ts, server/src/routes/auth.ts, server/src/index.ts, server/src/scripts/set-owner-account.ts, client/src/api.ts, client/vite.config.ts, client/vercel.json, client/src/App.tsx, client/src/main.tsx, client/src/lib/current-user.ts, client/src/lib/workout-draft.ts, client/src/components/AuthGates.tsx, client/src/components/AuthForm.tsx, client/src/components/AuthForm.module.css, client/src/screens/LoginScreen.tsx, client/src/screens/SignupScreen.tsx, client/src/screens/AccountScreen.tsx, client/src/screens/AccountScreen.module.css, client/src/screens/PlansScreen.tsx]
     api_endpoints: ["POST /auth/signup", "POST /auth/login", "POST /auth/logout", "GET /auth/me"]
     dependencies: [project-skeleton]
 

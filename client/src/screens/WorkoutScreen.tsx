@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from "react-router";
 import { saveWorkout } from "../api.ts";
 import screen from "../components/Screen.module.css";
 import WorkoutExercise from "../components/WorkoutExercise.tsx";
+import { useCurrentUser } from "../lib/current-user.ts";
 import {
   clearWorkoutDraft,
   isReadyToFinish,
@@ -19,7 +20,8 @@ import styles from "./WorkoutScreen.module.css";
 // written back at once, so closing the app loses nothing. Finish sends it to the server.
 function WorkoutScreen() {
   const navigate = useNavigate();
-  const [draft, setDraft] = useState(loadWorkoutDraft);
+  const { id: userId } = useCurrentUser();
+  const [draft, setDraft] = useState(() => loadWorkoutDraft(userId));
   const [storageFailed, setStorageFailed] = useState(false);
   const [discarding, setDiscarding] = useState(false);
 
@@ -35,7 +37,7 @@ function WorkoutScreen() {
       saveWorkout(toWorkoutInput(input.draft, input.finishedAt, input.useNextTime)),
     // The draft is deleted only now, when the server has the workout.
     onSuccess: () => {
-      clearWorkoutDraft();
+      clearWorkoutDraft(userId);
       navigate("/plans", { replace: true, state: { workoutSaved: true } });
     },
   });
@@ -63,7 +65,7 @@ function WorkoutScreen() {
     };
     setDraft(next);
     try {
-      saveWorkoutDraft(next);
+      saveWorkoutDraft(userId, next);
       setStorageFailed(false);
     } catch {
       setStorageFailed(true);
@@ -71,7 +73,7 @@ function WorkoutScreen() {
   }
 
   function discard() {
-    clearWorkoutDraft();
+    clearWorkoutDraft(userId);
     navigate("/plans", { replace: true });
   }
 

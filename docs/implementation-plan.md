@@ -42,15 +42,16 @@ approved decisions are in "Decisions for A5". Steps:
      `client/vercel.json` and by Vite's proxy: done and checked on the live site (2026-12-25).
    - 3b: `/login`, `/signup` and `/account` screens: done (2026-12-25), checked in a
      phone-sized browser against a temporary in-memory Postgres, and on the live site without
-     a real login. They do not block the app
-     until step 5, so the owner can keep logging workouts. Until step 4 the owner should not
-     sign up on the live site with their own email: the script could not give the default
-     user an email that is already taken.
+     a real login.
 4. `npm run account:set-owner -w @training/server`, which turns the default user into the
-   owner's account: built, and checked against a temporary in-memory Postgres (2026-12-25).
-   **Next:** the owner runs it on the real database, then logs in on the live site.
-5. Lock the API: no valid login, 401. After step 4, so the owner is not
-   locked out.
+   owner's account: done (2026-12-25). The owner ran it on the real database and logged in.
+5. Lock the app and the API:
+   - 5a, the client: a workout in progress belongs to a user, and a guest sees only login and
+     sign-up. Built, and checked in a phone-sized browser against a temporary in-memory
+     Postgres (2026-12-25).
+   - 5b, the server: `getCurrentUserId` reads the login cookie, and a request with no valid
+     login gets 401. **Next**, right after 5a: until then the data is open to anyone who calls
+     the API.
 6. Onboarding profile. 7. Demo account. Both still need design.
 
 Known and not yet done:
@@ -282,6 +283,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
   Chosen over one screen with a toggle, so each has a URL and the password manager knows whether
   to fill in or suggest a password. Logout is on an Account screen, opened by an icon on the
   Plans screen, which also leaves a place for the profile (step 6). Chosen over a fourth tab.
+- **A workout in progress belongs to a user (the owner, 2026-12-25):** each user has their own on
+  the phone. A logout keeps it, and only its owner sees it. Chosen over deleting it on logout or
+  blocking the logout, which do not cover an expired login.
+- **A guest sees only login and sign-up (the owner, 2026-12-25).** Chosen over an open exercise
+  library, which needs a mix of open and locked screens.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
 
@@ -308,8 +314,8 @@ before any code.
   proposals after every workout. After dropping the progression rule, the owner described
   advice on request. `product.md` now says only "summarizes" after a workout. Whether
   unasked proposals stay is not decided.
-- **The workout in progress and accounts (A5):** it is kept on the phone with no user on it.
-  What happens to it on logout, or when someone else logs in on the same phone, is not discussed.
+- **An open plan editor and an expired login (A5):** the app moves to the login screen and the
+  unsaved changes are lost. A workout is safe. Whether to protect the editor too is not decided.
 - **Limiting login attempts (A5):** not built; whether and how is not decided.
 - **`email` and `password_hash` as `NOT NULL`:** possible once the default user is a real
   account (step 4). Mentioned to the owner, not decided.

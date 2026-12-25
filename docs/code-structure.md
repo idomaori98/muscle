@@ -91,7 +91,9 @@ API change would need two commits).
 - The draft (`client/src/lib/workout-draft.ts`) is kept in `localStorage` until Finish, so it
   survives closing the app. Every change is written at once. It copies the names and targets of
   the day, so the workout screen needs no request. It belongs to one browser: a workout started
-  in Safari may not appear in the app installed on an iPhone, which keeps its own storage. There is one at a time: while it exists, the Plans screen shows "Continue
+  in Safari may not appear in the app installed on an iPhone, which keeps its own storage. There is one at a
+  time for each user: the storage key includes the user's id, so on a shared phone nobody sees
+  someone else's workout, and neither a logout nor an expired login deletes it. While it exists, the Plans screen shows "Continue
   workout" instead of the Start buttons. The storage key carries a version number, so a later
   change of shape never reads an old draft.
 - The History tab (`/history`, `HistoryScreen`) lists the saved workouts from `GET /workouts`
@@ -107,11 +109,17 @@ API change would need two commits).
   rest of the app. If that download fails, the screen still lists the numbers.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
-  the Plans screen, shows who is logged in and the logout button. JavaScript cannot read the
-  login cookie, so the client asks `GET /auth/me` (query key `current-user`, `null` when nobody
-  is logged in). After a login or logout, `changeCurrentUser` (`client/src/lib/current-user.ts`)
-  drops the cached plans and workouts, which belong to the previous user. These screens do not
-  block the app yet.
+  the Plans screen, shows who is logged in and the logout button.
+- Every other screen needs a login: `App.tsx` puts them inside `RequireUser`
+  (`client/src/components/AuthGates.tsx`), which sends a guest to `/login` and back to the same
+  screen after it. `GuestOnly` does the opposite around login and sign-up. This is only for the
+  screens; protecting the data is the server's job. Screens get the user from `useCurrentUser`.
+- JavaScript cannot read the login cookie, so the client asks `GET /auth/me` (query key
+  `current-user`, `null` when nobody is logged in). The last answer (id and email) is kept in
+  `localStorage` and used when the server cannot be reached, so a workout can continue with no
+  signal. A 401 from any request makes the client ask again (`checkLogin` in `main.tsx`), so an
+  expired login leads to `/login`. After a login or logout, `changeCurrentUser`
+  (`client/src/lib/current-user.ts`) drops the cached plans and workouts of the previous user.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.

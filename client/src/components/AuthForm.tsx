@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { loginInputSchema, MIN_PASSWORD_LENGTH, signupInputSchema } from "@training/shared";
 import { type FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
 import { logIn, signUp } from "../api.ts";
 import { changeCurrentUser } from "../lib/current-user.ts";
 import styles from "./AuthForm.module.css";
@@ -35,7 +34,6 @@ const refusals = {
 
 function AuthForm({ mode }: { mode: keyof typeof modes }) {
   const { schema, send, autoComplete, passwordError, submit, pending } = modes[mode];
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,8 +46,8 @@ function AuthForm({ mode }: { mode: keyof typeof modes }) {
     mutationFn: send,
     onSuccess: async (result) => {
       if ("refused" in result) return;
+      // GuestOnly then moves on to the app.
       await changeCurrentUser(queryClient, result.user);
-      navigate("/plans", { replace: true });
     },
   });
 

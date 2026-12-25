@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router";
 import { fetchPlans } from "../api.ts";
 import screen from "../components/Screen.module.css";
+import { useCurrentUser } from "../lib/current-user.ts";
 import { loadWorkoutDraft } from "../lib/workout-draft.ts";
 import styles from "./PlansScreen.module.css";
 
@@ -11,7 +12,7 @@ function PlansScreen() {
     queryFn: fetchPlans,
     retry: 1,
   });
-  const inProgress = loadWorkoutDraft();
+  const inProgress = loadWorkoutDraft(useCurrentUser().id);
   // Set by the workout screen when it comes here after a successful save.
   const workoutSaved = useLocation().state?.workoutSaved === true;
 

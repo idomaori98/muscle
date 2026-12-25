@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { fetchExercises, fetchLastSets, fetchPlan } from "../api.ts";
 import screen from "../components/Screen.module.css";
+import { useCurrentUser } from "../lib/current-user.ts";
 import { loadWorkoutDraft, newWorkoutDraft, saveWorkoutDraft } from "../lib/workout-draft.ts";
 import styles from "./StartWorkoutScreen.module.css";
 
@@ -10,6 +11,7 @@ import styles from "./StartWorkoutScreen.module.css";
 function StartWorkoutScreen() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
+  const { id: userId } = useCurrentUser();
 
   const planQuery = useQuery({ queryKey: ["plan", id], queryFn: () => fetchPlan(id), retry: 1 });
   // The plan only stores exercise ids; the names come from the cached library.
@@ -23,14 +25,14 @@ function StartWorkoutScreen() {
     mutationFn: async (day: PlanDay) => {
       if (!planQuery.data || !libraryQuery.data) return;
       const lastSets = await fetchLastSets(day.exercises.map((item) => item.exerciseId));
-      saveWorkoutDraft(newWorkoutDraft(planQuery.data, day, libraryQuery.data, lastSets));
+      saveWorkoutDraft(userId, newWorkoutDraft(planQuery.data, day, libraryQuery.data, lastSets));
     },
     // Replaces this page, so "back" from the workout goes to the plans list.
     onSuccess: () => navigate("/workout", { replace: true }),
   });
 
   // One workout at a time: starting another would overwrite the one in progress.
-  if (loadWorkoutDraft()) return <Navigate to="/workout" replace />;
+  if (loadWorkoutDraft(userId)) return <Navigate to="/workout" replace />;
 
   const plan = planQuery.data;
   const library = libraryQuery.data;

@@ -18,12 +18,21 @@ import type {
 // in development and by `vercel.json` in production.
 const apiUrl = "/api";
 
+// The server does not know who is asking: the login has expired. `main.tsx` handles it for
+// every request in one place.
+export class UnauthorizedError extends Error {}
+
+function requestError(res: Response): Error {
+  const message = `Request failed with status ${res.status}`;
+  return res.status === 401 ? new UnauthorizedError(message) : new Error(message);
+}
+
 // The whole library is small (about 60 rows), so it is fetched once and filtered
 // in the browser (see LibraryScreen).
 export async function fetchExercises(): Promise<Exercise[]> {
   const res = await fetch(`${apiUrl}/exercises`);
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { exercises: Exercise[] } = await res.json();
   return data.exercises;
@@ -33,7 +42,7 @@ export async function fetchExercises(): Promise<Exercise[]> {
 export async function fetchPlans(): Promise<PlanSummary[]> {
   const res = await fetch(`${apiUrl}/plans`);
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { plans: PlanSummary[] } = await res.json();
   return data.plans;
@@ -45,7 +54,7 @@ export async function fetchPlan(id: string): Promise<Plan | null> {
   const res = await fetch(`${apiUrl}/plans/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { plan: Plan } = await res.json();
   return data.plan;
@@ -60,7 +69,7 @@ export async function savePlan(id: string | undefined, input: PlanInput): Promis
     body: JSON.stringify(input),
   });
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { plan: Plan } = await res.json();
   return data.plan;
@@ -71,7 +80,7 @@ export async function savePlan(id: string | undefined, input: PlanInput): Promis
 export async function deletePlan(id: string): Promise<void> {
   const res = await fetch(`${apiUrl}/plans/${id}`, { method: "DELETE" });
   if (!res.ok && res.status !== 404) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
 }
 
@@ -81,7 +90,7 @@ export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> 
   const ids = [...new Set(exerciseIds)].join(",");
   const res = await fetch(`${apiUrl}/workouts/last-sets?exerciseIds=${ids}`);
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { lastSets: LastSets[] } = await res.json();
   return data.lastSets;
@@ -97,7 +106,7 @@ export async function saveWorkout(input: WorkoutInput): Promise<void> {
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
 }
 
@@ -105,7 +114,7 @@ export async function saveWorkout(input: WorkoutInput): Promise<void> {
 export async function fetchWorkouts(): Promise<WorkoutSummary[]> {
   const res = await fetch(`${apiUrl}/workouts`);
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { workouts: WorkoutSummary[] } = await res.json();
   return data.workouts;
@@ -116,7 +125,7 @@ export async function fetchWorkout(id: string): Promise<Workout | null> {
   const res = await fetch(`${apiUrl}/workouts/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { workout: Workout } = await res.json();
   return data.workout;
@@ -126,7 +135,7 @@ export async function fetchWorkout(id: string): Promise<Workout | null> {
 export async function deleteWorkout(id: string): Promise<void> {
   const res = await fetch(`${apiUrl}/workouts/${id}`, { method: "DELETE" });
   if (!res.ok && res.status !== 404) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
 }
 
@@ -134,7 +143,7 @@ export async function deleteWorkout(id: string): Promise<void> {
 export async function fetchExerciseHistory(exerciseId: string): Promise<ExerciseSession[]> {
   const res = await fetch(`${apiUrl}/workouts/exercise-history/${exerciseId}`);
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { sessions: ExerciseSession[] } = await res.json();
   return data.sessions;
@@ -145,7 +154,7 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
   const res = await fetch(`${apiUrl}/auth/me`);
   if (res.status === 401) return null;
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   const data: { user: AuthUser } = await res.json();
   return data.user;
@@ -165,7 +174,7 @@ async function sendCredentials(path: string, input: LoginInput | SignupInput): P
   if (res.status === 401) return { refused: "wrong-credentials" };
   if (res.status === 409) return { refused: "email-taken" };
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
   // The token is not here: it is in an httpOnly cookie that only the browser handles.
   return await res.json();
@@ -184,6 +193,6 @@ export function signUp(input: SignupInput): Promise<AuthResult> {
 export async function logOut(): Promise<void> {
   const res = await fetch(`${apiUrl}/auth/logout`, { method: "POST" });
   if (!res.ok) {
-    throw new Error(`Request failed with status ${res.status}`);
+    throw requestError(res);
   }
 }

@@ -12,7 +12,7 @@ import {
 import { parseNumber } from "./parse-number.ts";
 
 // The workout in progress. It lives only on this phone (localStorage) until Finish, so it
-// survives closing the app and needs no signal. There is at most one.
+// survives closing the app and needs no signal. There is at most one for each user.
 export interface WorkoutDraft {
   // The workout's final id, created here so that sending it twice never saves it twice.
   id: string;
@@ -168,10 +168,23 @@ export function toWorkoutInput(
   };
 }
 
+// One draft per user, so on a shared phone nobody sees or saves someone else's workout, and
+// a logout deletes nothing.
+function storageKey(userId: string): string {
+  return `${STORAGE_KEY}:${userId}`;
+}
+
 // Null when no workout is in progress, or when the stored text cannot be read.
-export function loadWorkoutDraft(): WorkoutDraft | null {
+export function loadWorkoutDraft(userId: string): WorkoutDraft | null {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    // A workout started before accounts existed has no user in its key. It goes to the
+    // first user who opens the app on this phone.
+    const unowned = localStorage.getItem(STORAGE_KEY);
+    if (unowned && !localStorage.getItem(storageKey(userId))) {
+      localStorage.setItem(storageKey(userId), unowned);
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    const stored = localStorage.getItem(storageKey(userId));
     return stored ? (JSON.parse(stored) as WorkoutDraft) : null;
   } catch {
     return null;
@@ -179,10 +192,10 @@ export function loadWorkoutDraft(): WorkoutDraft | null {
 }
 
 // Throws if the browser refuses to store (blocked or full storage), so the caller can say so.
-export function saveWorkoutDraft(draft: WorkoutDraft): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+export function saveWorkoutDraft(userId: string, draft: WorkoutDraft): void {
+  localStorage.setItem(storageKey(userId), JSON.stringify(draft));
 }
 
-export function clearWorkoutDraft(): void {
-  localStorage.removeItem(STORAGE_KEY);
+export function clearWorkoutDraft(userId: string): void {
+  localStorage.removeItem(storageKey(userId));
 }

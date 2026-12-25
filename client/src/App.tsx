@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
-import BottomNav from "./components/BottomNav.tsx";
+import { GuestOnly, RequireUser } from "./components/AuthGates.tsx";
 import AccountScreen from "./screens/AccountScreen.tsx";
 import LoginScreen from "./screens/LoginScreen.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
@@ -15,8 +15,12 @@ import WorkoutScreen from "./screens/WorkoutScreen.tsx";
 // The list of screens (URL -> screen). Adding or moving a screen is a change here.
 function App() {
   return (
-    <>
-      <Routes>
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/login" element={<LoginScreen />} />
+        <Route path="/signup" element={<SignupScreen />} />
+      </Route>
+      <Route element={<RequireUser />}>
         <Route path="/" element={<Navigate to="/library" replace />} />
         <Route path="/library" element={<LibraryScreen />} />
         <Route path="/plans" element={<PlansScreen />} />
@@ -28,12 +32,9 @@ function App() {
         <Route path="/history/:id" element={<WorkoutDetailsScreen />} />
         <Route path="/history/exercise/:exerciseId" element={<ExerciseChartScreen />} />
         <Route path="/account" element={<AccountScreen />} />
-        <Route path="/login" element={<LoginScreen />} />
-        <Route path="/signup" element={<SignupScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
-      </Routes>
-      <BottomNav />
-    </>
+      </Route>
+    </Routes>
   );
 }
 
