@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { fetchPlans } from "../api.ts";
 import screen from "../components/Screen.module.css";
 import { loadWorkoutDraft } from "../lib/workout-draft.ts";
@@ -12,6 +12,8 @@ function PlansScreen() {
     retry: 1,
   });
   const inProgress = loadWorkoutDraft();
+  // Set by the workout screen when it comes here after a successful save.
+  const workoutSaved = useLocation().state?.workoutSaved === true;
 
   return (
     <main className={screen.screen}>
@@ -24,6 +26,8 @@ function PlansScreen() {
           </Link>
         )}
       </div>
+
+      {workoutSaved && !inProgress && <p role="status">Workout saved.</p>}
 
       {/* Above the list and independent of it, so it works with no signal. */}
       {inProgress && (

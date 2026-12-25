@@ -3,6 +3,7 @@ import {
   type LastSets,
   type Plan,
   type PlanDay,
+  type WorkoutInput,
   type WorkoutSetInput,
   workoutSetInputSchema,
 } from "@training/shared";
@@ -104,10 +105,51 @@ export function newWorkoutDraft(
   };
 }
 
-// Whether the text in a box is wrong. An empty box is fine here: it means the grey number.
-export function isInvalid(field: "weight" | "reps", text: string): boolean {
-  if (text.trim() === "") return false;
-  return !workoutSetInputSchema.shape[field].safeParse(parseNumber(text)).success;
+// The number that will be saved for a box: what was typed, or else the grey number.
+// NaN when there is neither, or when the text is not a number.
+function resolve(text: string, grey: number | null): number {
+  return text.trim() === "" ? (grey ?? Number.NaN) : parseNumber(text);
+}
+
+// What is wrong with a box, if anything. "missing" is an empty box with nothing to repeat,
+// which is only a problem once the user wants to finish.
+export function boxProblem(set: WorkoutDraftSet, field: "weight" | "reps"): "missing" | "invalid" | null {
+  const grey = field === "weight" ? set.greyWeight : set.greyReps;
+  if (set[field].trim() === "" && grey === null) return "missing";
+  const value = resolve(set[field], grey);
+  return workoutSetInputSchema.shape[field].safeParse(value).success ? null : "invalid";
+}
+
+export function isReadyToFinish(draft: WorkoutDraft): boolean {
+  const sets = draft.exercises.flatMap((exercise) => exercise.sets);
+  return sets.length > 0 && sets.every((set) => !boxProblem(set, "weight") && !boxProblem(set, "reps"));
+}
+
+// The draft as the API's input shape. Exercises left with no sets were skipped, so they
+// are not sent.
+export function toWorkoutInput(
+  draft: WorkoutDraft,
+  finishedAt: string,
+  useNextTime: boolean,
+): WorkoutInput {
+  return {
+    id: draft.id,
+    planId: draft.planId,
+    planName: draft.planName,
+    dayName: draft.dayName,
+    startedAt: draft.startedAt,
+    finishedAt,
+    useNextTime,
+    exercises: draft.exercises
+      .filter((exercise) => exercise.sets.length > 0)
+      .map((exercise) => ({
+        exerciseId: exercise.exerciseId,
+        sets: exercise.sets.map((set) => ({
+          weight: resolve(set.weight, set.greyWeight),
+          reps: resolve(set.reps, set.greyReps),
+        })),
+      })),
+  };
 }
 
 // Null when no workout is in progress, or when the stored text cannot be read.

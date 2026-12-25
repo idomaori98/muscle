@@ -1,7 +1,7 @@
 import { MAX_SETS_PER_EXERCISE } from "@training/shared";
 import {
   addSet,
-  isInvalid,
+  boxProblem,
   type WorkoutDraftExercise,
   type WorkoutDraftSet,
 } from "../lib/workout-draft.ts";
@@ -10,11 +10,13 @@ import styles from "./WorkoutExercise.module.css";
 
 interface Props {
   value: WorkoutDraftExercise;
+  // True after a tap on Finish: also mark the empty boxes that have nothing to repeat.
+  showMissing: boolean;
   onChange: (value: WorkoutDraftExercise) => void;
 }
 
 // One exercise of the workout: a row per set, with last time's numbers in grey.
-function WorkoutExercise({ value, onChange }: Props) {
+function WorkoutExercise({ value, showMissing, onChange }: Props) {
   const repRange =
     value.repMin === value.repMax ? `${value.repMin}` : `${value.repMin}–${value.repMax}`;
 
@@ -25,8 +27,14 @@ function WorkoutExercise({ value, onChange }: Props) {
     });
   }
 
+  // A wrong number is shown at once, a missing one only after the user tried to finish.
+  function shownProblem(set: WorkoutDraftSet, name: "weight" | "reps") {
+    const problem = boxProblem(set, name);
+    return problem === "missing" && !showMissing ? null : problem;
+  }
+
   function field(set: WorkoutDraftSet, name: "weight" | "reps", label: string, grey: string) {
-    const invalid = isInvalid(name, set[name]);
+    const invalid = shownProblem(set, name) !== null;
     return (
       <input
         className={invalid ? `${styles.input} ${styles.invalid}` : styles.input}
@@ -42,9 +50,10 @@ function WorkoutExercise({ value, onChange }: Props) {
     );
   }
 
-  const hasInvalid = value.sets.some(
-    (set) => isInvalid("weight", set.weight) || isInvalid("reps", set.reps),
-  );
+  const problems = value.sets.flatMap((set) => [
+    shownProblem(set, "weight"),
+    shownProblem(set, "reps"),
+  ]);
 
   return (
     <section className={styles.exercise}>
@@ -84,7 +93,12 @@ function WorkoutExercise({ value, onChange }: Props) {
 
       {value.sets.length === 0 && <p className={screen.muted}>No sets. This exercise is skipped.</p>}
 
-      {hasInvalid && (
+      {problems.includes("missing") && (
+        <p className={styles.error} role="alert">
+          Fill in the marked boxes, or remove the sets you did not do.
+        </p>
+      )}
+      {problems.includes("invalid") && (
         <p className={styles.error} role="alert">
           Weight: 0 to 1000, up to 2 decimals. Reps: a whole number, 1 or more.
         </p>

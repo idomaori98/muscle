@@ -25,3 +25,56 @@
 .danger {
   color: #ff5a4f;
 }
+
+/* Only groups the boxes so they can be locked together; it should not look like a frame. */
+.exercises {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.exercises:disabled {
+  opacity: 0.6;
+}
+
+/* Stays at the bottom of the screen, above the navigation bar. */
+.finishBar {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.primary {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+}
+
+.back {
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+}
+
+.finishBar button:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  color: #ff5a4f;
+  font-size: 0.85rem;
+}

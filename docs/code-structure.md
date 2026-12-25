@@ -74,7 +74,12 @@ API change would need two commits).
 - Each plan has a "Start workout" button to `/plans/:id/start` (`StartWorkoutScreen`), where
   the user picks a day. That creates the workout draft and opens `/workout`
   (`WorkoutScreen`): a `WorkoutExercise` per exercise, with weight and reps boxes per set, a
-  remove button on each set and "Add set". Finish is not built yet.
+  remove button on each set and "Add set".
+- Finish checks that every set has a number, typed or grey, and marks what is missing. Then it
+  asks whether to use today's numbers next time, with the boxes locked, and sends
+  `POST /workouts`. The draft is deleted only after the server answered, so a failed or lost
+  request can be sent again. These requests use `networkMode: "always"`: by default TanStack
+  Query holds a mutation silently while offline, and here the user should see an error.
 - The grey numbers are the boxes' placeholders. They are fetched when the workout starts and
   copied into the draft, because an untouched box is saved with them, so they must be on the
   phone for the whole workout. A set takes the numbers of the same set last time, and extra

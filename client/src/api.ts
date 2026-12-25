@@ -1,4 +1,4 @@
-import type { Exercise, LastSets, Plan, PlanInput, PlanSummary } from "@training/shared";
+import type { Exercise, LastSets, Plan, PlanInput, PlanSummary, WorkoutInput } from "@training/shared";
 
 // Where the API lives. Set VITE_API_URL to override it (e.g. in production).
 export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -61,4 +61,18 @@ export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> 
   }
   const data: { lastSets: LastSets[] } = await res.json();
   return data.lastSets;
+}
+
+// Saves a finished workout. Safe to call again with the same workout: the server keeps one
+// per id. The time limit turns a very weak connection into an error the user can retry.
+export async function saveWorkout(input: WorkoutInput): Promise<void> {
+  const res = await fetch(`${apiUrl}/workouts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
 }

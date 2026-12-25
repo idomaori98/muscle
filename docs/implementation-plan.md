@@ -4,8 +4,8 @@
 > logging) is in progress. The active plan was built, deployed and then replaced by a
 > "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
 > The workout tables exist (migration 0004) and the workouts API
-> (save, and "last time" numbers) is built locally. "Start workout", the choice of a day and
-> the set fields are built locally too. Finish is next.
+> (save, and "last time" numbers) is built locally. The whole workout flow (pick a day,
+> fill in the sets, Finish) is built locally too. Deploying it is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -211,6 +211,11 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   saved, so a set that was not done is removed. An exercise with no sets is skipped.
 - **Set fields (built 2026-12-25):** checked in the browser at phone size, the first time
   against the real API and "last time" with a mocked answer, because no workout is saved yet.
+- **Finish (built 2026-12-25):** when an exercise is done for the first time there are no grey
+  numbers, so Finish asks for the missing ones (proposed, not objected to by the owner). The
+  whole flow was checked in the browser at phone size against a server whose writes were
+  rolled back: a failed request, a lost reply (one workout, not two), the next workout showing
+  the saved numbers, and a weak day leaving them as they were. Not tried on a real phone.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
   active" button) was built and deployed on 2026-12-25, then removed from the code. The
   column `users.active_plan_id` stays until the removal is deployed, because the live server
@@ -221,8 +226,6 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
-- **The first time of an exercise (A2):** there are no grey numbers to save. Proposed: show
-  the plan's rep range as a hint, and Finish asks for the missing numbers.
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether

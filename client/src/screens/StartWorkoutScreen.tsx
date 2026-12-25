@@ -18,6 +18,8 @@ function StartWorkoutScreen() {
   // Last time's numbers are fetched now and copied into the draft. An untouched set is saved
   // with them, so they must be on the phone for the whole workout, with or without signal.
   const start = useMutation({
+    // By default a mutation waits silently while offline. Here it should fail and say so.
+    networkMode: "always",
     mutationFn: async (day: PlanDay) => {
       if (!planQuery.data || !libraryQuery.data) return;
       const lastSets = await fetchLastSets(day.exercises.map((item) => item.exerciseId));
