@@ -14,7 +14,8 @@ export async function fetchExercises(): Promise<Exercise[]> {
   return data.exercises;
 }
 
-// The user's plans for the Plans screen: id, name and number of days, newest first.
+// The user's plans for the Plans screen: id, name, number of days and
+// whether it is the active one, newest first.
 export async function fetchPlans(): Promise<PlanSummary[]> {
   const res = await fetch(`${apiUrl}/plans`);
   if (!res.ok) {
@@ -22,6 +23,19 @@ export async function fetchPlans(): Promise<PlanSummary[]> {
   }
   const data: { plans: PlanSummary[] } = await res.json();
   return data.plans;
+}
+
+// Chooses the plan that "today's workout" follows. The server keeps only one, so the
+// previous active plan stops being active by itself.
+export async function setActivePlan(planId: string): Promise<void> {
+  const res = await fetch(`${apiUrl}/active-plan`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ planId }),
+  });
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
 }
 
 // One whole plan for the editor. A missing plan (404) is reported as `null`, so the

@@ -1,8 +1,8 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is in progress: step 1 (the active plan) has started. Its column (migration
-> 0003, applied) and API are built locally; the Plans screen does not use them yet.
+> logging) is in progress: step 1 (the active plan: column, API and Plans screen) is built
+> locally and not deployed yet. Migration 0003 is applied. The workout tables are next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -185,6 +185,11 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   plan, so the Plans screen needs no extra request; a new plan becomes active only when the
   user has no active plan. Checked over HTTP against the real database inside a transaction
   that was rolled back, so no test data was saved.
+- **A button in each row of the Plans screen (approved 2026-12-25):** the active plan shows
+  an "Active" label, the others a "Set active" button. Chosen over a button inside the
+  editor, which is one screen further and unclear next to Save. Checked in the browser at
+  phone size with a mocked `PUT` (switch, failed request, long name), so that no choice was
+  made for the owner; a real tap has not been tried yet.
 
 ## Open questions
 

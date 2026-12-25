@@ -69,7 +69,10 @@ API change would need two commits).
   library grows (for example with external sources).
 - The Plans screen lists the plans from `GET /plans` (query key `plans`), with an empty
   state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
-  `/plans/new`; both routes show the plan editor screen.
+  `/plans/new`; both routes show the plan editor screen. The active plan shows "Active" and
+  the others a "Set active" button, which sends `PUT /active-plan` and then loads the list
+  again, so the label always shows what the server saved. The buttons are disabled meanwhile,
+  and a failed request shows a message and changes nothing.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.
