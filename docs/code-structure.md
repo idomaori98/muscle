@@ -142,7 +142,8 @@ API change would need two commits).
   list. Unexpected failures return `500` with a generic message, and the details go to
   the server log only.
 - Plans: `GET /plans` (list: id, name, day count), `GET /plans/:id` (one nested plan) and
-  `POST /plans` (create from one nested body, `201`) and `PUT /plans/:id` (replace the whole plan in one transaction; the plan keeps its id, days and exercises get new ones). Routes are thin; reading and writing
+  `POST /plans` (create from one nested body, `201`) and `PUT /plans/:id` (replace the whole plan in one transaction; the plan keeps its id, days and exercises get new ones). `DELETE /plans/:id` (`204`, or `404`) removes a plan with its days and sets; past
+  workouts stay. The editor has a "Delete plan" button with a confirmation. Routes are thin; reading and writing
   the plan tables is in `server/src/plan-store.ts`, so the update and the agent can reuse it.
   The body is parsed with the shared `planInputSchema`; unknown exercise ids return `400`,
   an unknown or foreign plan `404` (also for `PUT`). `express.json()` parses request bodies.

@@ -162,3 +162,10 @@
 .save:disabled {
   opacity: 0.6;
 }
+
+.deletePlan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-4);
+}

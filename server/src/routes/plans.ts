@@ -3,7 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { getCurrentUserId } from "../current-user.js";
 import { checkExercises } from "../exercise-checks.js";
-import { createPlan, getPlan, listPlans, replacePlan } from "../plan-store.js";
+import { createPlan, deletePlan, getPlan, listPlans, replacePlan } from "../plan-store.js";
 
 const idParam = z.uuid();
 
@@ -97,6 +97,25 @@ plansRouter.put("/:id", async (req, res) => {
     res.json({ plan });
   } catch (error) {
     console.error("Updating plan failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// DELETE /plans/:id: remove a plan. Workouts done from it stay in the history.
+plansRouter.delete("/:id", async (req, res) => {
+  const id = idParam.safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: "Invalid plan id" });
+    return;
+  }
+  try {
+    if (!(await deletePlan(getCurrentUserId(req), id.data))) {
+      res.status(404).json({ error: "Plan not found" });
+      return;
+    }
+    res.status(204).end();
+  } catch (error) {
+    console.error("Deleting plan failed:", error);
     res.status(500).json({ error: "Internal error" });
   }
 });

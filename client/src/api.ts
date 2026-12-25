@@ -51,6 +51,15 @@ export async function savePlan(id: string | undefined, input: PlanInput): Promis
   return data.plan;
 }
 
+// Deletes a plan. A plan that is already gone (404) counts as deleted, so a retry after a
+// lost reply succeeds.
+export async function deletePlan(id: string): Promise<void> {
+  const res = await fetch(`${apiUrl}/plans/${id}`, { method: "DELETE" });
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+}
+
 // What the user did the last time they did each of these exercises. An exercise that was
 // never done is missing from the result.
 export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> {

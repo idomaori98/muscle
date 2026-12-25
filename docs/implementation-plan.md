@@ -23,7 +23,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 - The owner types secrets (such as `DATABASE_URL`) into `server/.env` and into Vercel
   themselves. `server/.env` is git-ignored.
 - **Testing writes:** development and the live site share one database, and the app cannot
-  delete a plan or a workout. So a test that saves runs inside a transaction that is rolled
+  delete a workout. So a test that saves runs inside a transaction that is rolled
   back, or against a mocked response, and never leaves test rows behind.
 
 ## Next steps
@@ -200,7 +200,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Steps:** schema and migration 0006; plan API; editor; workout screen. The old columns are
   dropped by a later migration, once the live code no longer reads them. A plan saved by the
   old live code after 0006 has no `planned_sets`, so copy those before the new code goes live.
-- **Next after the move to sets:** deleting a plan (the owner, 2026-12-25).
+- **Deleting a plan** (the owner, 2026-12-25): built, as a "Delete plan" button in the editor.
+  Past workouts stay, with an empty `plan_id`.
 
 ## Open questions
 
@@ -209,8 +210,6 @@ before any code.
 
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
-- **Deleting a plan:** agreed, to be built after the move to sets. Past workouts stay (their
-  `plan_id` becomes null). The design of the button and the confirmation is not discussed.
 - **Fixing or deleting a saved workout:** neither is possible, so a mistake stays in the history
   and in the grey numbers. Not discussed as a feature; A3 (history) is a natural place for it.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation

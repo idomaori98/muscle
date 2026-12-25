@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Exercise, MAX_EXERCISES_PER_DAY, MAX_PLAN_DAYS } from "@training/shared";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { fetchExercises, savePlan } from "../api.ts";
+import { deletePlan, fetchExercises, savePlan } from "../api.ts";
 import { moveItem } from "../lib/arrays.ts";
 import {
   type DraftDay,
@@ -49,6 +49,23 @@ function PlanEditorForm({ initial, planId }: { initial: DraftPlan; planId?: stri
       navigate("/plans");
     },
   });
+
+  const remove = useMutation({
+    // By default a mutation waits silently while offline. A delete should not run later.
+    networkMode: "always",
+    mutationFn: deletePlan,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["plans"] });
+      queryClient.removeQueries({ queryKey: ["plan"] });
+      navigate("/plans", { replace: true });
+    },
+  });
+
+  function removePlan(id: string) {
+    const label = initial.name || "this plan";
+    if (!window.confirm(`Delete "${label}"? Past workouts are kept. This cannot be undone.`)) return;
+    remove.mutate(id);
+  }
 
   // The same cached list the Library uses. It gives the names for the planned exercises
   // (the plan only stores ids) and feeds the picker.
@@ -262,6 +279,24 @@ function PlanEditorForm({ initial, planId }: { initial: DraftPlan; planId?: stri
           </button>
         )}
       </section>
+
+      {planId && (
+        <div className={styles.deletePlan}>
+          {remove.isError && (
+            <p className={styles.error} role="alert">
+              Could not delete the plan. Check the connection and try again.
+            </p>
+          )}
+          <button
+            type="button"
+            className={`${styles.small} ${styles.danger}`}
+            disabled={remove.isPending || save.isPending}
+            onClick={() => removePlan(planId)}
+          >
+            {remove.isPending ? "Deleting…" : "Delete plan"}
+          </button>
+        </div>
+      )}
 
       <div className={styles.saveBar}>
         {save.isError && (

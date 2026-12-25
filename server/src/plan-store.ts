@@ -107,6 +107,16 @@ export async function replacePlan(
   return found ? getPlan(userId, planId) : null;
 }
 
+// Deletes a plan; its days, exercises and planned sets go with it (cascade). Past workouts
+// stay, with their `plan_id` set to null. Returns false if this user has no such plan.
+export async function deletePlan(userId: string, planId: string): Promise<boolean> {
+  const deleted = await db
+    .delete(plans)
+    .where(and(eq(plans.id, planId), eq(plans.userId, userId)))
+    .returning({ id: plans.id });
+  return deleted.length > 0;
+}
+
 // One plan with its days and exercises in order, or null if this user has no such plan.
 // Every query filters by `userId`, so one user can never read another's plan.
 export async function getPlan(userId: string, planId: string): Promise<Plan | null> {
