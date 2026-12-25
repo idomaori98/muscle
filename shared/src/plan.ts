@@ -17,22 +17,21 @@ export const weightSchema = z
     message: "At most two decimals",
   });
 
-// What the client sends for one exercise in a day. Order is the array order, so there
-// is no `position` field to keep consistent.
-export const plannedExerciseInputSchema = z
-  .object({
-    exerciseId: z.uuid(),
-    sets: z.number().int().min(1).max(20),
-    repMin: z.number().int().min(1).max(100),
-    repMax: z.number().int().min(1).max(100),
-    // null until the first workout, when the user enters a starting weight.
-    workingWeight: weightSchema.nullable(),
-    weightStep: weightSchema.refine((value) => value > 0, { message: "Must be above 0" }),
-  })
-  .refine((value) => value.repMin <= value.repMax, {
-    message: "repMin must not exceed repMax",
-    path: ["repMin"],
-  });
+export const MAX_SETS_PER_PLANNED_EXERCISE = 20;
+
+// One planned set: how many reps with how much weight. The weight is null when there is no
+// added weight, which the server allows only for a bodyweight exercise.
+export const plannedSetInputSchema = z.object({
+  reps: z.number().int().min(1).max(100),
+  weight: weightSchema.nullable(),
+});
+
+// What the client sends for one exercise in a day. Order is the array order, of the
+// exercises and of the sets, so there is no number field to keep consistent.
+export const plannedExerciseInputSchema = z.object({
+  exerciseId: z.uuid(),
+  sets: z.array(plannedSetInputSchema).min(1).max(MAX_SETS_PER_PLANNED_EXERCISE),
+});
 
 export const planDayInputSchema = z.object({
   name: z.string().trim().min(1).max(50),
@@ -45,6 +44,7 @@ export const planInputSchema = z.object({
   days: z.array(planDayInputSchema).min(1).max(MAX_PLAN_DAYS),
 });
 
+export type PlannedSetInput = z.infer<typeof plannedSetInputSchema>;
 export type PlannedExerciseInput = z.infer<typeof plannedExerciseInputSchema>;
 export type PlanDayInput = z.infer<typeof planDayInputSchema>;
 export type PlanInput = z.infer<typeof planInputSchema>;

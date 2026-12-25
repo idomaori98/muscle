@@ -198,7 +198,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
   on the last few workouts (B2 or B3). This drops milestone A4.
 - **The grey numbers stay** what was done last time; the plan's sets are only used the first time.
 - **Steps:** schema and migration 0006; plan API; editor; workout screen. The old columns are
-  dropped by a later migration, once the live code no longer reads them.
+  dropped by a later migration, once the live code no longer reads them. A plan saved by the
+  old live code after 0006 has no `planned_sets`, so copy those before the new code goes live.
+- **Next after the move to sets:** deleting a plan (the owner, 2026-12-25).
 
 ## Open questions
 
@@ -207,10 +209,8 @@ before any code.
 
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
-- **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
-  and when to add it is not decided. It matters now: the editor creates plans in the
-  one shared database, and a plan cannot be removed through the app. One plan that looks like
-  a leftover from trying the app ("scdsd") is there; whether to remove it is the owner's call.
+- **Deleting a plan:** agreed, to be built after the move to sets. Past workouts stay (their
+  `plan_id` becomes null). The design of the button and the confirmation is not discussed.
 - **Fixing or deleting a saved workout:** neither is possible, so a mistake stays in the history
   and in the grey numbers. Not discussed as a feature; A3 (history) is a natural place for it.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation

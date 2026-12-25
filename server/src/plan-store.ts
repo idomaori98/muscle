@@ -5,7 +5,7 @@ import type { Equipment, Plan, PlanInput, PlanSummary, PlannedExercise } from "@
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db.js";
-import { exercises, planDays, plannedExercises, plans } from "./schema.js";
+import { exercises, planDays, plannedExercises, plannedSets, plans } from "./schema.js";
 import { weightFromDb, weightToDb } from "./weights.js";
 
 // The equipment of each of `ids` that is in the exercise library; an unknown id is not in
@@ -37,20 +37,35 @@ async function insertDays(tx: Tx, userId: string, planId: string, input: PlanInp
   }));
   await tx.insert(planDays).values(dayRows);
 
-  const exerciseRows = input.days.flatMap((day, dayIndex) =>
-    day.exercises.map((exercise, exerciseIndex) => ({
-      userId,
+  const exercisesWithIds = input.days.flatMap((day, dayIndex) =>
+    day.exercises.map((exercise, position) => ({
+      id: randomUUID(),
       planDayId: dayRows[dayIndex]!.id,
-      exerciseId: exercise.exerciseId,
-      position: exerciseIndex,
-      sets: exercise.sets,
-      repMin: exercise.repMin,
-      repMax: exercise.repMax,
-      workingWeight: exercise.workingWeight === null ? null : weightToDb(exercise.workingWeight),
-      weightStep: weightToDb(exercise.weightStep),
+      position,
+      ...exercise,
     })),
   );
-  await tx.insert(plannedExercises).values(exerciseRows);
+  await tx.insert(plannedExercises).values(
+    exercisesWithIds.map(({ id, planDayId, exerciseId, position }) => ({
+      id,
+      userId,
+      planDayId,
+      exerciseId,
+      position,
+    })),
+  );
+
+  await tx.insert(plannedSets).values(
+    exercisesWithIds.flatMap((exercise) =>
+      exercise.sets.map((set, index) => ({
+        userId,
+        plannedExerciseId: exercise.id,
+        setNumber: index + 1,
+        reps: set.reps,
+        weight: set.weight === null ? null : weightToDb(set.weight),
+      })),
+    ),
+  );
 }
 
 // Saves a plan with all its days and exercises, or nothing: one transaction.
@@ -108,36 +123,36 @@ export async function getPlan(userId: string, planId: string): Promise<Plan | nu
     .orderBy(planDays.position);
 
   // planned_exercises has no plan id, so join through the days to get this plan's rows.
+  // One row per set, sorted by exercise and then by set.
   const rows = await db
     .select({
       id: plannedExercises.id,
       planDayId: plannedExercises.planDayId,
       exerciseId: plannedExercises.exerciseId,
-      sets: plannedExercises.sets,
-      repMin: plannedExercises.repMin,
-      repMax: plannedExercises.repMax,
-      workingWeight: plannedExercises.workingWeight,
-      weightStep: plannedExercises.weightStep,
+      reps: plannedSets.reps,
+      weight: plannedSets.weight,
     })
     .from(plannedExercises)
     .innerJoin(planDays, eq(plannedExercises.planDayId, planDays.id))
+    .innerJoin(plannedSets, eq(plannedSets.plannedExerciseId, plannedExercises.id))
     .where(and(eq(planDays.planId, planId), eq(plannedExercises.userId, userId)))
-    .orderBy(plannedExercises.position);
+    .orderBy(plannedExercises.position, plannedExercises.id, plannedSets.setNumber);
 
-  // Rows come sorted by position, so pushing them in order keeps each day sorted.
+  // The rows come sorted, so the sets of one exercise are next to each other, and pushing
+  // in order keeps each day sorted.
   const byDay = new Map<string, PlannedExercise[]>();
   for (const row of rows) {
     const list = byDay.get(row.planDayId) ?? [];
-    list.push({
-      id: row.id,
-      exerciseId: row.exerciseId,
-      sets: row.sets!, // until the plan API moves to planned_sets
-      repMin: row.repMin!, // until the plan API moves to planned_sets
-      repMax: row.repMax!, // until the plan API moves to planned_sets
-      workingWeight: row.workingWeight === null ? null : weightFromDb(row.workingWeight),
-      weightStep: weightFromDb(row.weightStep),
+    let exercise = list.at(-1);
+    if (exercise?.id !== row.id) {
+      exercise = { id: row.id, exerciseId: row.exerciseId, sets: [] };
+      list.push(exercise);
+      byDay.set(row.planDayId, list);
+    }
+    exercise.sets.push({
+      reps: row.reps,
+      weight: row.weight === null ? null : weightFromDb(row.weight),
     });
-    byDay.set(row.planDayId, list);
   }
 
   return {

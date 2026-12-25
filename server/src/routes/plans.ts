@@ -9,10 +9,10 @@ const idParam = z.uuid();
 
 export const plansRouter = Router();
 
-// Every exercise of the plan with its working weight, for the library checks.
+// Every exercise of the plan with the weights of its sets, for the library checks.
 function plannedWeights(plan: PlanInput) {
   return plan.days.flatMap((day) =>
-    day.exercises.map((e) => ({ exerciseId: e.exerciseId, weights: [e.workingWeight] })),
+    day.exercises.map((e) => ({ exerciseId: e.exerciseId, weights: e.sets.map((set) => set.weight) })),
   );
 }
 
