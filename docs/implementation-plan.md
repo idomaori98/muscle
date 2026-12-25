@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0 to A3 are done and live. A5 is next and has no design yet.
+> Status as of 2026-12-25: A0 to A3 are done and live. A5 is in progress.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -27,12 +27,15 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 ## Next steps
 
-No milestone is in progress. Next:
+A5 is in progress. Its decisions are in "Decisions for A5". Steps:
 
-**A5 (sign-up, onboarding profile, per-user data separation, demo account),** when the
-owner starts it: present options first, with no code (A4 was dropped). The existing rows
-belong to the fixed default user, including the owner's real workouts, so the design must
-say which account gets them.
+1. Migration 0008, email and password on `users`: done (2026-12-25).
+2. API: sign up, log in, log out. Next.
+3. The `/api` rewrite and the login and sign-up screens.
+4. A local script that turns the default user into the owner's account.
+5. Lock the API: no valid login, 401. After step 4, so the owner is not
+   locked out.
+6. Onboarding profile. 7. Demo account. Both still need design.
 
 Known and not yet done:
 
@@ -51,7 +54,7 @@ Known and not yet done:
 | A2 | Today's workout and set logging. Installable to the home screen | done (2026-12-25) |
 | A3 | History and charts | done (2026-12-25) |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
-| A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
+| A5 | Sign-up, onboarding profile, per-user data separation, demo account | in progress |
 | B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
@@ -240,6 +243,21 @@ editor was never checked; `PUT` itself was checked with `curl`.
   ignore body weight; the chart has one evenly spaced point per workout, not a time scale; the
   same numbers are listed under the chart.
 
+## Decisions for A5 (approved 2026-12-25)
+
+- **The token is in an `httpOnly` cookie,** which JavaScript cannot read, so injected code
+  cannot steal it. Chosen over `localStorage` with a header. The client and the API are on
+  different sites and Safari blocks cross-site cookies, so the client site forwards `/api`
+  to the API (a Vercel rewrite, and Vite's proxy in development). `SameSite=Lax` gives the
+  main protection from CSRF.
+- **One token for 30 days,** with no refresh token. The cost: a stolen token cannot be
+  cancelled before it expires. A workout in progress must survive an expired login.
+- **No password reset or email verification in version 1,** because both need an email
+  service. The owner resets a password with a local script.
+- **The default user becomes the owner's account:** a local script adds an email and a
+  password that the owner types. Chosen over signing up and moving the rows.
+- **`scrypt` for password hashing,** built into Node.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
@@ -263,8 +281,6 @@ before any code.
   proposals after every workout. After dropping the progression rule, the owner described
   advice on request. `product.md` now says only "summarizes" after a workout. Whether
   unasked proposals stay is not decided.
-- **Auth details:** where the token is stored, and whether to support password reset and
-  email verification, which need an email service (A5).
 - **Separate test database:** there is one database for development and production, so
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.

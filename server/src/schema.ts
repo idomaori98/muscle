@@ -13,13 +13,24 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// The owner of every per-user row. Before sign-up exists (A5) there is one fixed row,
-// created by the seed. In A5 this table gets email and password columns, and no
-// plan row needs to change, because they already point here.
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+// The owner of every per-user row. The first row is the fixed default user, created by the
+// seed before sign-up existed (A5). It becomes the owner's account by getting an email and
+// a password, so no plan or workout row has to change.
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Both are null only for the default user, until it becomes a real account.
+    email: text("email").unique(),
+    // The result of hashing the password, never the password itself.
+    passwordHash: text("password_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Without this, "Dana@x.com" and "dana@x.com" would be two accounts.
+    check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
+  ],
+);
 
 // The shared exercise library: one catalog for all users. Plans reference it.
 export const exercises = pgTable("exercises", {

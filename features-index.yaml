@@ -100,9 +100,10 @@ features:
   - id: user-auth
     name: Sign-up and Login
     description: Own JWT auth, with each user seeing only their own data.
-    status: planned
+    status: in_progress
     phase: A5
-    related_docs: [docs/architecture.md, docs/data-model.md]
+    related_docs: [docs/architecture.md, docs/data-model.md, docs/implementation-plan.md]
+    source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql]
     dependencies: [project-skeleton]
 
   - id: user-profile
