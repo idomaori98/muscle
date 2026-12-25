@@ -36,6 +36,13 @@
       "when": 1798197936470,
       "tag": "0004_workout_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798201439239,
+      "tag": "0005_drop_active_plan",
+      "breakpoints": true
     }
   ]
 }

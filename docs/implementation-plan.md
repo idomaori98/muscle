@@ -1,7 +1,7 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (workout logging) is built and
-> live, and stays open until the two items in "Next steps" are done.
+> live, and stays open until the item in "Next steps" is done.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -30,12 +30,9 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 Left in A2:
 
-1. **Proposal, waiting for the owner's yes:** a migration that drops the unused column
-   `users.active_plan_id`. The live server no longer reads it, so it is safe to drop now.
-   It is destructive: review the SQL, and compare row counts before and after.
-2. **The owner tries it on a real phone:** install the app, do one workout, tap Finish, and see
-   its numbers in grey the next time. No real workout has been saved yet (0 rows on
-   2026-12-25); the save was only checked with writes that were rolled back.
+**The owner tries it on a real phone:** install the app, do one workout, tap Finish, and see
+its numbers in grey the next time. No real workout has been saved yet (0 rows on
+2026-12-25); the save was only checked with writes that were rolled back.
 
 Then A2 closes and A3 (history and charts) starts, with the owner's go-ahead. A3 has no design
 yet: present options for its screens and API first.
@@ -181,7 +178,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   user never sees them. No service worker: opening offline belongs to C1, and a cached old
   version is a problem we do not need yet.
 - **Superseded:** an active plan (a "Set active" button and `PUT /active-plan`) was built and
-  deployed on 2026-12-25, then removed the same day. Do not bring it back.
+  deployed on 2026-12-25, then removed the same day, and migration 0005 dropped its column.
+  Do not bring it back.
 
 ## Open questions
 

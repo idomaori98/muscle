@@ -62,11 +62,11 @@ features:
 
   - id: active-plan
     name: Active Plan
-    description: One plan marked as active. Replaced by starting a workout from any plan day; only the unused database column is left, to be dropped.
+    description: One plan marked as active. Replaced by starting a workout from any plan day; its database column was dropped by migration 0005.
     status: deprecated
     phase: A2
     related_docs: [docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql]
+    source_files: [server/drizzle/0003_windy_tarantula.sql, server/drizzle/0005_drop_active_plan.sql]
     dependencies: [plan-form]
 
   - id: workout-logging
