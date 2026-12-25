@@ -92,6 +92,9 @@ API change would need two commits).
   in Safari may not appear in the app installed on an iPhone, which keeps its own storage. There is one at a time: while it exists, the Plans screen shows "Continue
   workout" instead of the Start buttons. The storage key carries a version number, so a later
   change of shape never reads an old draft.
+- The History tab (`/history`, `HistoryScreen`) lists the saved workouts from `GET /workouts`
+  (query key `workouts`): the date in the phone's time zone, the day and plan names, and the
+  exercise and set counts. The rows cannot be opened yet (A3 step 3).
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.

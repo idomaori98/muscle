@@ -5,6 +5,7 @@ import styles from "./BottomNav.module.css";
 const tabs = [
   { to: "/library", label: "Library" },
   { to: "/plans", label: "Plans" },
+  { to: "/history", label: "History" },
 ];
 
 function BottomNav() {

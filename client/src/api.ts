@@ -1,4 +1,4 @@
-import type { Exercise, LastSets, Plan, PlanInput, PlanSummary, WorkoutInput } from "@training/shared";
+import type { Exercise, LastSets, Plan, PlanInput, PlanSummary, WorkoutInput, WorkoutSummary } from "@training/shared";
 
 // Where the API lives. Set VITE_API_URL to override it (e.g. in production).
 export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -84,4 +84,14 @@ export async function saveWorkout(input: WorkoutInput): Promise<void> {
   if (!res.ok) {
     throw new Error(`Request failed with status ${res.status}`);
   }
+}
+
+// The saved workouts for the history list, newest first.
+export async function fetchWorkouts(): Promise<WorkoutSummary[]> {
+  const res = await fetch(`${apiUrl}/workouts`);
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { workouts: WorkoutSummary[] } = await res.json();
+  return data.workouts;
 }

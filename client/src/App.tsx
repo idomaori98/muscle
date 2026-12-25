@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import BottomNav from "./components/BottomNav.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
+import HistoryScreen from "./screens/HistoryScreen.tsx";
 import LibraryScreen from "./screens/LibraryScreen.tsx";
 import PlansScreen from "./screens/PlansScreen.tsx";
 import StartWorkoutScreen from "./screens/StartWorkoutScreen.tsx";
@@ -18,6 +19,7 @@ function App() {
         <Route path="/plans/:id" element={<PlanEditorScreen />} />
         <Route path="/plans/:id/start" element={<StartWorkoutScreen />} />
         <Route path="/workout" element={<WorkoutScreen />} />
+        <Route path="/history" element={<HistoryScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
       </Routes>
       <BottomNav />
