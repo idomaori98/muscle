@@ -17,8 +17,10 @@ interface Props {
 
 // One exercise of the workout: a row per set, with last time's numbers in grey.
 function WorkoutExercise({ value, showMissing, onChange }: Props) {
-  const repRange =
-    value.repMin === value.repMax ? `${value.repMin}` : `${value.repMin}–${value.repMax}`;
+  // For example "100 kg × 5, 90 kg × 8".
+  const target = value.plannedSets
+    .map((set) => (set.weight === null ? `${set.reps} reps` : `${set.weight} kg × ${set.reps}`))
+    .join(", ");
 
   function updateSet(key: string, patch: Partial<WorkoutDraftSet>) {
     onChange({
@@ -29,7 +31,7 @@ function WorkoutExercise({ value, showMissing, onChange }: Props) {
 
   // A wrong number is shown at once, a missing one only after the user tried to finish.
   function shownProblem(set: WorkoutDraftSet, name: "weight" | "reps") {
-    const problem = boxProblem(set, name);
+    const problem = boxProblem(set, name, value.weightRequired);
     return problem === "missing" && !showMissing ? null : problem;
   }
 
@@ -59,7 +61,7 @@ function WorkoutExercise({ value, showMissing, onChange }: Props) {
     <section className={styles.exercise}>
       <h2 className={styles.name}>{value.name}</h2>
       <p className={`${styles.target} ${screen.muted}`}>
-        Plan: {value.plannedSets} {value.plannedSets === 1 ? "set" : "sets"}, {repRange} reps
+        Plan: {target}
         {value.lastSets.length === 0 && " · First time"}
       </p>
 
@@ -76,7 +78,7 @@ function WorkoutExercise({ value, showMissing, onChange }: Props) {
           <li key={set.key} className={styles.row}>
             <span className={styles.number}>{index + 1}</span>
             {field(set, "weight", `Set ${index + 1} weight`, set.greyWeight?.toString() ?? "–")}
-            {field(set, "reps", `Set ${index + 1} reps`, set.greyReps?.toString() ?? repRange)}
+            {field(set, "reps", `Set ${index + 1} reps`, set.greyReps?.toString() ?? "–")}
             <button
               type="button"
               className={styles.remove}
@@ -100,7 +102,8 @@ function WorkoutExercise({ value, showMissing, onChange }: Props) {
       )}
       {problems.includes("invalid") && (
         <p className={styles.error} role="alert">
-          Weight: 0 to 1000, up to 2 decimals. Reps: a whole number, 1 or more.
+          Weight: {value.weightRequired ? "above 0" : "0"} up to 1000, up to 2 decimals. Reps: a whole
+          number, 1 or more.
         </p>
       )}
 

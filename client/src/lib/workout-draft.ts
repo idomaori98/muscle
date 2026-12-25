@@ -3,6 +3,8 @@ import {
   type LastSets,
   type Plan,
   type PlanDay,
+  type PlannedSetInput,
+  requiresWeight,
   type WorkoutInput,
   type WorkoutSetInput,
   workoutSetInputSchema,
@@ -26,10 +28,9 @@ export interface WorkoutDraft {
 export interface WorkoutDraftExercise {
   exerciseId: string;
   name: string;
-  plannedSets: number;
-  repMin: number;
-  repMax: number;
-  workingWeight: number | null;
+  plannedSets: PlannedSetInput[];
+  // From the library: a weight above 0 is needed, as in the plan editor.
+  weightRequired: boolean;
   // What was done last time; empty when the exercise was never done.
   lastSets: WorkoutSetInput[];
   sets: WorkoutDraftSet[];
@@ -49,18 +50,21 @@ export interface WorkoutDraftSet {
 
 // The number is the version of the shape above. Changing the shape means a new key, so
 // new code never reads a draft it does not understand.
-const STORAGE_KEY = "workout-draft-2";
+const STORAGE_KEY = "workout-draft-3";
 
 // A set's grey numbers come from the same set last time. With more sets than last time,
-// the extra ones repeat its last set. The first time, only the plan's weight is known.
+// the extra ones repeat its last set. The first time, they come from the plan's sets in the
+// same way; on a bodyweight exercise no planned weight means 0.
 function newSet(exercise: Omit<WorkoutDraftExercise, "sets">, index: number): WorkoutDraftSet {
   const last = exercise.lastSets[index] ?? exercise.lastSets.at(-1);
+  // A day always has planned sets for its exercises.
+  const planned = exercise.plannedSets[index] ?? exercise.plannedSets.at(-1)!;
   return {
     key: crypto.randomUUID(),
     weight: "",
     reps: "",
-    greyWeight: last ? last.weight : exercise.workingWeight,
-    greyReps: last ? last.reps : null,
+    greyWeight: last ? last.weight : (planned.weight ?? (exercise.weightRequired ? null : 0)),
+    greyReps: last ? last.reps : planned.reps,
   };
 }
 
@@ -74,7 +78,7 @@ export function newWorkoutDraft(
   library: Exercise[],
   lastSets: LastSets[],
 ): WorkoutDraft {
-  const names = new Map(library.map((exercise) => [exercise.id, exercise.name]));
+  const byId = new Map(library.map((exercise) => [exercise.id, exercise]));
   // An exercise that is twice in the day takes its items in order: the first place gets the
   // first item. With fewer items than places, the last item is used again.
   const taken = new Map<string, number>();
@@ -88,18 +92,17 @@ export function newWorkoutDraft(
       const items = lastSets.filter((item) => item.exerciseId === planned.exerciseId);
       const place = taken.get(planned.exerciseId) ?? 0;
       taken.set(planned.exerciseId, place + 1);
+      const info = byId.get(planned.exerciseId);
       const exercise = {
         exerciseId: planned.exerciseId,
-        name: names.get(planned.exerciseId) ?? "Unknown exercise",
+        name: info?.name ?? "Unknown exercise",
         plannedSets: planned.sets,
-        repMin: planned.repMin,
-        repMax: planned.repMax,
-        workingWeight: planned.workingWeight,
+        weightRequired: info ? requiresWeight(info.equipment) : false,
         lastSets: (items[place] ?? items.at(-1))?.sets ?? [],
       };
       return {
         ...exercise,
-        sets: Array.from({ length: planned.sets }, (_, index) => newSet(exercise, index)),
+        sets: Array.from({ length: planned.sets.length }, (_, index) => newSet(exercise, index)),
       };
     }),
   };
@@ -113,16 +116,29 @@ function resolve(text: string, grey: number | null): number {
 
 // What is wrong with a box, if anything. "missing" is an empty box with nothing to repeat,
 // which is only a problem once the user wants to finish.
-export function boxProblem(set: WorkoutDraftSet, field: "weight" | "reps"): "missing" | "invalid" | null {
+export function boxProblem(
+  set: WorkoutDraftSet,
+  field: "weight" | "reps",
+  weightRequired: boolean,
+): "missing" | "invalid" | null {
   const grey = field === "weight" ? set.greyWeight : set.greyReps;
   if (set[field].trim() === "" && grey === null) return "missing";
   const value = resolve(set[field], grey);
+  if (field === "weight" && weightRequired && value === 0) return "invalid";
   return workoutSetInputSchema.shape[field].safeParse(value).success ? null : "invalid";
 }
 
 export function isReadyToFinish(draft: WorkoutDraft): boolean {
-  const sets = draft.exercises.flatMap((exercise) => exercise.sets);
-  return sets.length > 0 && sets.every((set) => !boxProblem(set, "weight") && !boxProblem(set, "reps"));
+  const sets = draft.exercises.flatMap((exercise) =>
+    exercise.sets.map((set) => ({ set, required: exercise.weightRequired })),
+  );
+  return (
+    sets.length > 0 &&
+    sets.every(
+      ({ set, required }) =>
+        !boxProblem(set, "weight", required) && !boxProblem(set, "reps", required),
+    )
+  );
 }
 
 // The draft as the API's input shape. Exercises left with no sets were skipped, so they

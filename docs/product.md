@@ -54,7 +54,7 @@ explain in depth in an interview.
 ## Planning and progression
 
 Each planned exercise is a list of sets, and each set has its own reps and weight (the
-owner, 2026-12-25; the workout screen still has to move to this). There is no automatic progression rule. Later, the user may ask the agent whether
+owner, 2026-12-25). There is no automatic progression rule. Later, the user may ask the agent whether
 to raise something, and it answers from the last few workouts; any change is a proposal.
 
 ## Users

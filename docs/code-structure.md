@@ -83,8 +83,9 @@ API change would need two commits).
 - The grey numbers are the boxes' placeholders. They are fetched when the workout starts and
   copied into the draft, because an untouched box is saved with them, so they must be on the
   phone for the whole workout. A set takes the numbers of the same set last time, and extra
-  sets repeat its last one. The first time, only the plan's weight is known and the rep range
-  is shown as a hint.
+  sets repeat its last one. The first time, the grey numbers are the plan's sets (0 kg for a
+  bodyweight set with no planned weight). On an exercise that requires a weight, 0 is marked
+  as invalid.
 - The draft (`client/src/lib/workout-draft.ts`) is kept in `localStorage` until Finish, so it
   survives closing the app. Every change is written at once. It copies the names and targets of
   the day, so the workout screen needs no request. It belongs to one browser: a workout started

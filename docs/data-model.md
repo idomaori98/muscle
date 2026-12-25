@@ -26,8 +26,7 @@ The reasons are in `architecture.md`.
 - A **user** has a **profile**: body weight, height, experience and current lifts.
 - A user has **plans**. A plan has **training days**. A day has **planned
   exercises**, and each one references an **exercise** in the library.
-- A planned exercise holds the progression settings: number of sets, rep range
-  (min–max), working weight and weight step.
+- A planned exercise has a list of planned sets, each with its reps and weight.
 - A user has **workouts**. A workout has **sets**. Each set records the weight and
   the reps for one exercise.
 - The agent creates **proposals**: pending plan changes that the user approves or
@@ -59,7 +58,7 @@ email and password columns, so no plan row has to change.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,
-`rep_max`, `working_weight`, `weight_step`).
+`rep_max`, `working_weight`, `weight_step`; all but `position` and the ids are unused now).
 
 - Every row carries `user_id`, even children whose owner follows from the parent. This keeps
   "this user's rows" queries simple and eases offline sync (C1); the API keeps the
@@ -71,15 +70,14 @@ email and password columns, so no plan row has to change.
 - Days have no weekday and no "next" day: the user picks one for each workout.
 - `position` is the display order of days and exercises. It is not unique, so reordering can update rows one
   by one.
-- Progression settings are plain columns. `working_weight` may be null only for a
-  bodyweight exercise (the API enforces this; older rows can still be null); saving a workout does not change it.
-  Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.
-  Check constraints: `sets > 0` and `0 < rep_min <= rep_max`.
+- A weight may be empty only on a bodyweight exercise (the API enforces this). Weights are
+  `numeric` (exact), which Drizzle returns as strings, so the API converts. Check constraints:
+  `reps > 0`, `weight >= 0`, `set_number > 0`.
 
 **`planned_sets`** (`planned_exercise_id`, `set_number`, `reps`, `weight`), migration 0006:
 one row per planned set, deleted with its exercise. It replaces `sets`, `rep_min`, `rep_max`,
-`working_weight` and `weight_step` above. The plan API reads and writes only `planned_sets`;
-and so does the editor; the workout screen moves over next. Then a migration drops the old columns.
+`working_weight` and `weight_step` above. The plan API, the editor and the workout screen
+use only `planned_sets`. Once that code is live, a migration drops the old columns.
 
 ## Workout tables
 
