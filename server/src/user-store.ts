@@ -27,3 +27,9 @@ export async function findUser(id: string): Promise<AuthUser | null> {
   const [row] = await db.select({ email: users.email }).from(users).where(eq(users.id, id));
   return row?.email ? { id, email: row.email } : null;
 }
+
+// For the owner's local script. Returns false when the user does not exist.
+export async function setCredentials(id: string, email: string, passwordHash: string): Promise<boolean> {
+  const rows = await db.update(users).set({ email, passwordHash }).where(eq(users.id, id)).returning({ id: users.id });
+  return rows.length > 0;
+}

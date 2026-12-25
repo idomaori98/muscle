@@ -55,8 +55,8 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 **`users`**: `id`, `email`, `password_hash`, `created_at`. The two credential columns were
 added by migration 0008. They are empty only for the fixed
 default user (`DEFAULT_USER_ID` in `server/src/default-user.ts`, created by
-`npm run db:seed`), which becomes the owner's account in A5, so no plan or workout row has to
-change. Emails are unique and stored in lowercase, which the database checks.
+`npm run db:seed`), which becomes the owner's account with `npm run account:set-owner`, so no
+plan or workout row has to change. Emails are unique and stored in lowercase, which the database checks.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`).

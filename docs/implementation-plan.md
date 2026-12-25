@@ -40,12 +40,15 @@ approved decisions are in "Decisions for A5". Steps:
 3. Connect the client:
    - 3a: the client calls `/api/...` on its own site, forwarded to the API by
      `client/vercel.json` and by Vite's proxy: done and checked on the live site (2026-12-25).
-   - 3b: `/login`, `/signup` and `/account` screens: built, and checked in a phone-sized
-     browser against a temporary in-memory Postgres (2026-12-25). They do not block the app
+   - 3b: `/login`, `/signup` and `/account` screens: done (2026-12-25), checked in a
+     phone-sized browser against a temporary in-memory Postgres, and on the live site without
+     a real login. They do not block the app
      until step 5, so the owner can keep logging workouts. Until step 4 the owner should not
      sign up on the live site with their own email: the script could not give the default
      user an email that is already taken.
-4. A local script that turns the default user into the owner's account. **Next.**
+4. `npm run account:set-owner -w @training/server`, which turns the default user into the
+   owner's account: built, and checked against a temporary in-memory Postgres (2026-12-25).
+   **Next:** the owner runs it on the real database, then logs in on the live site.
 5. Lock the API: no valid login, 401. After step 4, so the owner is not
    locked out.
 6. Onboarding profile. 7. Demo account. Both still need design.

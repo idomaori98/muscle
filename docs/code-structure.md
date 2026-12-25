@@ -190,6 +190,10 @@ API change would need two commits).
   answer for an unknown email and a wrong password) and `GET /auth/me` (`401` when logged out)
   return `{ user }`. `POST /auth/logout` returns `204`. The token and its cookie are only in
   `server/src/session.ts`, hashing only in `server/src/password.ts`.
+- `server/src/scripts/set-owner-account.ts` gives the default user an email and a password, or
+  replaces them, with the sign-up form's rules. It asks in the terminal and hides the password,
+  because command arguments are saved in the terminal's history. A login that is already open
+  stays valid after a password change, because tokens cannot be cancelled.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,

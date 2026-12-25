@@ -41,6 +41,7 @@ Run from the repo root (npm workspaces):
 - `npm run db:generate -w @training/server`: write a SQL migration from `server/src/schema.ts`.
 - `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
 - `npm run db:seed -w @training/server`: load the exercise library, link its photos from `client/public/exercise-images/`, and create the fixed default user (safe to repeat).
+- `npm run account:set-owner -w @training/server`: set the email and password of the default user, the owner's account (asks for them; the owner runs it, never the assistant). Also resets a forgotten password.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:
