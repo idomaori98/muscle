@@ -8,7 +8,8 @@ interview.
 Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are done.
 A2 (workout logging) is done too: start a workout from a plan day, fill in the
 sets, Finish, and install to the home screen as "Muscle". A3 (history and charts) is
-done: past workouts, deleting one, and a progress chart per exercise. The next steps, the
+done: past workouts, deleting one, and a progress chart per exercise. A5 (accounts) is in progress:
+sign-up and login work in the API, the client does not use them yet. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 

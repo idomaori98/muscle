@@ -17,6 +17,9 @@ Hobby plan. Every push to `main` deploys both automatically.
 | `muscle` (API) | `server` | Express | https://muscle-seven.vercel.app |
 | `muscle-app` (client) | `client` | Vite | https://muscle-app-wheat.vercel.app |
 
+GitHub also reports deployments of a third project, `muscle-api`. Nothing here uses it, and
+whether it is a leftover is not confirmed (open question for the owner).
+
 Two projects, not one, because client and server stay independent: separate
 environment variables, and the server can move to another host later (phase B)
 without touching the client. The cost is that each project must know the other's URL.
@@ -37,7 +40,8 @@ without touching the client. The cost is that each project must know the other's
   `prepare: false`. `GET /health/db` checks that the database is reachable.
 - Server (`muscle`): `JWT_SECRET` signs the login tokens, at least 32 random characters. It is
   required: the server stops at startup without it. Production and `server/.env` use different
-  values. Changing it logs everyone out. It must be set before the auth code is deployed.
+  values. Changing it logs everyone out. A new required variable must be in Vercel before the
+  code that needs it is pushed, or the live server does not start.
 - A changed variable applies only to the next deployment: use Redeploy.
 
 The client project also needs `client/vercel.json`, which rewrites every path to

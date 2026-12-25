@@ -15,7 +15,7 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `server/` (`@training/server`): the Express API.
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
-  and the workout schema (`workout.ts`).
+  the workout schema (`workout.ts`), and the sign-up and login schemas (`auth.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 

@@ -23,17 +23,27 @@ decisions: which are approved, which are only proposals, and which are still ope
   themselves. `server/.env` is git-ignored.
 - **Testing writes:** development and the live site share one database, and the data is real.
   So a test that saves or deletes runs inside a transaction that is rolled
-  back, or against a mocked response, and never leaves test rows behind.
+  back, against a mocked response, or against a temporary database: PGlite (Postgres in
+  memory, installed outside the repo) with the files of `server/drizzle/` applied. It never
+  leaves test rows behind.
 
 ## Next steps
 
-A5 is in progress. Its decisions are in "Decisions for A5". Steps:
+A5 is in progress: the server side of login is live, the client does not use it yet. The
+approved decisions are in "Decisions for A5". Steps:
 
 1. Migration 0008, email and password on `users`: done (2026-12-25).
 2. API: sign up, log in, log out: done (2026-12-25). Checked over HTTP
    against a temporary in-memory Postgres.
-   The plans and workouts routes do not use the login yet (step 5).
-3. The `/api` rewrite and the login and sign-up screens. Next.
+   The plans and workouts routes do not use the login yet (step 5): `getCurrentUserId`
+   still returns the default user for every request.
+3. Connect the client. **Next.** The split below is a proposal the owner has not answered.
+   - 3a: the client calls `/api/...` on its own site, forwarded to the API by
+     `client/vercel.json` and by Vite's proxy. No screen changes; check that every existing
+     request still works.
+   - 3b: login and sign-up screens. First present options: one screen or two, and where the
+     logout button goes. The screens do not block the app until step 5, so the owner can keep
+     logging workouts.
 4. A local script that turns the default user into the owner's account.
 5. Lock the API: no valid login, 401. After step 4, so the owner is not
    locked out.
@@ -42,6 +52,10 @@ A5 is in progress. Its decisions are in "Decisions for A5". Steps:
 Known and not yet done:
 
 - No automated tests exist.
+- Sign-up was never done for real on the live site, to avoid a test user in the database. A
+  login with an unknown email was, and it answers correctly.
+- Saving a plan from the live editor was not checked after migration 0007. The insert was
+  checked in a rolled-back transaction.
 - A3 was checked on the live site and in a phone-sized browser. The owner has not reported
   trying history or charts on a real phone.
 - Deleting a workout was tested in a rolled-back transaction and with a mocked reply in the
@@ -286,6 +300,13 @@ before any code.
   proposals after every workout. After dropping the progression rule, the owner described
   advice on request. `product.md` now says only "summarizes" after a workout. Whether
   unasked proposals stay is not decided.
+- **The workout in progress and accounts (A5):** it is kept on the phone with no user on it.
+  What happens to it on logout, or when someone else logs in on the same phone, is not discussed.
+- **Limiting login attempts (A5):** not built; whether and how is not decided.
+- **`email` and `password_hash` as `NOT NULL`:** possible once the default user is a real
+  account (step 4). Mentioned to the owner, not decided.
+- **The `muscle-api` Vercel project:** see `deployment.md`. The owner has not said whether it
+  is needed.
 - **Separate test database:** there is one database for development and production, so
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.
