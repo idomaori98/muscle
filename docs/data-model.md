@@ -81,8 +81,9 @@ use only `planned_sets`. Once that code is live, a migration drops the old colum
 
 ## Workout tables
 
-Added by migration 0004. `POST /workouts` writes them and
-`GET /workouts/last-sets` reads the last time of each exercise.
+Added by migration 0004. `POST /workouts` writes them, `GET /workouts` and
+`GET /workouts/:id` read the history, and `GET /workouts/last-sets` reads the last time of each
+exercise.
 
 **`workouts`** (`user_id`, `plan_id`, `plan_name`, `day_name`, `started_at`, `finished_at`,
 `use_next_time`) → **`workout_sets`** (`user_id`, `workout_id`, `exercise_id`,

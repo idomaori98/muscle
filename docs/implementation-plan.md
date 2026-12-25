@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0, A1 and A2 are done and live. A3 is next and has no design yet.
+> Status as of 2026-12-25: A0, A1 and A2 are done and live. A3 is in progress.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -30,8 +30,8 @@ decisions: which are approved, which are only proposals, and which are still ope
 1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
    `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
    destructive: review the SQL and compare row counts.
-2. **A3 (history and charts),** with the owner's go-ahead: present options for its screens and
-   API first.
+2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Step 1, reading
+   saved workouts in the API, is built; step 2 is the History tab.
 
 Known and not yet done: the unused columns above are still in the database, and no automated
 tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
@@ -44,7 +44,7 @@ grey the next time, which closed A2.
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
 | A2 | Today's workout and set logging. Installable to the home screen | done (2026-12-25) |
-| A3 | History and charts | not started |
+| A3 | History and charts | in progress |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
 | B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
@@ -210,6 +210,21 @@ editor was never checked; `PUT` itself was checked with `curl`.
   after a real workout): the plan stays the target and the grey numbers show what was done.
   Updating the plan from a workout was offered and declined.
 
+## Decisions for A3 (approved 2026-12-25)
+
+- **Screens:** a History tab with the list of workouts, then one workout's details; tapping an
+  exercise there opens its chart. An entry from the Library can be added later. A separate
+  Progress tab was declined.
+- **Charts:** Recharts, loaded only on the chart screen. Chosen over Chart.js and hand-written
+  SVG.
+- **What a chart shows:** a toggle between the heaviest weight and the estimated one-rep max
+  (`weight × (1 + reps / 30)`) of each workout; reps for a bodyweight exercise with no added
+  weight. Workouts saved with `useNextTime: false` are shown too, because they happened.
+- **Fixing a workout:** delete only, for now. No editing.
+- **No pagination** of the history list while there are few workouts.
+- **Steps:** 1 `GET /workouts` and `GET /workouts/:id`; 2 History tab and list; 3 details screen
+  and `DELETE /workouts/:id`; 4 the history of one exercise in the API; 5 chart screen.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
@@ -217,8 +232,8 @@ before any code.
 
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
-- **Fixing or deleting a saved workout:** neither is possible, so a mistake stays in the history
-  and in the grey numbers. Not discussed as a feature; A3 (history) is a natural place for it.
+- **Editing a saved workout:** A3 adds deleting only (step 3). Whether editing is needed too
+  is left open.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,

@@ -3,7 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { getCurrentUserId } from "../current-user.js";
 import { checkExercises } from "../exercise-checks.js";
-import { getLastSets, saveWorkout } from "../workout-store.js";
+import { getLastSets, getWorkout, listWorkouts, saveWorkout } from "../workout-store.js";
 
 export const workoutsRouter = Router();
 
@@ -28,6 +28,37 @@ workoutsRouter.get("/last-sets", async (req, res) => {
     res.json({ lastSets });
   } catch (error) {
     console.error("Reading last sets failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// GET /workouts: the history list, newest first.
+workoutsRouter.get("/", async (req, res) => {
+  try {
+    res.json({ workouts: await listWorkouts(getCurrentUserId(req)) });
+  } catch (error) {
+    console.error("Listing workouts failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// GET /workouts/:id: one saved workout. Declared after /last-sets, because Express takes
+// the first route that matches and ":id" would also match "last-sets".
+workoutsRouter.get("/:id", async (req, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  if (!id.success) {
+    res.status(400).json({ error: "Invalid workout id" });
+    return;
+  }
+  try {
+    const workout = await getWorkout(getCurrentUserId(req), id.data);
+    if (!workout) {
+      res.status(404).json({ error: "Workout not found" });
+      return;
+    }
+    res.json({ workout });
+  } catch (error) {
+    console.error("Reading workout failed:", error);
     res.status(500).json({ error: "Internal error" });
   }
 });

@@ -152,6 +152,10 @@ API change would need two commits).
   sending it again (a lost reply) replaces the same workout and never adds a second one; the
   answer is `200` with `{ id }` both times. An id that belongs to another user returns `409`.
   If the plan was deleted meanwhile, the workout is saved without the link to it.
+- `GET /workouts` returns `{ workouts }`, newest first by finish time, each with its exercise and
+  set counts. `GET /workouts/:id` returns `{ workout }` with the exercises and sets in order
+  (`404` if this user has no such workout). Exercises are ids only, because the client already
+  has the library.
 - `GET /workouts/last-sets?exerciseIds=<id>,<id>` returns `{ lastSets }`: for each exercise,
   the sets of the last workout that included it, in any plan, skipping workouts saved with
   `useNextTime: false`. An exercise never done is missing from the result, and one done twice

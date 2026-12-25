@@ -1,7 +1,13 @@
 // Reading and writing workouts. Like plan-store.ts, the router stays thin and the tables are touched
 // only here.
-import type { LastSets, WorkoutInput } from "@training/shared";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import type {
+  LastSets,
+  Workout,
+  WorkoutExerciseInput,
+  WorkoutInput,
+  WorkoutSummary,
+} from "@training/shared";
+import { and, count, countDistinct, desc, eq, inArray } from "drizzle-orm";
 import { db } from "./db.js";
 import { plans, workoutSets, workouts } from "./schema.js";
 import { weightFromDb, weightToDb } from "./weights.js";
@@ -54,6 +60,77 @@ export async function saveWorkout(userId: string, input: WorkoutInput): Promise<
     );
     return true;
   });
+}
+
+// The user's saved workouts, newest first, each with how much was done in it.
+export async function listWorkouts(userId: string): Promise<WorkoutSummary[]> {
+  const rows = await db
+    .select({
+      id: workouts.id,
+      planName: workouts.planName,
+      dayName: workouts.dayName,
+      startedAt: workouts.startedAt,
+      finishedAt: workouts.finishedAt,
+      // By place and not by exercise, so an exercise done twice counts twice.
+      exerciseCount: countDistinct(workoutSets.exercisePosition),
+      setCount: count(workoutSets.id),
+    })
+    .from(workouts)
+    .innerJoin(workoutSets, eq(workoutSets.workoutId, workouts.id))
+    .where(eq(workouts.userId, userId))
+    .groupBy(workouts.id)
+    .orderBy(desc(workouts.finishedAt));
+
+  return rows.map((row) => ({
+    ...row,
+    startedAt: row.startedAt.toISOString(),
+    finishedAt: row.finishedAt.toISOString(),
+  }));
+}
+
+// One workout with its exercises and sets in order, or null if this user has no such workout.
+export async function getWorkout(userId: string, workoutId: string): Promise<Workout | null> {
+  const [workout] = await db
+    .select({
+      id: workouts.id,
+      planName: workouts.planName,
+      dayName: workouts.dayName,
+      startedAt: workouts.startedAt,
+      finishedAt: workouts.finishedAt,
+      useNextTime: workouts.useNextTime,
+    })
+    .from(workouts)
+    .where(and(eq(workouts.id, workoutId), eq(workouts.userId, userId)));
+  if (!workout) return null;
+
+  const rows = await db
+    .select({
+      exerciseId: workoutSets.exerciseId,
+      exercisePosition: workoutSets.exercisePosition,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+    })
+    .from(workoutSets)
+    .where(and(eq(workoutSets.workoutId, workoutId), eq(workoutSets.userId, userId)))
+    .orderBy(workoutSets.exercisePosition, workoutSets.setNumber);
+
+  // The rows come sorted, so a new position means the next exercise starts.
+  const exercises: WorkoutExerciseInput[] = [];
+  let position: number | undefined;
+  for (const row of rows) {
+    if (row.exercisePosition !== position) {
+      position = row.exercisePosition;
+      exercises.push({ exerciseId: row.exerciseId, sets: [] });
+    }
+    exercises.at(-1)!.sets.push({ weight: weightFromDb(row.weight), reps: row.reps });
+  }
+
+  return {
+    ...workout,
+    startedAt: workout.startedAt.toISOString(),
+    finishedAt: workout.finishedAt.toISOString(),
+    exercises,
+  };
 }
 
 // The sets of the last time this user did each of these exercises, in any plan. Workouts

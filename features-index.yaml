@@ -81,10 +81,12 @@ features:
 
   - id: workout-history
     name: History and Charts
-    description: Past workouts and per-exercise progress charts.
-    status: planned
+    description: Past workouts and per-exercise progress charts. So far only the API that reads saved workouts.
+    status: in_progress
     phase: A3
-    related_docs: [docs/product.md, docs/data-model.md]
+    related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
+    source_files: [shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts]
+    api_endpoints: ["GET /workouts", "GET /workouts/:id"]
     dependencies: [workout-logging]
 
   - id: progression-engine

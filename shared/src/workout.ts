@@ -47,3 +47,26 @@ export interface LastSets {
   finishedAt: string;
   sets: WorkoutSetInput[];
 }
+
+// One row of the history list (GET /workouts).
+export interface WorkoutSummary {
+  id: string;
+  planName: string;
+  dayName: string;
+  startedAt: string;
+  finishedAt: string;
+  exerciseCount: number;
+  setCount: number;
+}
+
+// One saved workout (GET /workouts/:id). The exercises and sets are in the order they were
+// done. Names and photos come from the exercise library, which the client already has.
+export interface Workout {
+  id: string;
+  planName: string;
+  dayName: string;
+  startedAt: string;
+  finishedAt: string;
+  useNextTime: boolean;
+  exercises: WorkoutExerciseInput[];
+}
