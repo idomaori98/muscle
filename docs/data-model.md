@@ -57,10 +57,9 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 (`DEFAULT_USER_ID` in `server/src/default-user.ts`), created by `npm run db:seed`. A5 adds
 email and password columns, so no plan row has to change.
 
-- `active_plan_id` is the plan that "today's workout" follows (A2). It is null when none is
-  chosen, and deleting that plan sets it back to null (`SET NULL`). The foreign key does not
-  check who owns the plan, so the server must. Added by migration 0003. `PUT /active-plan`
-  sets it, and creating a plan sets it when it is null.
+- `active_plan_id` (migration 0003) is not used any more: the active plan was replaced by
+  "Start workout" (A2). A later migration drops it, after the code that read it is off the
+  live site.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,
@@ -73,8 +72,8 @@ email and password columns, so no plan row has to change.
 - Deleting a user, plan or day cascades down. An exercise used in a plan cannot be deleted
   from the library (`RESTRICT`). Workout sets (A2) will reference `exercises` directly, so
   deleting a plan never erases history.
-- Days have no weekday: `position` orders them as a rotation (see `implementation-plan.md`).
-- `position` orders days and exercises. It is not unique, so reordering can update rows one
+- Days have no weekday and no "next" day: the user picks one for each workout.
+- `position` is the display order of days and exercises. It is not unique, so reordering can update rows one
   by one.
 - Progression settings are plain columns. `working_weight` is null until the first workout.
   Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.

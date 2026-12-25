@@ -1,8 +1,8 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is in progress: step 1 (the active plan: column, API and Plans screen) is built
-> locally and not deployed yet. Migration 0003 is applied. The workout tables are next.
+> logging) is in progress. The active plan was built, deployed and then replaced by a
+> "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -30,7 +30,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
-| A2 | Today's workout and set logging. Installable to the home screen | in progress (step 1) |
+| A2 | Today's workout and set logging. Installable to the home screen | in progress (workout flow being designed) |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
@@ -130,10 +130,9 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   replace keeps no row ids; revisit (upsert by id) if the agent needs stable ids (B2).
 - The user decides the size: 1 to 7 days, and any number of exercises per day (at least
   one). Limits are only sanity caps, set in the shared zod schema.
-- Days are a rotation in order (`position`), not tied to weekdays, so skipping Sunday and
-  training Monday needs no fix: the next workout is the next day in the rotation, and the
-  real date is stored on the workout (A2). An optional weekday hint can be added later as a
-  nullable column.
+- Days are not tied to weekdays, and the real date is stored on the workout (A2). They were
+  first planned as a rotation; since 2026-12-25 the user picks the day (see "Decisions for A2").
+  `position` is only the display order.
 - The client never sends `user_id`. One server function returns the current user
   (`DEFAULT_USER_ID` now, the JWT in A5), and one save function copies it to every row.
 - Weights are numbers in JSON with at most two decimals; the server converts them to and
@@ -159,7 +158,7 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - **Entry and empty state:** the Plans screen lists the plans from `GET /plans` (name and
   day count). Tapping one opens the editor at `/plans/:id`; a "New plan" button opens an
   empty editor at `/plans/new`. With no plans, an empty state offers "Create your first
-  plan". The "active" plan comes in A2 (see "Decisions for A2").
+  plan". Starting a workout from a plan comes in A2.
 - **Not decided by the owner, chosen by Claude (proposals, easy to change):** the starting
   values of a new exercise (3 sets, 8-12 reps, 2.5 kg step, no weight); allowing the same
   exercise twice in a day; the wording of the validation messages; and that errors other
@@ -171,33 +170,37 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 
 ## Decisions for A2
 
-- **One active plan (approved 2026-12-25):** "today's workout" follows a single active plan
-  and offers the next day in its rotation. Chosen over picking a plan at every workout, to
-  keep logging to a few taps and because the app then knows which day is next.
-- **Stored as `users.active_plan_id` (approved 2026-12-25):** one column holds one value, so
-  two active plans are impossible, and switching is one update. Chosen over an `is_active`
-  flag on `plans`, which needs a partial unique index and a two-row update. The cost: the two
-  tables point at each other, and the server must check that the plan is the user's own.
-- **`PUT /active-plan` with `{ planId }` (approved 2026-12-25):** it replaces one value, so a
-  repeated request (weak signal at the gym) is harmless, and `null` clears it. Chosen over
-  `POST /plans/:id/activate`, which would need a second endpoint for clearing.
-- **Proposed with it, not objected to by the owner:** `GET /plans` returns `isActive` per
-  plan, so the Plans screen needs no extra request; a new plan becomes active only when the
-  user has no active plan. Checked over HTTP against the real database inside a transaction
-  that was rolled back, so no test data was saved.
-- **A button in each row of the Plans screen (approved 2026-12-25):** the active plan shows
-  an "Active" label, the others a "Set active" button. Chosen over a button inside the
-  editor, which is one screen further and unclear next to Save. Checked in the browser at
-  phone size with a mocked `PUT` (switch, failed request, long name), so that no choice was
-  made for the owner; a real tap has not been tried yet.
+- **Start workout instead of an active plan (the owner, 2026-12-25):** there is no "Set
+  active" button. The user taps "Start workout" on a plan and fills in the weight and reps of
+  each set. What they did last time is shown in faint grey next to it, so the training stays
+  close to the plan and to the previous workout. "Finish workout" saves it, and it becomes
+  the "last time" of the next workout. The reference is the owner's RepCount app.
+- **The user picks the day (the owner, 2026-12-25):** days are just named workouts, such as
+  A, B or Full body, and the user chooses one each time. The app keeps no rotation and
+  suggests no "next" day. This replaces the rotation from step 7.
+- **Everything is sent on Finish (the owner, 2026-12-25):** until then the workout is kept on
+  the phone, so logging works with a weak signal, closing the app loses nothing, and the
+  database never holds half a workout. The cost: an unfinished workout exists on one device.
+- **A weak day must not lower the plan (the owner, 2026-12-25):** finishing a workout never
+  changes the plan. After the tap on Finish the app asks one question: use today's numbers
+  next time, or keep the previous ones. The workout is saved to the history either way; the
+  answer only decides whether its numbers become the grey "last time" of the next workout.
+- **"Last time" is the last time the exercise was done, in any day or plan:** proposed on
+  2026-12-25, not objected to by the owner.
+- **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
+  active" button) was built and deployed on 2026-12-25, then removed from the code. The
+  column `users.active_plan_id` stays until the removal is deployed, because the live server
+  still reads it; a later migration drops it.
 
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
-- **Remembering the place in the rotation (A2):** `PUT /plans/:id` gives the days new ids,
-  so a workout that only pointed to a day id would lose its place after every plan edit.
+- **Workout tables (A2):** two tables (`workouts` and `workout_sets`, each set naming its
+  exercise), or three, with a row per exercise between them.
+- **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
+  them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
   and when to add it is not decided. It matters now: the editor creates plans in the
   one shared database, and a plan cannot be removed through the app.

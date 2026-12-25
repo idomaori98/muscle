@@ -16,10 +16,9 @@ import {
 // plan row needs to change, because they already point here.
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
-  // The plan that "today's workout" follows. One column holds one value, so a user can
-  // never have two active plans. Null when none is chosen; deleting the plan resets it.
-  // The foreign key only checks that the plan exists, so the server must check that it
-  // belongs to this user. `AnyPgColumn` is needed because users and plans point at each other.
+  // Not used any more: the active plan was replaced by "Start workout" (A2). The column is
+  // dropped only after the code that read it is off the live site. `AnyPgColumn` is needed
+  // because users and plans point at each other.
   activePlanId: uuid("active_plan_id").references((): AnyPgColumn => plans.id, {
     onDelete: "set null",
   }),

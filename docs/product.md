@@ -37,7 +37,8 @@ explain in depth in an interview.
    many training days (1 to 7) and how many exercises in each day; nothing is fixed.
    Later, ready-made templates (for example A/B or full body) that the user can edit or
    save as they are (backlog).
-3. Today's workout: log weight and reps for each set in a few taps.
+3. Workout: pick a day of a plan (such as A, B or Full body), tap "Start workout" and log weight and reps for each set, with last
+   time's numbers in faint grey next to it. "Finish workout" saves it.
 4. End of workout: the progression engine computes the next targets, and the
    agent summarizes and proposes changes.
 5. History and per-exercise progress charts.

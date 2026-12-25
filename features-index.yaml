@@ -53,21 +53,20 @@ features:
 
   - id: active-plan
     name: Active Plan
-    description: The one plan that today's workout follows, and switching to another plan.
-    status: in_progress
+    description: One plan marked as active. Replaced by starting a workout from any plan day; only the unused database column is left, to be dropped.
+    status: deprecated
     phase: A2
-    related_docs: [docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql, shared/src/plan.ts, server/src/plan-store.ts, server/src/routes/active-plan.ts, server/src/index.ts, client/src/api.ts, client/src/screens/PlansScreen.tsx, client/src/screens/PlansScreen.module.css]
-    api_endpoints: ["PUT /active-plan", "GET /plans"]
+    related_docs: [docs/data-model.md, docs/implementation-plan.md]
+    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql]
     dependencies: [plan-form]
 
   - id: workout-logging
     name: Workout Logging
-    description: Log weight and reps for each set of today's workout.
+    description: Pick a plan day, start a workout, log weight and reps per set next to last time's numbers, and save it on finish.
     status: planned
     phase: A2
     related_docs: [docs/product.md, docs/data-model.md]
-    dependencies: [active-plan]
+    dependencies: [plan-form]
 
   - id: workout-history
     name: History and Charts
