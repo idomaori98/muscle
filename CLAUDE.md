@@ -9,8 +9,8 @@ Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor)
 done and live on Vercel (see `docs/deployment.md`). Built so far: the exercise library
 (table, API, screen with photos), the plan tables (`users`, `plans`, `plan_days`,
 `planned_exercises`), the plans API (`GET /plans`, `GET /plans/:id`, `POST /plans`,
-`PUT /plans/:id`) and the plan editor. A2 (today's workout and set logging) is next
-and not started.
+`PUT /plans/:id`) and the plan editor. A2 (today's workout and set logging) is in
+progress: the `users.active_plan_id` column exists, with no API or screen for it yet.
 Anything in `docs/` beyond that is the agreed plan, not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.
 

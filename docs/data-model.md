@@ -53,9 +53,14 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 
 ## Users and plan tables
 
-**`users`**: `id`, `created_at`. Before sign-up (A5) there is one fixed row
+**`users`**: `id`, `active_plan_id`, `created_at`. Before sign-up (A5) there is one fixed row
 (`DEFAULT_USER_ID` in `server/src/default-user.ts`), created by `npm run db:seed`. A5 adds
 email and password columns, so no plan row has to change.
+
+- `active_plan_id` is the plan that "today's workout" follows (A2). It is null when none is
+  chosen, and deleting that plan sets it back to null (`SET NULL`). The foreign key does not
+  check who owns the plan, so the server must. Added by migration 0003; no endpoint uses it
+  yet.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,

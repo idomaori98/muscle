@@ -51,13 +51,22 @@ features:
     related_docs: [docs/product.md, docs/implementation-plan.md]
     dependencies: [plan-form]
 
+  - id: active-plan
+    name: Active Plan
+    description: The one plan that today's workout follows, and switching to another plan.
+    status: in_progress
+    phase: A2
+    related_docs: [docs/data-model.md, docs/implementation-plan.md]
+    source_files: [server/src/schema.ts, server/drizzle/0003_windy_tarantula.sql]
+    dependencies: [plan-form]
+
   - id: workout-logging
     name: Workout Logging
     description: Log weight and reps for each set of today's workout.
     status: planned
     phase: A2
     related_docs: [docs/product.md, docs/data-model.md]
-    dependencies: [plan-form]
+    dependencies: [active-plan]
 
   - id: workout-history
     name: History and Charts

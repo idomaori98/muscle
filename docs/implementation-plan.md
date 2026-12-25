@@ -1,7 +1,8 @@
 # Implementation Plan
 
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
-> logging) is next; its design decisions have not been made yet.
+> logging) is in progress: step 1 (the active plan) has started. Its column exists in the
+> database (migration 0003, applied 2026-12-25). The API to choose it is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -29,7 +30,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
 | A1 | Exercise library and the plan form | done (2026-12-25) |
-| A2 | Today's workout and set logging. Installable to the home screen | not started |
+| A2 | Today's workout and set logging. Installable to the home screen | in progress (step 1) |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
@@ -158,7 +159,7 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - **Entry and empty state:** the Plans screen lists the plans from `GET /plans` (name and
   day count). Tapping one opens the editor at `/plans/:id`; a "New plan" button opens an
   empty editor at `/plans/new`. With no plans, an empty state offers "Create your first
-  plan". Which plan is "active" is not decided; it is needed only in A2.
+  plan". The "active" plan comes in A2 (see "Decisions for A2").
 - **Not decided by the owner, chosen by Claude (proposals, easy to change):** the starting
   values of a new exercise (3 sets, 8-12 reps, 2.5 kg step, no weight); allowing the same
   exercise twice in a day; the wording of the validation messages; and that errors other
@@ -168,13 +169,23 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   move); 8d exercise fields (sets, rep range, weight, weight step) with the shared zod
   validation; 8e save (`POST` or `PUT`), errors, and return to the list.
 
+## Decisions for A2
+
+- **One active plan (approved 2026-12-25):** "today's workout" follows a single active plan
+  and offers the next day in its rotation. Chosen over picking a plan at every workout, to
+  keep logging to a few taps and because the app then knows which day is next.
+- **Stored as `users.active_plan_id` (approved 2026-12-25):** one column holds one value, so
+  two active plans are impossible, and switching is one update. Chosen over an `is_active`
+  flag on `plans`, which needs a partial unique index and a two-row update. The cost: the two
+  tables point at each other, and the server must check that the plan is the user's own.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
-- **Active plan (A2):** which plan "today's workout" follows when there are several, and
-  how the user switches. The next day in the rotation is already agreed (step 7).
+- **Remembering the place in the rotation (A2):** `PUT /plans/:id` gives the days new ids,
+  so a workout that only pointed to a day id would lose its place after every plan edit.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
   and when to add it is not decided. It matters now: the editor creates plans in the
   one shared database, and a plan cannot be removed through the app.
