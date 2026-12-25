@@ -1,8 +1,7 @@
 # Implementation Plan
 
-> Status as of 2026-12-24: A0 is done. A1 is in progress: steps 1-8 are done, pushed and
-> deployed (the live client loads the editor and the live API's exercises; a real save
-> from the live site has not been tried yet). Step 9 (close A1) is next.
+> Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
+> logging) is next; its design decisions have not been made yet.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -29,7 +28,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 | Id | Milestone | Progress |
 |---|---|---|
 | A0 | Repo, skeleton (React + Vite, Express), early deploy to Vercel | done (2026-12-22) |
-| A1 | Exercise library and the plan form | in progress (steps 1-8 done and deployed, step 9 left) |
+| A1 | Exercise library and the plan form | done (2026-12-25) |
 | A2 | Today's workout and set logging. Installable to the home screen | not started |
 | A3 | History and charts | not started |
 | A4 | Progression engine (plain code + tests) | not started |
@@ -47,7 +46,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 At the end of phase A there is a complete app that can be used and shown. The order may
 still be discussed. Features per milestone: `../features-index.yaml`.
 
-## A1 steps
+## A1 steps (done)
 
 Steps 1-5 are done and live (each verified on Vercel). Reasons are in `architecture.md`.
 
@@ -62,8 +61,7 @@ Step 6 is done:
 
 6. Plan tables: `users`, `plans`, `plan_days`, `planned_exercises`, each row with a `user_id`
    (details in `data-model.md`). Migration 0002 is applied to the shared database and the
-   seed creates the fixed user. No endpoint uses the tables yet. Not checked directly with
-   a query; the migration and the seed's insert into `users` both succeeded.
+   seed creates the fixed user.
 
 Step 7 is done and verified on the live API (checked with `curl`, including the CORS
 preflight for `PUT` from the client's origin; there are no automated tests yet):
@@ -79,8 +77,7 @@ live API and the list with a mocked response (no plans were created in the datab
 8b: the editor shell (load an existing plan or start empty, plan name, day tabs,
 add, rename and delete days). Moving days was built and then removed at the owner's
 request: it is rarely needed, and can be added back if it proves necessary. Checked in
-the browser at phone size, including "not found" for an unknown id; loading a real plan into the form was not checked because the database has
-no plans yet (the owner can try it now that 8e can save one).
+the browser at phone size, including "not found" for an unknown id.
 
 8c: exercises in a day. "Add exercise" opens the bottom-sheet picker (search and
 filters, shared with the Library screen); each exercise can move up, move down or be
@@ -96,18 +93,14 @@ mark on the day tab). Checked in the browser at phone size with valid and invali
 8e: a sticky Save button validates everything (plan and day names, a day needs an
 exercise), sends `POST` or `PUT`, refreshes the list and returns to it; a failed save
 keeps the editor open with a message. Checked in the browser at phone size with a
-mocked save (the empty-plan errors, a failed request, and the exact body of the `POST`),
-not against the real API: there is no `DELETE /plans/:id`, so a real test plan would
-stay in the shared database. The first real save and the loading of a saved plan into the
-editor are for the owner to try.
+mocked save (the empty-plan errors, a failed request, and the exact body of the `POST`).
 
-Step 8 was pushed and deployed on 2026-12-24 and checked on the live site without saving
-(the editor opens, and the picker loads the 58 exercises from the live API).
+Step 8 was pushed and deployed on 2026-12-24.
 
-Remaining:
-
-9. Close A1: update docs and `features-index.yaml` (set `plan-form` to implemented once
-   the owner has tried a real save and a reload of a saved plan on the live site).
+Step 9 (close A1) is done. On 2026-12-25 the live database held two plans saved through
+the app. On the live site at phone size, the Plans screen lists both, and opening one
+loads its name, day, exercises and numbers into the editor. Saving a change to an existing
+plan from the live editor was not checked (`PUT` itself was checked with `curl` in step 7).
 
 ## Approved decisions (A1)
 
@@ -180,10 +173,11 @@ Remaining:
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
+- **Active plan (A2):** which plan "today's workout" follows when there are several, and
+  how the user switches. The next day in the rotation is already agreed (step 7).
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether
-  and when to add it is not decided. It matters now: the editor can create plans in the
-  one shared database, so a test plan cannot be removed through the app. Until it exists,
-  the editor was checked with a mocked save instead of the real API.
+  and when to add it is not decided. It matters now: the editor creates plans in the
+  one shared database, and a plan cannot be removed through the app.
 - **Leaving the editor with unsaved changes:** the back link and the bottom navigation
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,

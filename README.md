@@ -3,7 +3,8 @@
 A mobile-first PWA for experienced strength-training lifters, with an AI coach
 that proposes plan changes for the user to approve.
 
-> Status: milestone A0 is done (skeleton and first deploy). Live: https://muscle-app-wheat.vercel.app
+> Status: milestones A0 (skeleton and first deploy) and A1 (exercise library and
+> plan editor) are done. Live: https://muscle-app-wheat.vercel.app
 
 ## Documentation
 

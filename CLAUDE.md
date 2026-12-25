@@ -5,13 +5,13 @@ agent that proposes plan changes for the user to approve. It is a portfolio
 project: the owner must understand every part well enough to explain it in an
 interview.
 
-Status: A0 (skeleton and first deploy) is done and A1 is in progress: the exercise
-library (table, API, screen with photos) is live on Vercel (see `docs/deployment.md`);
-the plan tables (`users`, `plans`, `plan_days`, `planned_exercises`), the plans API
-(`GET /plans`, `GET /plans/:id`, `POST /plans`, `PUT /plans/:id`) and the plan editor
-(Plans list, tabs per day, exercise picker, validation, save) are built and deployed;
-the owner has still to try a real save, and closing A1 (step 9) is next. Anything in `docs/` beyond that is the agreed plan,
-not an implementation. Progress, decisions and open questions are in
+Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor) are
+done and live on Vercel (see `docs/deployment.md`). Built so far: the exercise library
+(table, API, screen with photos), the plan tables (`users`, `plans`, `plan_days`,
+`planned_exercises`), the plans API (`GET /plans`, `GET /plans/:id`, `POST /plans`,
+`PUT /plans/:id`) and the plan editor. A2 (today's workout and set logging) is next
+and not started.
+Anything in `docs/` beyond that is the agreed plan, not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.
 
 Environment: Node v22.23.1 and npm 10.9.8 on the owner's machine. The project

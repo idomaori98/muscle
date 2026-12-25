@@ -1,7 +1,7 @@
 # Product
 
-> Status: agreed plan (2026-12-21). Built so far (A1): the exercise library screen. The
-> other flows below are still plans.
+> Status: agreed plan (2026-12-21). Built so far (A1): the exercise library and the
+> plan editor. The other flows below are still plans.
 
 ## Purpose
 
