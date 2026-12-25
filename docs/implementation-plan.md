@@ -29,7 +29,7 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 ## Next steps
 
-A5 is in progress: the server side of login is live, the client does not use it yet. The
+A5 is in progress: login works in the API and in the client, but the data is not per user yet. The
 approved decisions are in "Decisions for A5". Steps:
 
 1. Migration 0008, email and password on `users`: done (2026-12-25).
@@ -37,14 +37,15 @@ approved decisions are in "Decisions for A5". Steps:
    against a temporary in-memory Postgres.
    The plans and workouts routes do not use the login yet (step 5): `getCurrentUserId`
    still returns the default user for every request.
-3. Connect the client. **Next.** The split below is a proposal the owner has not answered.
+3. Connect the client:
    - 3a: the client calls `/api/...` on its own site, forwarded to the API by
-     `client/vercel.json` and by Vite's proxy: built, and checked locally through Vite's proxy
-     (2026-12-25). The Vercel rewrite can only be checked on the live site, after the push.
-   - 3b: login and sign-up screens. First present options: one screen or two, and where the
-     logout button goes. The screens do not block the app until step 5, so the owner can keep
-     logging workouts.
-4. A local script that turns the default user into the owner's account.
+     `client/vercel.json` and by Vite's proxy: done and checked on the live site (2026-12-25).
+   - 3b: `/login`, `/signup` and `/account` screens: built, and checked in a phone-sized
+     browser against a temporary in-memory Postgres (2026-12-25). They do not block the app
+     until step 5, so the owner can keep logging workouts. Until step 4 the owner should not
+     sign up on the live site with their own email: the script could not give the default
+     user an email that is already taken.
+4. A local script that turns the default user into the owner's account. **Next.**
 5. Lock the API: no valid login, 401. After step 4, so the owner is not
    locked out.
 6. Onboarding profile. 7. Demo account. Both still need design.
@@ -274,6 +275,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
   password that the owner types. Chosen over signing up and moving the rows.
 - **`scrypt` for password hashing,** built into Node.
 - **`jsonwebtoken` signs and checks the token** (the owner). `jose` was recommended.
+- **Screens (the owner, 2026-12-25):** login and sign-up are two screens with one shared form.
+  Chosen over one screen with a toggle, so each has a URL and the password manager knows whether
+  to fill in or suggest a password. Logout is on an Account screen, opened by an icon on the
+  Plans screen, which also leaves a place for the profile (step 6). Chosen over a fourth tab.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
 

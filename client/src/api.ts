@@ -1,10 +1,13 @@
 import type {
+  AuthUser,
   Exercise,
   ExerciseSession,
   LastSets,
+  LoginInput,
   Plan,
   PlanInput,
   PlanSummary,
+  SignupInput,
   Workout,
   WorkoutInput,
   WorkoutSummary,
@@ -135,4 +138,52 @@ export async function fetchExerciseHistory(exerciseId: string): Promise<Exercise
   }
   const data: { sessions: ExerciseSession[] } = await res.json();
   return data.sessions;
+}
+
+// The logged-in user, or `null` when nobody is logged in (401), which is not an error.
+export async function fetchCurrentUser(): Promise<AuthUser | null> {
+  const res = await fetch(`${apiUrl}/auth/me`);
+  if (res.status === 401) return null;
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { user: AuthUser } = await res.json();
+  return data.user;
+}
+
+// What a login or sign-up can answer. A wrong password or a taken email is an expected
+// answer that the form explains, so it is returned and not thrown.
+export type AuthResult = { user: AuthUser } | { refused: "wrong-credentials" | "email-taken" };
+
+async function sendCredentials(path: string, input: LoginInput | SignupInput): Promise<AuthResult> {
+  const res = await fetch(`${apiUrl}/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 401) return { refused: "wrong-credentials" };
+  if (res.status === 409) return { refused: "email-taken" };
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  // The token is not here: it is in an httpOnly cookie that only the browser handles.
+  return await res.json();
+}
+
+export function logIn(input: LoginInput): Promise<AuthResult> {
+  return sendCredentials("login", input);
+}
+
+// Creates the account and logs in.
+export function signUp(input: SignupInput): Promise<AuthResult> {
+  return sendCredentials("signup", input);
+}
+
+// Only the server can remove the cookie, because JavaScript cannot touch it.
+export async function logOut(): Promise<void> {
+  const res = await fetch(`${apiUrl}/auth/logout`, { method: "POST" });
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
 }

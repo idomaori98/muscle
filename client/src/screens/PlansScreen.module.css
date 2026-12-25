@@ -5,6 +5,22 @@
   gap: var(--space-3);
 }
 
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text-muted);
+}
+
 .empty {
   display: flex;
   flex-direction: column;

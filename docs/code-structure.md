@@ -105,6 +105,13 @@ API change would need two commits).
   bodyweight exercise reps (and the added weight, if any). `ProgressChart` is the only file that
   imports Recharts and is loaded with `React.lazy`, because the library is about as large as the
   rest of the app. If that download fails, the screen still lists the numbers.
+- `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
+  fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
+  the Plans screen, shows who is logged in and the logout button. JavaScript cannot read the
+  login cookie, so the client asks `GET /auth/me` (query key `current-user`, `null` when nobody
+  is logged in). After a login or logout, `changeCurrentUser` (`client/src/lib/current-user.ts`)
+  drops the cached plans and workouts, which belong to the previous user. These screens do not
+  block the app yet.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.

@@ -1,11 +1,14 @@
 import { Navigate, Route, Routes } from "react-router";
 import BottomNav from "./components/BottomNav.tsx";
+import AccountScreen from "./screens/AccountScreen.tsx";
+import LoginScreen from "./screens/LoginScreen.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
 import HistoryScreen from "./screens/HistoryScreen.tsx";
 import WorkoutDetailsScreen from "./screens/WorkoutDetailsScreen.tsx";
 import ExerciseChartScreen from "./screens/ExerciseChartScreen.tsx";
 import LibraryScreen from "./screens/LibraryScreen.tsx";
 import PlansScreen from "./screens/PlansScreen.tsx";
+import SignupScreen from "./screens/SignupScreen.tsx";
 import StartWorkoutScreen from "./screens/StartWorkoutScreen.tsx";
 import WorkoutScreen from "./screens/WorkoutScreen.tsx";
 
@@ -24,6 +27,9 @@ function App() {
         <Route path="/history" element={<HistoryScreen />} />
         <Route path="/history/:id" element={<WorkoutDetailsScreen />} />
         <Route path="/history/exercise/:exerciseId" element={<ExerciseChartScreen />} />
+        <Route path="/account" element={<AccountScreen />} />
+        <Route path="/login" element={<LoginScreen />} />
+        <Route path="/signup" element={<SignupScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
       </Routes>
       <BottomNav />

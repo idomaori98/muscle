@@ -19,12 +19,20 @@ function PlansScreen() {
     <main className={screen.screen}>
       <div className={styles.header}>
         <h1>My plans</h1>
-        {/* With no plans, the empty state below has its own button. */}
-        {data && data.length > 0 && (
-          <Link to="/plans/new" className={styles.button}>
-            New plan
+        <div className={styles.headerActions}>
+          {/* With no plans, the empty state below has its own button. */}
+          {data && data.length > 0 && (
+            <Link to="/plans/new" className={styles.button}>
+              New plan
+            </Link>
+          )}
+          <Link to="/account" className={styles.account} aria-label="Account">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
+            </svg>
           </Link>
-        )}
+        </div>
       </div>
 
       {workoutSaved && !inProgress && <p role="status">Workout saved.</p>}
