@@ -122,6 +122,10 @@ API change would need two commits).
   sending it again (a lost reply) replaces the same workout and never adds a second one; the
   answer is `200` with `{ id }` both times. An id that belongs to another user returns `409`.
   If the plan was deleted meanwhile, the workout is saved without the link to it.
+- `GET /workouts/last-sets?exerciseIds=<id>,<id>` returns `{ lastSets }`: for each exercise,
+  the sets of the last workout that included it, in any plan, skipping workouts saved with
+  `useNextTime: false`. An exercise never done is missing from the result, and one done twice
+  in that workout has two items, in order. One request serves a whole day.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,

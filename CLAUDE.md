@@ -10,8 +10,8 @@ done and live on Vercel (see `docs/deployment.md`). Built so far: the exercise l
 (table, API, screen with photos), the plan tables (`users`, `plans`, `plan_days`,
 `planned_exercises`), the plans API (`GET /plans`, `GET /plans/:id`, `POST /plans`,
 `PUT /plans/:id`) and the plan editor. A2 (workout logging) is in
-progress: the `workouts` and `workout_sets` tables and `POST /workouts` exist, but
-reading "last time" and the workout screen do not yet. The unused column
+progress: the `workouts` and `workout_sets` tables and the workouts API (`POST /workouts`,
+`GET /workouts/last-sets`) exist, but the workout screen does not yet. The unused column
 `users.active_plan_id` is left from an idea it replaced, and is due to be dropped.
 Anything in `docs/` beyond that is the agreed plan, not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.

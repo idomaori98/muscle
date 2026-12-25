@@ -39,3 +39,11 @@ export const workoutInputSchema = z.object({
 export type WorkoutSetInput = z.infer<typeof workoutSetInputSchema>;
 export type WorkoutExerciseInput = z.infer<typeof workoutExerciseInputSchema>;
 export type WorkoutInput = z.infer<typeof workoutInputSchema>;
+
+// One item of GET /workouts/last-sets: what the user did the last time they did this
+// exercise. An exercise done twice in that workout has two items, in order.
+export interface LastSets {
+  exerciseId: string;
+  finishedAt: string;
+  sets: WorkoutSetInput[];
+}

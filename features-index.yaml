@@ -67,7 +67,7 @@ features:
     phase: A2
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
     source_files: [server/src/schema.ts, server/drizzle/0004_workout_tables.sql, shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, server/src/weights.ts, server/src/index.ts]
-    api_endpoints: ["POST /workouts"]
+    api_endpoints: ["POST /workouts", "GET /workouts/last-sets"]
     dependencies: [plan-form]
 
   - id: workout-history

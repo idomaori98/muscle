@@ -3,8 +3,8 @@
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
 > logging) is in progress. The active plan was built, deployed and then replaced by a
 > "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
-> The workout tables exist (migration 0004) and `POST /workouts` is
-> built locally. Reading the "last time" numbers is next, then the workout screen.
+> The workout tables exist (migration 0004) and the workouts API
+> (save, and "last time" numbers) is built locally. The workout screen is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -197,6 +197,9 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   workout again is safe. A repeat replaces the saved one (chosen by Claude), so numbers fixed
   after a failed Finish are not lost. Checked over HTTP against the real database in a
   rolled-back transaction; no client uses it yet.
+- **`GET /workouts/last-sets` (approved 2026-12-25):** one request for all the exercises of the
+  day. "Last" goes by the finish time, so saving an older workout late does not win. With no
+  last time, the screen will show the plan's numbers. Checked like `POST /workouts`.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
   active" button) was built and deployed on 2026-12-25, then removed from the code. The
   column `users.active_plan_id` stays until the removal is deployed, because the live server
@@ -207,6 +210,8 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
+- **Repeating last time's numbers (A2):** whether a set needs typing even when it is the same
+  as last time, or a check button accepts the grey numbers.
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether

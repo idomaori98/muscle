@@ -1,10 +1,10 @@
-// Writing workouts. Like plan-store.ts, the router stays thin and the tables are touched
+// Reading and writing workouts. Like plan-store.ts, the router stays thin and the tables are touched
 // only here.
-import type { WorkoutInput } from "@training/shared";
-import { and, eq } from "drizzle-orm";
+import type { LastSets, WorkoutInput } from "@training/shared";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "./db.js";
 import { plans, workoutSets, workouts } from "./schema.js";
-import { weightToDb } from "./weights.js";
+import { weightFromDb, weightToDb } from "./weights.js";
 
 // Saves a whole workout, or nothing: one transaction. Sending the same id again replaces
 // what was saved, so a repeated request leaves one workout, with the latest numbers.
@@ -54,4 +54,61 @@ export async function saveWorkout(userId: string, input: WorkoutInput): Promise<
     );
     return true;
   });
+}
+
+// The sets of the last time this user did each of these exercises, in any plan. Workouts
+// the user chose not to follow (`useNextTime` false) are skipped. An exercise that was
+// never done is missing from the result.
+export async function getLastSets(userId: string, exerciseIds: string[]): Promise<LastSets[]> {
+  // DISTINCT ON keeps the first row of each exercise, and the order makes that row the
+  // newest workout.
+  const latest = db
+    .selectDistinctOn([workoutSets.exerciseId], {
+      exerciseId: workoutSets.exerciseId,
+      workoutId: workoutSets.workoutId,
+      finishedAt: workouts.finishedAt,
+    })
+    .from(workoutSets)
+    .innerJoin(workouts, eq(workouts.id, workoutSets.workoutId))
+    .where(
+      and(
+        eq(workoutSets.userId, userId),
+        inArray(workoutSets.exerciseId, exerciseIds),
+        eq(workouts.useNextTime, true),
+      ),
+    )
+    .orderBy(workoutSets.exerciseId, desc(workouts.finishedAt))
+    .as("latest");
+
+  const rows = await db
+    .select({
+      exerciseId: workoutSets.exerciseId,
+      exercisePosition: workoutSets.exercisePosition,
+      finishedAt: latest.finishedAt,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+    })
+    .from(workoutSets)
+    .innerJoin(
+      latest,
+      and(
+        eq(latest.workoutId, workoutSets.workoutId),
+        eq(latest.exerciseId, workoutSets.exerciseId),
+      ),
+    )
+    .orderBy(workoutSets.exerciseId, workoutSets.exercisePosition, workoutSets.setNumber);
+
+  // One item per place in the workout, so an exercise done twice is not mixed into one list.
+  const items = new Map<string, LastSets>();
+  for (const row of rows) {
+    const key = `${row.exerciseId}:${row.exercisePosition}`;
+    const item = items.get(key) ?? {
+      exerciseId: row.exerciseId,
+      finishedAt: row.finishedAt.toISOString(),
+      sets: [],
+    };
+    item.sets.push({ weight: weightFromDb(row.weight), reps: row.reps });
+    items.set(key, item);
+  }
+  return [...items.values()];
 }

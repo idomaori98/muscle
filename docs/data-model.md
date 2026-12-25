@@ -81,7 +81,8 @@ email and password columns, so no plan row has to change.
 
 ## Workout tables
 
-Added by migration 0004. `POST /workouts` writes them.
+Added by migration 0004. `POST /workouts` writes them and
+`GET /workouts/last-sets` reads the last time of each exercise.
 
 **`workouts`** (`user_id`, `plan_id`, `plan_name`, `day_name`, `started_at`, `finished_at`,
 `use_next_time`) → **`workout_sets`** (`user_id`, `workout_id`, `exercise_id`,
