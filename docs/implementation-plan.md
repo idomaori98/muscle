@@ -39,8 +39,8 @@ approved decisions are in "Decisions for A5". Steps:
    still returns the default user for every request.
 3. Connect the client. **Next.** The split below is a proposal the owner has not answered.
    - 3a: the client calls `/api/...` on its own site, forwarded to the API by
-     `client/vercel.json` and by Vite's proxy. No screen changes; check that every existing
-     request still works.
+     `client/vercel.json` and by Vite's proxy: built, and checked locally through Vite's proxy
+     (2026-12-25). The Vercel rewrite can only be checked on the live site, after the push.
    - 3b: login and sign-up screens. First present options: one screen or two, and where the
      logout button goes. The screens do not block the app until step 5, so the owner can keep
      logging workouts.

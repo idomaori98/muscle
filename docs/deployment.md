@@ -24,13 +24,18 @@ Two projects, not one, because client and server stay independent: separate
 environment variables, and the server can move to another host later (phase B)
 without touching the client. The cost is that each project must know the other's URL.
 
+The browser only talks to `muscle-app`: `client/vercel.json` forwards `/api/...` to the
+`muscle` project, so the login cookie belongs to the client's site. The API's URL is written
+in that file, because `vercel.json` cannot read environment variables; if the API moves,
+change it there. The reason for the cookie is in `implementation-plan.md`.
+
 ## Environment variables
 
-- Client (`muscle-app`): `VITE_API_URL` is the API's production URL. Vite reads it at
-  build time, so changing it needs a new build.
+- Client (`muscle-app`): none. `VITE_API_URL` is no longer read and can be deleted in Vercel.
 - Server (`muscle`): `CLIENT_ORIGIN` is the client's production URL, used by CORS.
   Use the stable production domain, not the per-deployment URL, which changes on
-  every deploy. No trailing slash in either value.
+  every deploy. No trailing slash. The current client does not depend on it (see
+  `code-structure.md`).
 - Server (`muscle`): `DATABASE_URL` is Supabase's **Transaction pooler** connection
   string (port 6543), which contains the database password. It is required: the server
   stops at startup without it. Locally it lives in `server/.env` (git-ignored).
@@ -44,7 +49,7 @@ without touching the client. The cost is that each project must know the other's
   code that needs it is pushed, or the live server does not start.
 - A changed variable applies only to the next deployment: use Redeploy.
 
-The client project also needs `client/vercel.json`, which rewrites every path to
+The client project also needs `client/vercel.json` to rewrite every other path to
 `index.html`; otherwise opening `/plans` directly returns 404. Both builds compile
 `shared/` first (see `code-structure.md`). Secret values are typed by the owner in the
 Vercel dashboard and in `server/.env`, never by the assistant.

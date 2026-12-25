@@ -29,11 +29,13 @@ production build. All packages use ESM (`"type": "module"`), so there is one mod
 syntax across the repo. In `server/` this means relative imports need a `.js`
 extension.
 
-Client and server talk over CORS: in development they run on different origins
-(ports 5173 and 3001), so the server allows exactly one origin, `CLIENT_ORIGIN`
-(default `http://localhost:5173`). The client reads the API address from
-`VITE_API_URL` (default `http://localhost:3001`). Both variables are set per
-environment at deploy time (A0 step 6).
+The client calls the API on its own site, under `/api`, and the request is forwarded to the
+server without that prefix: `/api/plans` becomes `/plans`. Vite's proxy
+(`client/vite.config.ts`) forwards it in development and a rewrite in `client/vercel.json`
+in production. To the browser there is only one site, so the login cookie is first-party;
+Safari blocks cookies between the two Vercel domains. The server still allows one other
+origin through CORS, `CLIENT_ORIGIN` (default `http://localhost:5173`), for app versions
+opened before this change; the current client does not need it.
 
 `shared/` is compiled with `tsc` into `shared/dist`, and the packages import that
 output. The server and client builds run `tsc -b` with a project reference to
@@ -139,7 +141,8 @@ API change would need two commits).
   PNG files in `client/public/icons/` are made from the drawing in `favicon.svg`; the maskable
   and Apple ones have square corners, because the phone cuts the shape itself. There is no
   service worker, so the app needs a connection to open (offline is C1).
-- `client/vercel.json` rewrites every path to `index.html`. Without it, opening or
+- `client/vercel.json` rewrites every path except `/api/...` to `index.html` (the first rule
+  that matches wins, so the API rule is first). Without it, opening or
   refreshing a URL such as `/plans` on Vercel would return 404, because only
   `index.html` exists as a file.
 

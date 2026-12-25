@@ -10,8 +10,10 @@ import type {
   WorkoutSummary,
 } from "@training/shared";
 
-// Where the API lives. Set VITE_API_URL to override it (e.g. in production).
-export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
+// The API is called on the client's own site, so the browser treats the login cookie as
+// first-party and sends it. The requests are forwarded to the real API by `vite.config.ts`
+// in development and by `vercel.json` in production.
+const apiUrl = "/api";
 
 // The whole library is small (about 60 rows), so it is fetched once and filtered
 // in the browser (see LibraryScreen).
