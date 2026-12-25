@@ -71,6 +71,14 @@ API change would need two commits).
 - The Plans screen lists the plans from `GET /plans` (query key `plans`), with an empty
   state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
   `/plans/new`; both routes show the plan editor screen.
+- Each plan has a "Start workout" button to `/plans/:id/start` (`StartWorkoutScreen`), where
+  the user picks a day. That creates the workout draft and opens `/workout`
+  (`WorkoutScreen`), which so far only lists the exercises and can discard the workout.
+- The draft (`client/src/lib/workout-draft.ts`) is kept in `localStorage` until Finish, so it
+  survives closing the app. It copies the names and targets of the day, so the workout screen
+  needs no request. There is one at a time: while it exists, the Plans screen shows "Continue
+  workout" instead of the Start buttons. The storage key carries a version number, so a later
+  change of shape never reads an old draft.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the
   form's state can start from the loaded plan with no effect to copy it.

@@ -4,7 +4,8 @@
 > logging) is in progress. The active plan was built, deployed and then replaced by a
 > "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
 > The workout tables exist (migration 0004) and the workouts API
-> (save, and "last time" numbers) is built locally. The workout screen is next.
+> (save, and "last time" numbers) is built locally. "Start workout" and the choice of a day are
+> built locally too. The set fields are next, then Finish.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -200,6 +201,12 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 - **`GET /workouts/last-sets` (approved 2026-12-25):** one request for all the exercises of the
   day. "Last" goes by the finish time, so saving an older workout late does not win. With no
   last time, the screen will show the plan's numbers. Checked like `POST /workouts`.
+- **An untouched field means "same as last time" (the owner, 2026-12-25):** what was not typed
+  is saved with the grey number, for weight and reps separately. Chosen over a check button on
+  each set.
+- **Starting (built 2026-12-25):** every plan opens the day list first, also a plan with one
+  day (chosen by Claude: one simple flow, and it shows what is in the workout). One workout at
+  a time. The screen is built in three parts: starting, the set fields, and Finish.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
   active" button) was built and deployed on 2026-12-25, then removed from the code. The
   column `users.active_plan_id` stays until the removal is deployed, because the live server
@@ -210,8 +217,10 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
-- **Repeating last time's numbers (A2):** whether a set needs typing even when it is the same
-  as last time, or a check button accepts the grey numbers.
+- **A set that was not done (A2):** an untouched set is saved with the grey numbers, so a
+  skipped set needs its own way to be left out. Proposed: a remove button on each set.
+- **The first time of an exercise (A2):** there are no grey numbers to save. Proposed: show
+  the plan's rep range as a hint, and Finish asks for the missing numbers.
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
 - **Deleting a plan:** step 7 has no `DELETE /plans/:id` (it was not in the step). Whether

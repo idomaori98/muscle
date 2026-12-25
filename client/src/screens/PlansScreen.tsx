@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { fetchPlans } from "../api.ts";
 import screen from "../components/Screen.module.css";
+import { loadWorkoutDraft } from "../lib/workout-draft.ts";
 import styles from "./PlansScreen.module.css";
 
 function PlansScreen() {
@@ -10,6 +11,7 @@ function PlansScreen() {
     queryFn: fetchPlans,
     retry: 1,
   });
+  const inProgress = loadWorkoutDraft();
 
   return (
     <main className={screen.screen}>
@@ -22,6 +24,16 @@ function PlansScreen() {
           </Link>
         )}
       </div>
+
+      {/* Above the list and independent of it, so it works with no signal. */}
+      {inProgress && (
+        <Link to="/workout" className={styles.resume}>
+          <span className={styles.name}>Continue workout</span>
+          <span>
+            {inProgress.planName} · {inProgress.dayName}
+          </span>
+        </Link>
+      )}
 
       {isPending && <p className={screen.muted}>Loading…</p>}
 
@@ -46,13 +58,24 @@ function PlansScreen() {
       {data && data.length > 0 && (
         <ul className={styles.list}>
           {data.map((plan) => (
-            <li key={plan.id}>
+            <li key={plan.id} className={styles.row}>
               <Link to={`/plans/${plan.id}`} className={styles.item}>
                 <span className={styles.name}>{plan.name}</span>
                 <span className={screen.muted}>
                   {plan.dayCount} {plan.dayCount === 1 ? "day" : "days"}
                 </span>
               </Link>
+              {/* One workout at a time, so there is no Start while one is in progress. It is
+                  next to the plan's link, not inside it: tapping it must not open the editor. */}
+              {!inProgress && (
+                <Link
+                  to={`/plans/${plan.id}/start`}
+                  className={styles.start}
+                  aria-label={`Start workout: ${plan.name}`}
+                >
+                  Start workout
+                </Link>
+              )}
             </li>
           ))}
         </ul>

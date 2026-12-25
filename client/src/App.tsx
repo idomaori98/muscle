@@ -3,6 +3,8 @@ import BottomNav from "./components/BottomNav.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
 import LibraryScreen from "./screens/LibraryScreen.tsx";
 import PlansScreen from "./screens/PlansScreen.tsx";
+import StartWorkoutScreen from "./screens/StartWorkoutScreen.tsx";
+import WorkoutScreen from "./screens/WorkoutScreen.tsx";
 
 // The list of screens (URL -> screen). Adding or moving a screen is a change here.
 function App() {
@@ -14,6 +16,8 @@ function App() {
         <Route path="/plans" element={<PlansScreen />} />
         <Route path="/plans/new" element={<PlanEditorScreen />} />
         <Route path="/plans/:id" element={<PlanEditorScreen />} />
+        <Route path="/plans/:id/start" element={<StartWorkoutScreen />} />
+        <Route path="/workout" element={<WorkoutScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
       </Routes>
       <BottomNav />
