@@ -57,8 +57,7 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 email and password columns, so no plan row has to change.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
-→ **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`, `sets`, `rep_min`,
-`rep_max`, `working_weight`, `weight_step`; all but `position` and the ids are unused now).
+→ **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`).
 
 - Every row carries `user_id`, even children whose owner follows from the parent. This keeps
   "this user's rows" queries simple and eases offline sync (C1); the API keeps the
@@ -75,9 +74,8 @@ email and password columns, so no plan row has to change.
   `reps > 0`, `weight >= 0`, `set_number > 0`.
 
 **`planned_sets`** (`planned_exercise_id`, `set_number`, `reps`, `weight`), migration 0006:
-one row per planned set, deleted with its exercise. It replaces `sets`, `rep_min`, `rep_max`,
-`working_weight` and `weight_step` above. The plan API, the editor and the workout screen
-use only `planned_sets`. Migration 0007 drops the old columns. It is written but not applied yet.
+one row per planned set, deleted with its exercise. It replaced the rep
+range, single weight and weight step of `planned_exercises`, whose columns migration 0007 dropped.
 
 ## Workout tables
 
