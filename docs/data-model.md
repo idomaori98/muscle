@@ -71,10 +71,15 @@ email and password columns, so no plan row has to change.
 - Days have no weekday and no "next" day: the user picks one for each workout.
 - `position` is the display order of days and exercises. It is not unique, so reordering can update rows one
   by one.
-- Progression settings are plain columns. `working_weight` is null until the user
-  fills it in the editor; saving a workout does not change it.
+- Progression settings are plain columns. `working_weight` may be null only for a
+  bodyweight exercise (the API enforces this; older rows can still be null); saving a workout does not change it.
   Weights are `numeric` (exact), which Drizzle returns as strings, so the API converts.
   Check constraints: `sets > 0` and `0 < rep_min <= rep_max`.
+
+**`planned_sets`** (`planned_exercise_id`, `set_number`, `reps`, `weight`), migration 0006:
+one row per planned set, deleted with its exercise. It replaces `sets`, `rep_min`, `rep_max`,
+`working_weight` and `weight_step` above, which the code still uses until the plan API, the
+editor and the workout screen move over. Then a migration drops them.
 
 ## Workout tables
 
@@ -137,8 +142,8 @@ column, first deploy the code that stopped reading it, and only then run the mig
 
 ## Queries the design must support
 
-- "The last N sessions of exercise X for this user." The progression engine and
-  stall detection need this.
+- "The last N sessions of exercise X for this user." The agent needs this to
+  advise on progression.
 - The weight over time per exercise, for the charts.
 - One query that searches exercises by meaning and filters by the user's data
   (equipment, rejected exercises).

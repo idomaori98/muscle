@@ -1,24 +1,24 @@
 // Reading and writing whole plans. The router only parses the request and picks the
 // status code; everything that touches the plan tables is here, so the same functions
 // can later serve the update (7c) and the agent's approved proposals (B2).
-import type { Plan, PlanInput, PlanSummary, PlannedExercise } from "@training/shared";
+import type { Equipment, Plan, PlanInput, PlanSummary, PlannedExercise } from "@training/shared";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db.js";
 import { exercises, planDays, plannedExercises, plans } from "./schema.js";
 import { weightFromDb, weightToDb } from "./weights.js";
 
-// Returns the ids from `ids` that are not in the exercise library. Checked before
-// writing so that a bad id is a clear 400, not a foreign key error (500).
-export async function findUnknownExerciseIds(ids: string[]): Promise<string[]> {
+// The equipment of each of `ids` that is in the exercise library; an unknown id is not in
+// the map. Checked before writing so that a bad id is a clear 400, not a foreign key error
+// (500), and so that the weight rule (`requiresWeight`) can be applied.
+export async function getExerciseEquipment(ids: string[]): Promise<Map<string, Equipment>> {
   const unique = [...new Set(ids)];
-  if (unique.length === 0) return [];
+  if (unique.length === 0) return new Map();
   const rows = await db
-    .select({ id: exercises.id })
+    .select({ id: exercises.id, equipment: exercises.equipment })
     .from(exercises)
     .where(inArray(exercises.id, unique));
-  const known = new Set(rows.map((row) => row.id));
-  return unique.filter((id) => !known.has(id));
+  return new Map(rows.map((row) => [row.id, row.equipment]));
 }
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -131,9 +131,9 @@ export async function getPlan(userId: string, planId: string): Promise<Plan | nu
     list.push({
       id: row.id,
       exerciseId: row.exerciseId,
-      sets: row.sets,
-      repMin: row.repMin,
-      repMax: row.repMax,
+      sets: row.sets!, // until the plan API moves to planned_sets
+      repMin: row.repMin!, // until the plan API moves to planned_sets
+      repMax: row.repMax!, // until the plan API moves to planned_sets
       workingWeight: row.workingWeight === null ? null : weightFromDb(row.workingWeight),
       weightStep: weightFromDb(row.weightStep),
     });

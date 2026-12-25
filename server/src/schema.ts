@@ -73,7 +73,7 @@ export const planDays = pgTable("plan_days", {
   position: integer("position").notNull(),
 });
 
-// One exercise in a day, with its progression settings. Workout sets (A2) will point to
+// One exercise in a day. Its sets are in `planned_sets`. Workout sets (A2) will point to
 // `exercises` directly, not here, so deleting a plan never erases workout history.
 export const plannedExercises = pgTable(
   "planned_exercises",
@@ -90,10 +90,11 @@ export const plannedExercises = pgTable(
       .notNull()
       .references(() => exercises.id, { onDelete: "restrict" }),
     position: integer("position").notNull(),
-    sets: integer("sets").notNull(),
-    repMin: integer("rep_min").notNull(),
-    repMax: integer("rep_max").notNull(),
-    // Null until the first workout, when the user enters a starting weight.
+    // Replaced by `planned_sets` (migration 0006), together with `working_weight` and
+    // `weight_step`. They stay until no live code reads them, and are then dropped.
+    sets: integer("sets"),
+    repMin: integer("rep_min"),
+    repMax: integer("rep_max"),
     // `numeric` is exact (no float errors); Drizzle returns it as a string.
     workingWeight: numeric("working_weight", { precision: 6, scale: 2 }),
     weightStep: numeric("weight_step", { precision: 5, scale: 2 }).notNull().default("2.5"),
@@ -101,6 +102,31 @@ export const plannedExercises = pgTable(
   (t) => [
     check("planned_exercises_sets_positive", sql`${t.sets} > 0`),
     check("planned_exercises_rep_range", sql`${t.repMin} > 0 AND ${t.repMin} <= ${t.repMax}`),
+  ],
+);
+
+// One set as planned: how many reps with how much weight.
+export const plannedSets = pgTable(
+  "planned_sets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    plannedExerciseId: uuid("planned_exercise_id")
+      .notNull()
+      .references(() => plannedExercises.id, { onDelete: "cascade" }),
+    setNumber: integer("set_number").notNull(),
+    reps: integer("reps").notNull(),
+    // Null means no added weight, allowed only for a bodyweight exercise (the API checks).
+    weight: numeric("weight", { precision: 6, scale: 2 }),
+  },
+  (t) => [
+    check("planned_sets_set_number_positive", sql`${t.setNumber} > 0`),
+    check("planned_sets_reps_positive", sql`${t.reps} > 0`),
+    check("planned_sets_weight_not_negative", sql`${t.weight} >= 0`),
+    // No duplicate sets. Its index also serves "all sets of this exercise".
+    unique("planned_sets_place").on(t.plannedExerciseId, t.setNumber),
   ],
 );
 

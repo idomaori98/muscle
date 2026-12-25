@@ -2,7 +2,7 @@ import { MAX_EXERCISES_PER_DAY, workoutInputSchema } from "@training/shared";
 import { Router } from "express";
 import { z } from "zod";
 import { getCurrentUserId } from "../current-user.js";
-import { findUnknownExerciseIds } from "../plan-store.js";
+import { checkExercises } from "../exercise-checks.js";
 import { getLastSets, saveWorkout } from "../workout-store.js";
 
 export const workoutsRouter = Router();
@@ -42,9 +42,14 @@ workoutsRouter.post("/", async (req, res) => {
   }
 
   try {
-    const unknown = await findUnknownExerciseIds(parsed.data.exercises.map((e) => e.exerciseId));
-    if (unknown.length > 0) {
-      res.status(400).json({ error: "Unknown exercise ids", exerciseIds: unknown });
+    const problem = await checkExercises(
+      parsed.data.exercises.map((e) => ({
+        exerciseId: e.exerciseId,
+        weights: e.sets.map((set) => set.weight),
+      })),
+    );
+    if (problem) {
+      res.status(400).json(problem);
       return;
     }
     const saved = await saveWorkout(getCurrentUserId(req), parsed.data);

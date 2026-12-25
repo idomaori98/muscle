@@ -17,7 +17,7 @@ decisions: which are approved, which are only proposals, and which are still ope
   the owner's approval, commit, then push when the owner says so, then check the live
   site (the API with `curl`, the client in a browser at phone size).
 - **Verification:** in phase A, demo each flow on a phone (or a browser in mobile mode)
-  and unit-test the progression engine. In phase B, ask the agent a fixed set of
+  In phase B, ask the agent a fixed set of
   questions and check that it called the right tool, retrieved the right passage, or
   remembered the right fact.
 - The owner types secrets (such as `DATABASE_URL`) into `server/.env` and into Vercel
@@ -45,7 +45,7 @@ yet: present options for its screens and API first.
 | A1 | Exercise library and the plan form | done (2026-12-25) |
 | A2 | Today's workout and set logging. Installable to the home screen | in progress (built and live, see "Next steps") |
 | A3 | History and charts | not started |
-| A4 | Progression engine (plain code + tests) | not started |
+| A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation, demo account | not started |
 | B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
@@ -181,6 +181,25 @@ editor was never checked; `PUT` itself was checked with `curl`.
   deployed on 2026-12-25, then removed the same day, and migration 0005 dropped its column.
   Do not bring it back.
 
+- **Weight is required with external equipment (the owner, 2026-12-25):** any exercise whose
+  equipment is not `bodyweight` needs a weight above 0, in the plan and in every logged set.
+  The rule is `requiresWeight` in `shared/`. The server enforces it (400 "Weight is
+  required"); the editor and workout screens do not check it yet. It replaces entering the
+  starting weight at the first workout. Plans already saved without a weight are left as they
+  are and need one on the next save.
+
+## Decisions for planned sets (the owner, 2026-12-25)
+
+- **Each set is planned on its own:** reps and weight per set, as many sets as the user adds.
+  The rep range, the single working weight and the weight step go away.
+- **A `planned_sets` table,** one row per set, shaped like `workout_sets`. Chosen over a JSON
+  column, which the database cannot check.
+- **No progression rule.** Later the user may ask the agent whether to raise something, based
+  on the last few workouts (B2 or B3). This drops milestone A4.
+- **The grey numbers stay** what was done last time; the plan's sets are only used the first time.
+- **Steps:** schema and migration 0006; plan API; editor; workout screen. The old columns are
+  dropped by a later migration, once the live code no longer reads them.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
@@ -198,17 +217,9 @@ before any code.
   drop the draft silently. Whether to warn is not discussed.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,
   `validateDraft`, `moveItem`, `filterExercises`) are easy candidates; when to add tests
-  is not decided (the progression engine in A4 is already agreed to be tested).
-- **`working_weight` and whole-plan replace (A4):** `PUT` replaces the whole plan with what
-  the editor sends. When the progression engine starts changing `working_weight`, an editor
-  that saved a stale value could overwrite it, and replacing gives days and exercises new
-  ids. Whether to switch to an upsert by id or keep progression state elsewhere is not
-  decided; revisit it at A4 or when the agent needs stable ids (B2).
-- **Grey numbers and the progression engine (A4):** today the grey numbers are what was lifted
-  last time, and the plan's `working_weight` is only used the first time. How the engine's next
-  targets will be shown next to them, and whether a workout saved with "Keep previous numbers"
-  counts for progression or a stall, is not discussed.
-- **Stall threshold:** how many sessions without progress count as a stall (A4).
+  is not decided.
+- **Whole-plan replace (B2):** `PUT` gives days and exercises new ids. Whether to switch to
+  an upsert by id is revisited when the agent needs stable ids.
 - **Auth details:** where the token is stored, and whether to support password reset and
   email verification, which need an email service (A5).
 - **Separate test database:** there is one database for development and production, so

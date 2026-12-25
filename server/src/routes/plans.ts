@@ -1,12 +1,20 @@
-import { planInputSchema } from "@training/shared";
+import { type PlanInput, planInputSchema } from "@training/shared";
 import { Router } from "express";
 import { z } from "zod";
 import { getCurrentUserId } from "../current-user.js";
-import { createPlan, findUnknownExerciseIds, getPlan, listPlans, replacePlan } from "../plan-store.js";
+import { checkExercises } from "../exercise-checks.js";
+import { createPlan, getPlan, listPlans, replacePlan } from "../plan-store.js";
 
 const idParam = z.uuid();
 
 export const plansRouter = Router();
+
+// Every exercise of the plan with its working weight, for the library checks.
+function plannedWeights(plan: PlanInput) {
+  return plan.days.flatMap((day) =>
+    day.exercises.map((e) => ({ exerciseId: e.exerciseId, weights: [e.workingWeight] })),
+  );
+}
 
 // GET /plans: the user's plans (id, name, number of days), newest first.
 plansRouter.get("/", async (req, res) => {
@@ -48,10 +56,9 @@ plansRouter.post("/", async (req, res) => {
   }
 
   try {
-    const exerciseIds = parsed.data.days.flatMap((day) => day.exercises.map((e) => e.exerciseId));
-    const unknown = await findUnknownExerciseIds(exerciseIds);
-    if (unknown.length > 0) {
-      res.status(400).json({ error: "Unknown exercise ids", exerciseIds: unknown });
+    const problem = await checkExercises(plannedWeights(parsed.data));
+    if (problem) {
+      res.status(400).json(problem);
       return;
     }
     const plan = await createPlan(getCurrentUserId(req), parsed.data);
@@ -77,10 +84,9 @@ plansRouter.put("/:id", async (req, res) => {
   }
 
   try {
-    const exerciseIds = parsed.data.days.flatMap((day) => day.exercises.map((e) => e.exerciseId));
-    const unknown = await findUnknownExerciseIds(exerciseIds);
-    if (unknown.length > 0) {
-      res.status(400).json({ error: "Unknown exercise ids", exerciseIds: unknown });
+    const problem = await checkExercises(plannedWeights(parsed.data));
+    if (problem) {
+      res.status(400).json(problem);
       return;
     }
     const plan = await replacePlan(getCurrentUserId(req), id.data, parsed.data);

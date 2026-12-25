@@ -21,8 +21,8 @@ explain in depth in an interview.
   comes in phase B, one concept per milestone.
 - **AI never blocks the app.** Logging a set never depends on AI. If the agent is
   down, the app still works.
-- **Rules compute, the agent judges.** Routine progression is plain, tested code.
-  The agent handles cases that need judgment, and explains its proposals.
+- **The agent advises when asked.** Nothing changes the plan automatically. The agent
+  explains its proposals.
 - **Human in the loop.** The agent only proposes changes. The user approves or
   rejects each one.
 - **English UI and README.** The agent replies in the user's language.
@@ -43,8 +43,7 @@ explain in depth in an interview.
    and sets can be added. "Finish workout" asks whether to use today's numbers next time or keep
    the previous ones, so a weak day does not lower them, and saves the workout either way.
    A workout never changes the plan itself.
-4. End of workout: the progression engine computes the next targets, and the
-   agent summarizes and proposes changes.
+4. End of workout: the agent summarizes the session.
 5. History and per-exercise progress charts.
 6. Chat with the agent, for example "my shoulder hurts, swap the exercise". The agent
    can also review the current plan against the user's history and data and suggest
@@ -52,15 +51,12 @@ explain in depth in an interview.
    plan changes only after the user approves.
 7. Memory screen: see what the agent remembers about you, and delete it.
 
-## Progression rule (double progression)
+## Planning and progression
 
-Each planned exercise has a number of sets, a rep range (min–max), a working
-weight and a weight step (for example 2.5 kg).
-
-- All sets reach the max: propose one weight step up and go back to the min.
-- Within the range: keep the weight and try to add reps.
-- Below the min, or no progress for several sessions: a stall, handed to the
-  agent. The exact threshold is not decided yet.
+Each planned exercise is a list of sets, and each set has its own reps and weight (the
+owner, 2026-12-25; the server and screens still use one rep range and one weight until this
+is built). There is no automatic progression rule. Later, the user may ask the agent whether
+to raise something, and it answers from the last few workouts; any change is a proposal.
 
 ## Users
 

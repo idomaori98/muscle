@@ -68,7 +68,7 @@ Tests and lint commands are added when those exist.
 
 - Phase A (the app with no AI) comes before phase B (the agent).
 - Logging sets never depends on AI.
-- Progression rules are plain, tested code. The agent handles judgment calls.
+- There are no automatic progression rules. The agent advises on progression when asked.
 - The agent never changes data directly. Write tools only create proposals that
   the user approves.
 - App data and RAG knowledge stay in separate schemas, with no links between them.
@@ -83,7 +83,7 @@ Tests and lint commands are added when those exist.
 
 ### Index
 
-- `docs/product.md`: the product goals, principles, user flows and progression rule.
+- `docs/product.md`: the product goals, principles, user flows and how progression works.
 - `docs/architecture.md`: the technology stack, data separation, alternatives
   considered, and the reasons for each.
 - `docs/code-structure.md`: the monorepo, the shared package and its build, the client

@@ -31,6 +31,12 @@ export const EQUIPMENT = [
 export type Muscle = (typeof MUSCLES)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
 
+// Every exercise with external equipment needs a weight above 0, in a plan and in a logged
+// set. On a bodyweight exercise the weight is only the added weight, so it is optional.
+export function requiresWeight(equipment: Equipment): boolean {
+  return equipment !== "bodyweight";
+}
+
 // An exercise as the API returns it (GET /exercises).
 export interface Exercise {
   id: string;

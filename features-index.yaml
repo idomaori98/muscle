@@ -48,7 +48,7 @@ features:
     status: implemented
     phase: A1
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/src/default-user.ts, server/src/seed/run.ts, server/drizzle/0002_clever_wildside.sql, shared/src/plan.ts, server/src/current-user.ts, server/src/plan-store.ts, server/src/routes/plans.ts, client/src/api.ts, client/src/screens/PlansScreen.tsx, client/src/screens/PlanEditorScreen.tsx, client/src/components/PlanEditorForm.tsx, client/src/components/PlanEditorForm.module.css, client/src/lib/draft-plan.ts, client/src/lib/arrays.ts, client/src/lib/filter-exercises.ts, client/src/lib/validate-draft.ts, client/src/components/PlannedExerciseFields.tsx, client/src/components/PlannedExerciseFields.module.css, client/src/components/ExercisePicker.tsx, client/src/components/ExercisePicker.module.css, client/src/components/ExerciseRow.tsx, client/src/components/ExerciseRow.module.css]
+    source_files: [server/src/schema.ts, server/src/default-user.ts, server/src/seed/run.ts, server/drizzle/0002_clever_wildside.sql, server/drizzle/0006_planned_sets.sql, shared/src/plan.ts, server/src/current-user.ts, server/src/plan-store.ts, server/src/exercise-checks.ts, server/src/routes/plans.ts, client/src/api.ts, client/src/screens/PlansScreen.tsx, client/src/screens/PlanEditorScreen.tsx, client/src/components/PlanEditorForm.tsx, client/src/components/PlanEditorForm.module.css, client/src/lib/draft-plan.ts, client/src/lib/arrays.ts, client/src/lib/filter-exercises.ts, client/src/lib/validate-draft.ts, client/src/components/PlannedExerciseFields.tsx, client/src/components/PlannedExerciseFields.module.css, client/src/components/ExercisePicker.tsx, client/src/components/ExercisePicker.module.css, client/src/components/ExerciseRow.tsx, client/src/components/ExerciseRow.module.css]
     api_endpoints: ["GET /plans", "GET /plans/:id", "POST /plans", "PUT /plans/:id"]
     dependencies: [exercise-library]
 
@@ -75,7 +75,7 @@ features:
     status: in_progress
     phase: A2
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0004_workout_tables.sql, shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, server/src/weights.ts, server/src/index.ts, client/src/lib/workout-draft.ts, client/src/lib/parse-number.ts, client/src/api.ts, client/src/components/WorkoutExercise.tsx, client/src/components/WorkoutExercise.module.css, client/src/screens/StartWorkoutScreen.tsx, client/src/screens/StartWorkoutScreen.module.css, client/src/screens/WorkoutScreen.tsx, client/src/screens/WorkoutScreen.module.css, client/src/screens/PlansScreen.tsx, client/src/App.tsx]
+    source_files: [server/src/schema.ts, server/drizzle/0004_workout_tables.sql, shared/src/workout.ts, server/src/workout-store.ts, server/src/exercise-checks.ts, shared/src/exercise.ts, server/src/routes/workouts.ts, server/src/weights.ts, server/src/index.ts, client/src/lib/workout-draft.ts, client/src/lib/parse-number.ts, client/src/api.ts, client/src/components/WorkoutExercise.tsx, client/src/components/WorkoutExercise.module.css, client/src/screens/StartWorkoutScreen.tsx, client/src/screens/StartWorkoutScreen.module.css, client/src/screens/WorkoutScreen.tsx, client/src/screens/WorkoutScreen.module.css, client/src/screens/PlansScreen.tsx, client/src/App.tsx]
     api_endpoints: ["POST /workouts", "GET /workouts/last-sets"]
     dependencies: [plan-form]
 
@@ -89,8 +89,8 @@ features:
 
   - id: progression-engine
     name: Progression Engine
-    description: Double progression rules in plain, tested code.
-    status: planned
+    description: Dropped on 2026-12-25. There are no automatic progression rules; the agent advises when asked.
+    status: deprecated
     phase: A4
     related_docs: [docs/product.md, docs/data-model.md]
     dependencies: [workout-logging]
@@ -125,7 +125,7 @@ features:
     status: planned
     phase: B1
     related_docs: [docs/agent.md]
-    dependencies: [workout-logging, progression-engine]
+    dependencies: [workout-logging]
 
   - id: agent-tools
     name: Agent Tools and Proposals

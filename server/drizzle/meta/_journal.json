@@ -43,6 +43,13 @@
       "when": 1798201439239,
       "tag": "0005_drop_active_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798202246824,
+      "tag": "0006_planned_sets",
+      "breakpoints": true
     }
   ]
 }

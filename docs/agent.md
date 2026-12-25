@@ -18,8 +18,8 @@ never changes data on its own.
 
 - **Does:** build a plan in conversation, review the plan against the user's history
   and propose changes, propose a whole new plan from the library's exercises (it is
-  created only on approval), summarize workouts, explain the
-  progression engine's results, handle stalls and chat requests, and swap an
+  created only on approval), summarize workouts, advise on progression from the last
+  workouts when asked, handle chat requests, and swap an
   exercise for a similar one from the library.
 - **Doesn't:** save a change without approval, compute what plain code can
   compute, or give medical advice. On pain, it suggests swapping the exercise and
@@ -29,7 +29,7 @@ never changes data on its own.
 
 | Concept | Role in the app | Examples |
 |---|---|---|
-| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_plan`, `get_workout_history`, `get_progression_result`, `propose_plan_change` |
+| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_plan`, `get_workout_history`, `propose_plan_change` |
 | Memory | Personal facts the agent saves between conversations. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells", "rejected machines twice" |
 | RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `post-workout-review`, `handle-plateau`, `injury-swap` |
