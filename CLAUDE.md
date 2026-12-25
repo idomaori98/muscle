@@ -11,8 +11,8 @@ done and live on Vercel (see `docs/deployment.md`). Built so far: the exercise l
 `planned_exercises`), the plans API (`GET /plans`, `GET /plans/:id`, `POST /plans`,
 `PUT /plans/:id`) and the plan editor. A2 (workout logging) is in
 progress: the `workouts` and `workout_sets` tables and the workouts API (`POST /workouts`,
-`GET /workouts/last-sets`) exist, and a workout can be started (a draft on the
-phone), but the set fields and Finish do not exist yet. The unused column
+`GET /workouts/last-sets`) exist, and a workout can be started and filled in
+(a draft on the phone), but Finish does not exist yet. The unused column
 `users.active_plan_id` is left from an idea it replaced, and is due to be dropped.
 Anything in `docs/` beyond that is the agreed plan, not an implementation. Progress, decisions and open questions are in
 `docs/implementation-plan.md`.

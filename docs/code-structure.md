@@ -73,9 +73,15 @@ API change would need two commits).
   `/plans/new`; both routes show the plan editor screen.
 - Each plan has a "Start workout" button to `/plans/:id/start` (`StartWorkoutScreen`), where
   the user picks a day. That creates the workout draft and opens `/workout`
-  (`WorkoutScreen`), which so far only lists the exercises and can discard the workout.
+  (`WorkoutScreen`): a `WorkoutExercise` per exercise, with weight and reps boxes per set, a
+  remove button on each set and "Add set". Finish is not built yet.
+- The grey numbers are the boxes' placeholders. They are fetched when the workout starts and
+  copied into the draft, because an untouched box is saved with them, so they must be on the
+  phone for the whole workout. A set takes the numbers of the same set last time, and extra
+  sets repeat its last one. The first time, only the plan's weight is known and the rep range
+  is shown as a hint.
 - The draft (`client/src/lib/workout-draft.ts`) is kept in `localStorage` until Finish, so it
-  survives closing the app. It copies the names and targets of the day, so the workout screen
+  survives closing the app. Every change is written at once. It copies the names and targets of the day, so the workout screen
   needs no request. There is one at a time: while it exists, the Plans screen shows "Continue
   workout" instead of the Start buttons. The storage key carries a version number, so a later
   change of shape never reads an old draft.

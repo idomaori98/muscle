@@ -1,0 +1,96 @@
+.exercise {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.target {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: 0.9rem;
+}
+
+.sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Set number, weight, reps, remove. The header uses the same columns. */
+.row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.head {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.head span:not(:first-child) {
+  text-align: center;
+}
+
+.number {
+  color: var(--color-text-muted);
+}
+
+/* `font: inherit` keeps the text at 16px; below that, iPhones zoom in on focus. */
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Last time's number: clearly fainter and lighter than a typed one, but still readable. */
+.input::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.invalid {
+  border-color: #ff5a4f;
+}
+
+.remove {
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+}
+
+.add {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  color: #ff5a4f;
+  font-size: 0.85rem;
+}

@@ -1,4 +1,4 @@
-import type { Exercise, Plan, PlanInput, PlanSummary } from "@training/shared";
+import type { Exercise, LastSets, Plan, PlanInput, PlanSummary } from "@training/shared";
 
 // Where the API lives. Set VITE_API_URL to override it (e.g. in production).
 export const apiUrl: string = import.meta.env.VITE_API_URL || "http://localhost:3001";
@@ -49,4 +49,16 @@ export async function savePlan(id: string | undefined, input: PlanInput): Promis
   }
   const data: { plan: Plan } = await res.json();
   return data.plan;
+}
+
+// What the user did the last time they did each of these exercises. An exercise that was
+// never done is missing from the result.
+export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> {
+  const ids = [...new Set(exerciseIds)].join(",");
+  const res = await fetch(`${apiUrl}/workouts/last-sets?exerciseIds=${ids}`);
+  if (!res.ok) {
+    throw new Error(`Request failed with status ${res.status}`);
+  }
+  const data: { lastSets: LastSets[] } = await res.json();
+  return data.lastSets;
 }

@@ -66,7 +66,7 @@ features:
     status: in_progress
     phase: A2
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0004_workout_tables.sql, shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, server/src/weights.ts, server/src/index.ts, client/src/lib/workout-draft.ts, client/src/screens/StartWorkoutScreen.tsx, client/src/screens/StartWorkoutScreen.module.css, client/src/screens/WorkoutScreen.tsx, client/src/screens/WorkoutScreen.module.css, client/src/screens/PlansScreen.tsx, client/src/App.tsx]
+    source_files: [server/src/schema.ts, server/drizzle/0004_workout_tables.sql, shared/src/workout.ts, server/src/workout-store.ts, server/src/routes/workouts.ts, server/src/weights.ts, server/src/index.ts, client/src/lib/workout-draft.ts, client/src/lib/parse-number.ts, client/src/api.ts, client/src/components/WorkoutExercise.tsx, client/src/components/WorkoutExercise.module.css, client/src/screens/StartWorkoutScreen.tsx, client/src/screens/StartWorkoutScreen.module.css, client/src/screens/WorkoutScreen.tsx, client/src/screens/WorkoutScreen.module.css, client/src/screens/PlansScreen.tsx, client/src/App.tsx]
     api_endpoints: ["POST /workouts", "GET /workouts/last-sets"]
     dependencies: [plan-form]
 

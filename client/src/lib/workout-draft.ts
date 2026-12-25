@@ -1,4 +1,12 @@
-import type { Exercise, Plan, PlanDay } from "@training/shared";
+import {
+  type Exercise,
+  type LastSets,
+  type Plan,
+  type PlanDay,
+  type WorkoutSetInput,
+  workoutSetInputSchema,
+} from "@training/shared";
+import { parseNumber } from "./parse-number.ts";
 
 // The workout in progress. It lives only on this phone (localStorage) until Finish, so it
 // survives closing the app and needs no signal. There is at most one.
@@ -21,29 +29,85 @@ export interface WorkoutDraftExercise {
   repMin: number;
   repMax: number;
   workingWeight: number | null;
+  // What was done last time; empty when the exercise was never done.
+  lastSets: WorkoutSetInput[];
+  sets: WorkoutDraftSet[];
+}
+
+export interface WorkoutDraftSet {
+  // Keeps React's list stable when a set is removed. Never sent to the server.
+  key: string;
+  // The text in the boxes, as in the plan editor. Empty means "the same as the grey number".
+  weight: string;
+  reps: string;
+  // The grey numbers, which are saved for a box left empty. Null when there is nothing to
+  // repeat, and then the user has to type a number.
+  greyWeight: number | null;
+  greyReps: number | null;
 }
 
 // The number is the version of the shape above. Changing the shape means a new key, so
 // new code never reads a draft it does not understand.
-const STORAGE_KEY = "workout-draft-1";
+const STORAGE_KEY = "workout-draft-2";
 
-export function newWorkoutDraft(plan: Plan, day: PlanDay, library: Exercise[]): WorkoutDraft {
+// A set's grey numbers come from the same set last time. With more sets than last time,
+// the extra ones repeat its last set. The first time, only the plan's weight is known.
+function newSet(exercise: Omit<WorkoutDraftExercise, "sets">, index: number): WorkoutDraftSet {
+  const last = exercise.lastSets[index] ?? exercise.lastSets.at(-1);
+  return {
+    key: crypto.randomUUID(),
+    weight: "",
+    reps: "",
+    greyWeight: last ? last.weight : exercise.workingWeight,
+    greyReps: last ? last.reps : null,
+  };
+}
+
+export function addSet(exercise: WorkoutDraftExercise): WorkoutDraftExercise {
+  return { ...exercise, sets: [...exercise.sets, newSet(exercise, exercise.sets.length)] };
+}
+
+export function newWorkoutDraft(
+  plan: Plan,
+  day: PlanDay,
+  library: Exercise[],
+  lastSets: LastSets[],
+): WorkoutDraft {
   const names = new Map(library.map((exercise) => [exercise.id, exercise.name]));
+  // An exercise that is twice in the day takes its items in order: the first place gets the
+  // first item. With fewer items than places, the last item is used again.
+  const taken = new Map<string, number>();
   return {
     id: crypto.randomUUID(),
     planId: plan.id,
     planName: plan.name,
     dayName: day.name,
     startedAt: new Date().toISOString(),
-    exercises: day.exercises.map((exercise) => ({
-      exerciseId: exercise.exerciseId,
-      name: names.get(exercise.exerciseId) ?? "Unknown exercise",
-      plannedSets: exercise.sets,
-      repMin: exercise.repMin,
-      repMax: exercise.repMax,
-      workingWeight: exercise.workingWeight,
-    })),
+    exercises: day.exercises.map((planned) => {
+      const items = lastSets.filter((item) => item.exerciseId === planned.exerciseId);
+      const place = taken.get(planned.exerciseId) ?? 0;
+      taken.set(planned.exerciseId, place + 1);
+      const exercise = {
+        exerciseId: planned.exerciseId,
+        name: names.get(planned.exerciseId) ?? "Unknown exercise",
+        plannedSets: planned.sets,
+        repMin: planned.repMin,
+        repMax: planned.repMax,
+        workingWeight: planned.workingWeight,
+        lastSets: (items[place] ?? items.at(-1))?.sets ?? [],
+      };
+      return {
+        ...exercise,
+        sets: Array.from({ length: planned.sets }, (_, index) => newSet(exercise, index)),
+      };
+    }),
   };
+}
+
+// Whether the text in a box is wrong. An empty box is fine here: it means the grey number.
+export function isInvalid(field: "weight" | "reps", text: string): boolean {
+  if (text.trim() === "") return false;
+  return !workoutSetInputSchema.shape[field].safeParse(parseNumber(text)).success;
 }
 
 // Null when no workout is in progress, or when the stored text cannot be read.

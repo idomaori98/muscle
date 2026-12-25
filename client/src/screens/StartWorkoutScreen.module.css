@@ -40,3 +40,7 @@
   color: var(--color-accent);
   font: inherit;
 }
+
+.day:disabled {
+  opacity: 0.6;
+}

@@ -1,4 +1,5 @@
 import type { Plan, PlanInput } from "@training/shared";
+import { parseNumber } from "./parse-number.ts";
 
 // The plan while it is being edited. Same shape as the API's input, with two differences:
 // - each day has a `key`, a client-only id that keeps React's list stable when days are
@@ -32,13 +33,6 @@ export interface DraftPlan {
 // The user can change all of them in the editor.
 export function newDraftExercise(exerciseId: string): DraftExercise {
   return { exerciseId, sets: "3", repMin: "8", repMax: "12", workingWeight: "", weightStep: "2.5" };
-}
-
-// Text from an input box to a number. A comma is accepted as the decimal mark (many
-// phone keyboards show one). Empty or unreadable text becomes NaN, which fails validation.
-function parseNumber(text: string): number {
-  const clean = text.trim().replace(",", ".");
-  return clean === "" ? Number.NaN : Number(clean);
 }
 
 // The draft as the API's input shape, ready to validate with the shared zod schema.

@@ -1,8 +1,7 @@
 import type { PlanDay } from "@training/shared";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import { fetchExercises, fetchPlan } from "../api.ts";
+import { fetchExercises, fetchLastSets, fetchPlan } from "../api.ts";
 import screen from "../components/Screen.module.css";
 import { loadWorkoutDraft, newWorkoutDraft, saveWorkoutDraft } from "../lib/workout-draft.ts";
 import styles from "./StartWorkoutScreen.module.css";
@@ -11,29 +10,28 @@ import styles from "./StartWorkoutScreen.module.css";
 function StartWorkoutScreen() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const [storageFailed, setStorageFailed] = useState(false);
 
   const planQuery = useQuery({ queryKey: ["plan", id], queryFn: () => fetchPlan(id), retry: 1 });
   // The plan only stores exercise ids; the names come from the cached library.
   const libraryQuery = useQuery({ queryKey: ["exercises"], queryFn: fetchExercises, retry: 1 });
+
+  // Last time's numbers are fetched now and copied into the draft. An untouched set is saved
+  // with them, so they must be on the phone for the whole workout, with or without signal.
+  const start = useMutation({
+    mutationFn: async (day: PlanDay) => {
+      if (!planQuery.data || !libraryQuery.data) return;
+      const lastSets = await fetchLastSets(day.exercises.map((item) => item.exerciseId));
+      saveWorkoutDraft(newWorkoutDraft(planQuery.data, day, libraryQuery.data, lastSets));
+    },
+    // Replaces this page, so "back" from the workout goes to the plans list.
+    onSuccess: () => navigate("/workout", { replace: true }),
+  });
 
   // One workout at a time: starting another would overwrite the one in progress.
   if (loadWorkoutDraft()) return <Navigate to="/workout" replace />;
 
   const plan = planQuery.data;
   const library = libraryQuery.data;
-
-  function start(day: PlanDay) {
-    if (!plan || !library) return;
-    try {
-      saveWorkoutDraft(newWorkoutDraft(plan, day, library));
-    } catch {
-      setStorageFailed(true);
-      return;
-    }
-    // Replaces this page, so "back" from the workout goes to the plans list.
-    navigate("/workout", { replace: true });
-  }
 
   return (
     <main className={screen.screen}>
@@ -65,16 +63,21 @@ function StartWorkoutScreen() {
         <>
           <h1>{plan.name}</h1>
           <p className={screen.muted}>Choose a day to start the workout.</p>
-          {storageFailed && (
+          {start.isError && (
             <p role="alert">
-              This browser does not let the app store the workout. Check that it is not in private
-              mode and try again.
+              Could not start the workout. Check your connection, and that the browser is not in
+              private mode, and try again.
             </p>
           )}
           <ul className={styles.days}>
             {plan.days.map((day) => (
               <li key={day.id}>
-                <button type="button" className={styles.day} onClick={() => start(day)}>
+                <button
+                  type="button"
+                  className={styles.day}
+                  disabled={start.isPending}
+                  onClick={() => start.mutate(day)}
+                >
                   <span className={styles.dayName}>{day.name}</span>
                   <span className={screen.muted}>
                     {day.exercises
