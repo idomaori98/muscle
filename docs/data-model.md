@@ -81,7 +81,7 @@ email and password columns, so no plan row has to change.
 
 ## Workout tables
 
-Added by migration 0004. No endpoint uses them yet.
+Added by migration 0004. `POST /workouts` writes them.
 
 **`workouts`** (`user_id`, `plan_id`, `plan_name`, `day_name`, `started_at`, `finished_at`,
 `use_next_time`) → **`workout_sets`** (`user_id`, `workout_id`, `exercise_id`,

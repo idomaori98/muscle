@@ -6,11 +6,7 @@ import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db.js";
 import { exercises, planDays, plannedExercises, plans } from "./schema.js";
-
-// The database stores weights as `numeric`, which the driver returns as strings
-// ("62.50"). The API speaks numbers, and this is the only place that converts.
-const weightToDb = (value: number | null) => (value === null ? null : value.toFixed(2));
-const weightFromDb = (value: string | null) => (value === null ? null : Number(value));
+import { weightFromDb, weightToDb } from "./weights.js";
 
 // Returns the ids from `ids` that are not in the exercise library. Checked before
 // writing so that a bad id is a clear 400, not a foreign key error (500).
@@ -50,8 +46,8 @@ async function insertDays(tx: Tx, userId: string, planId: string, input: PlanInp
       sets: exercise.sets,
       repMin: exercise.repMin,
       repMax: exercise.repMax,
-      workingWeight: weightToDb(exercise.workingWeight),
-      weightStep: weightToDb(exercise.weightStep)!,
+      workingWeight: exercise.workingWeight === null ? null : weightToDb(exercise.workingWeight),
+      weightStep: weightToDb(exercise.weightStep),
     })),
   );
   await tx.insert(plannedExercises).values(exerciseRows);
@@ -138,8 +134,8 @@ export async function getPlan(userId: string, planId: string): Promise<Plan | nu
       sets: row.sets,
       repMin: row.repMin,
       repMax: row.repMax,
-      workingWeight: weightFromDb(row.workingWeight),
-      weightStep: Number(row.weightStep),
+      workingWeight: row.workingWeight === null ? null : weightFromDb(row.workingWeight),
+      weightStep: weightFromDb(row.weightStep),
     });
     byDay.set(row.planDayId, list);
   }

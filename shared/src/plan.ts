@@ -9,7 +9,7 @@ export const MAX_PLAN_DAYS = 7;
 export const MAX_EXERCISES_PER_DAY = 30;
 
 // A weight in kg with at most two decimals, matching the `numeric(_, 2)` database columns.
-const weight = z
+export const weightSchema = z
   .number()
   .min(0)
   .max(1000)
@@ -26,8 +26,8 @@ export const plannedExerciseInputSchema = z
     repMin: z.number().int().min(1).max(100),
     repMax: z.number().int().min(1).max(100),
     // null until the first workout, when the user enters a starting weight.
-    workingWeight: weight.nullable(),
-    weightStep: weight.refine((value) => value > 0, { message: "Must be above 0" }),
+    workingWeight: weightSchema.nullable(),
+    weightStep: weightSchema.refine((value) => value > 0, { message: "Must be above 0" }),
   })
   .refine((value) => value.repMin <= value.repMax, {
     message: "repMin must not exceed repMax",

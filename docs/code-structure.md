@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of A1 (2026-12-23). The code is the source of truth.
+> Status: reflects the code as of A2 (2026-12-25). The code is the source of truth.
 
 ## Purpose
 
@@ -14,7 +14,8 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `client/` (`@training/client`): the React + Vite PWA.
 - `server/` (`@training/server`): the Express API.
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
-  equipment lists, the `Exercise` type, and the plan zod schemas and types (`plan.ts`).
+  equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
+  and the workout schema (`workout.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 
@@ -116,6 +117,12 @@ API change would need two commits).
   the plan tables is in `server/src/plan-store.ts`, so the update and the agent can reuse it.
   The body is parsed with the shared `planInputSchema`; unknown exercise ids return `400`,
   an unknown or foreign plan `404` (also for `PUT`). `express.json()` parses request bodies.
+- `POST /workouts` saves one finished workout from one nested body (`workoutInputSchema`), in
+  one transaction (`server/src/workout-store.ts`). The phone creates the workout's id, so
+  sending it again (a lost reply) replaces the same workout and never adds a second one; the
+  answer is `200` with `{ id }` both times. An id that belongs to another user returns `409`.
+  If the plan was deleted meanwhile, the workout is saved without the link to it.
+- Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - The owner of a request comes from `getCurrentUserId` (`server/src/current-user.ts`), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,
   and the whole plan is saved in one transaction.

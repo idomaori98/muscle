@@ -4,6 +4,7 @@ import express from "express";
 import { db } from "./db.js";
 import { exercisesRouter } from "./routes/exercises.js";
 import { plansRouter } from "./routes/plans.js";
+import { workoutsRouter } from "./routes/workouts.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -33,6 +34,7 @@ app.get("/health/db", async (_req, res) => {
 
 app.use("/exercises", exercisesRouter);
 app.use("/plans", plansRouter);
+app.use("/workouts", workoutsRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

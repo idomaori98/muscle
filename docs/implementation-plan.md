@@ -3,7 +3,8 @@
 > Status as of 2026-12-25: A0 and A1 are done and live. A2 (today's workout and set
 > logging) is in progress. The active plan was built, deployed and then replaced by a
 > "Start workout" flow (see "Decisions for A2"). Its code is removed locally, not deployed yet.
-> The workout tables exist in the database (migration 0004); their API is next.
+> The workout tables exist (migration 0004) and `POST /workouts` is
+> built locally. Reading the "last time" numbers is next, then the workout screen.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -192,6 +193,10 @@ plan from the live editor was not checked (`PUT` itself was checked with `curl` 
   names its exercise. Chosen over a third table between them, which is only needed for
   per-exercise notes. Details in `data-model.md`. Migration 0004 was applied on 2026-12-25;
   its checks and delete rules were tried on the real database in a rolled-back transaction.
+- **`POST /workouts` with an id from the phone (approved 2026-12-25):** sending the same
+  workout again is safe. A repeat replaces the saved one (chosen by Claude), so numbers fixed
+  after a failed Finish are not lost. Checked over HTTP against the real database in a
+  rolled-back transaction; no client uses it yet.
 - **Superseded:** an active plan (`PUT /active-plan`, `isActive` in `GET /plans`, a "Set
   active" button) was built and deployed on 2026-12-25, then removed from the code. The
   column `users.active_plan_id` stays until the removal is deployed, because the live server
