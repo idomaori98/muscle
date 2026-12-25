@@ -163,6 +163,9 @@ API change would need two commits).
   has the library.
 - `DELETE /workouts/:id` (`204`, or `404`) removes a saved workout with its sets. The "last
   time" numbers then come from the workout before it.
+- `GET /workouts/exercise-history/:exerciseId` returns `{ sessions }` for a chart: each workout
+  that included the exercise, oldest first, with its sets. It includes workouts saved with
+  `useNextTime: false`, and returns raw sets, so the client decides what to plot.
 - `GET /workouts/last-sets?exerciseIds=<id>,<id>` returns `{ lastSets }`: for each exercise,
   the sets of the last workout that included it, in any plan, skipping workouts saved with
   `useNextTime: false`. An exercise never done is missing from the result, and one done twice

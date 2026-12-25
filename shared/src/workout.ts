@@ -70,3 +70,11 @@ export interface Workout {
   useNextTime: boolean;
   exercises: WorkoutExerciseInput[];
 }
+
+// One point of an exercise's chart (GET /workouts/exercise-history/:exerciseId): the sets
+// of that exercise in one workout.
+export interface ExerciseSession {
+  workoutId: string;
+  finishedAt: string;
+  sets: WorkoutSetInput[];
+}

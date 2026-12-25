@@ -1,6 +1,7 @@
 // Reading and writing workouts. Like plan-store.ts, the router stays thin and the tables are touched
 // only here.
 import type {
+  ExerciseSession,
   LastSets,
   Workout,
   WorkoutExerciseInput,
@@ -131,6 +132,45 @@ export async function getWorkout(userId: string, workoutId: string): Promise<Wor
     finishedAt: workout.finishedAt.toISOString(),
     exercises,
   };
+}
+
+// Every workout in which this user did this exercise, oldest first, as a chart reads it.
+// Workouts saved with `useNextTime` false are included: they happened. An exercise done
+// twice in one workout is one session with all its sets.
+export async function getExerciseHistory(
+  userId: string,
+  exerciseId: string,
+): Promise<ExerciseSession[]> {
+  const rows = await db
+    .select({
+      workoutId: workoutSets.workoutId,
+      finishedAt: workouts.finishedAt,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+    })
+    .from(workoutSets)
+    .innerJoin(workouts, eq(workouts.id, workoutSets.workoutId))
+    .where(and(eq(workoutSets.userId, userId), eq(workoutSets.exerciseId, exerciseId)))
+    // The workout id keeps the sets of two workouts with the same finish time apart.
+    .orderBy(
+      workouts.finishedAt,
+      workoutSets.workoutId,
+      workoutSets.exercisePosition,
+      workoutSets.setNumber,
+    );
+
+  const sessions: ExerciseSession[] = [];
+  for (const row of rows) {
+    if (sessions.at(-1)?.workoutId !== row.workoutId) {
+      sessions.push({
+        workoutId: row.workoutId,
+        finishedAt: row.finishedAt.toISOString(),
+        sets: [],
+      });
+    }
+    sessions.at(-1)!.sets.push({ weight: weightFromDb(row.weight), reps: row.reps });
+  }
+  return sessions;
 }
 
 // Deletes a workout; its sets go with it (cascade). The "last time" numbers then come from

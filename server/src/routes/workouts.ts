@@ -5,6 +5,7 @@ import { getCurrentUserId } from "../current-user.js";
 import { checkExercises } from "../exercise-checks.js";
 import {
   deleteWorkout,
+  getExerciseHistory,
   getLastSets,
   getWorkout,
   listWorkouts,
@@ -34,6 +35,23 @@ workoutsRouter.get("/last-sets", async (req, res) => {
     res.json({ lastSets });
   } catch (error) {
     console.error("Reading last sets failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// GET /workouts/exercise-history/:exerciseId: all the sessions of one exercise, for its chart.
+// An exercise never done (or unknown) is an empty list.
+workoutsRouter.get("/exercise-history/:exerciseId", async (req, res) => {
+  const exerciseId = z.uuid().safeParse(req.params.exerciseId);
+  if (!exerciseId.success) {
+    res.status(400).json({ error: "Invalid exercise id" });
+    return;
+  }
+  try {
+    const sessions = await getExerciseHistory(getCurrentUserId(req), exerciseId.data);
+    res.json({ sessions });
+  } catch (error) {
+    console.error("Reading exercise history failed:", error);
     res.status(500).json({ error: "Internal error" });
   }
 });

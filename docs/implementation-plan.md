@@ -30,9 +30,9 @@ decisions: which are approved, which are only proposals, and which are still ope
 1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
    `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`). It is
    destructive: review the SQL and compare row counts.
-2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Steps 1 to 3
-   (reading workouts in the API, the History tab, and the details screen with delete) are
-   built; step 4 is the history of one exercise in the API.
+2. **A3 (history and charts),** designed and in progress (see "Decisions for A3"). Steps 1 to 4
+   (reading workouts in the API, the History tab, the details screen with delete, and the
+   history of one exercise in the API) are built; step 5 is the chart screen.
 
 Known and not yet done: the unused columns above are still in the database, and no automated
 tests exist. The owner did one real workout on a phone on 2026-12-25 and saw its numbers in
