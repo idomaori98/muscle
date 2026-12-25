@@ -90,19 +90,7 @@ export const plannedExercises = pgTable(
       .notNull()
       .references(() => exercises.id, { onDelete: "restrict" }),
     position: integer("position").notNull(),
-    // Replaced by `planned_sets` (migration 0006), together with `working_weight` and
-    // `weight_step`. They stay until no live code reads them, and are then dropped.
-    sets: integer("sets"),
-    repMin: integer("rep_min"),
-    repMax: integer("rep_max"),
-    // `numeric` is exact (no float errors); Drizzle returns it as a string.
-    workingWeight: numeric("working_weight", { precision: 6, scale: 2 }),
-    weightStep: numeric("weight_step", { precision: 5, scale: 2 }).notNull().default("2.5"),
   },
-  (t) => [
-    check("planned_exercises_sets_positive", sql`${t.sets} > 0`),
-    check("planned_exercises_rep_range", sql`${t.repMin} > 0 AND ${t.repMin} <= ${t.repMax}`),
-  ],
 );
 
 // One set as planned: how many reps with how much weight.

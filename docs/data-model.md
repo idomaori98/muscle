@@ -77,7 +77,7 @@ email and password columns, so no plan row has to change.
 **`planned_sets`** (`planned_exercise_id`, `set_number`, `reps`, `weight`), migration 0006:
 one row per planned set, deleted with its exercise. It replaces `sets`, `rep_min`, `rep_max`,
 `working_weight` and `weight_step` above. The plan API, the editor and the workout screen
-use only `planned_sets`. Once that code is live, a migration drops the old columns.
+use only `planned_sets`. Migration 0007 drops the old columns. It is written but not applied yet.
 
 ## Workout tables
 
@@ -131,7 +131,8 @@ committed, so the history of the schema is in git.
 There is one database for development and production. So a migration is applied before
 the code that needs it is deployed, and it must be backward compatible with the code
 that is live at that moment: add columns (with a default) rather than rename or drop. To drop a
-column, first deploy the code that stopped reading it, and only then run the migration.
+column, first deploy a schema that no longer declares it, and only then run the migration.
+Not reading it is not enough: Drizzle names every declared column in an `INSERT`.
 `push` is not used because it leaves no history. Both commands run from the developer's machine against `DATABASE_URL`.
 
 ## Rules from planning

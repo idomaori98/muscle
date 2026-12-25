@@ -30,11 +30,11 @@ decisions: which are approved, which are only proposals, and which are still ope
 No milestone is in progress. The order of the two items below was recommended by Claude on
 2026-12-25; the owner has not answered.
 
-1. **Proposal, waiting for the owner's yes:** a migration that drops the unused columns of
-   `planned_exercises` (`sets`, `rep_min`, `rep_max`, `working_weight`, `weight_step`) and
-   their two checks. No live code reads them. Generate the SQL, show it to the owner, compare
-   row counts, and run it only after an explicit yes. It goes first so that two migrations
-   are never written at the same time (A5 changes the schema too).
+1. **Drop the unused columns of `planned_exercises` (migration 0007):** the schema change and
+   the SQL are written, the migration is not applied. No row has a value in the old columns
+   (checked 2026-12-25). Order: deploy the new schema, check the live site, then run the
+   migration after an explicit yes (the reason is in `data-model.md`). It goes before A5 so
+   that two migrations are never written at the same time.
 2. **A5 (sign-up, onboarding profile, per-user data separation, demo account),** when the
    owner starts it: present options first, with no code (A4 was dropped). The existing rows
    belong to the fixed default user, including the owner's real workouts, so the design must
