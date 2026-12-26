@@ -18,7 +18,8 @@ Hobby plan. Every push to `main` deploys both automatically.
 | `muscle-app` (client) | `client` | Vite | https://muscle-app-wheat.vercel.app |
 
 GitHub also reports deployments of a third project, `muscle-api`. Nothing here uses it, and
-whether it is a leftover is not confirmed (open question for the owner).
+whether it is a leftover is not confirmed (open question for the owner). It is built from the
+same repo on every push, and its public address and access to the database were not checked.
 
 Two projects, not one, because client and server stay independent: separate
 environment variables, and the server can move to another host later (phase B)
@@ -70,5 +71,5 @@ function. The file keeps `app.listen` so local development still works.
 
 ## Related documentation
 
-- [architecture.md](architecture.md): the stack and the CORS decision.
+- [architecture.md](architecture.md): the stack and the reasons.
 - [implementation-plan.md](implementation-plan.md): milestones.

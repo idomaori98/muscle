@@ -100,7 +100,7 @@ features:
   - id: user-auth
     name: Sign-up and Login
     description: Own JWT auth, with each user seeing only their own data.
-    status: in_progress
+    status: implemented
     phase: A5
     related_docs: [docs/architecture.md, docs/code-structure.md, docs/data-model.md, docs/implementation-plan.md]
     source_files: [server/src/schema.ts, server/drizzle/0008_user_credentials.sql, shared/src/auth.ts, server/src/password.ts, server/src/session.ts, server/src/current-user.ts, server/src/default-user.ts, server/src/user-store.ts, server/src/routes/auth.ts, server/src/index.ts, server/src/scripts/set-owner-account.ts, client/src/api.ts, client/vite.config.ts, client/vercel.json, client/src/App.tsx, client/src/main.tsx, client/src/lib/current-user.ts, client/src/lib/workout-draft.ts, client/src/components/AuthGates.tsx, client/src/components/AuthForm.tsx, client/src/components/AuthForm.module.css, client/src/screens/LoginScreen.tsx, client/src/screens/SignupScreen.tsx, client/src/screens/AccountScreen.tsx, client/src/screens/AccountScreen.module.css, client/src/screens/PlansScreen.tsx]
@@ -112,7 +112,7 @@ features:
     description: Body weight, height and experience, optional, for the agent to use later.
     status: in_progress
     phase: A5
-    related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
+    related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
     source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql, server/src/profile-store.ts, server/src/routes/profile.ts, server/src/index.ts]
     api_endpoints: ["GET /profile", "PUT /profile"]
     dependencies: [user-auth]

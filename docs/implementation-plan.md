@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-25: A0 to A3 are done and live. A5 is in progress.
+> Status as of 2026-12-26: A0 to A3 are done and live. A5 is in progress.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -25,48 +25,39 @@ decisions: which are approved, which are only proposals, and which are still ope
   So a test that saves or deletes runs inside a transaction that is rolled
   back, against a mocked response, or against a temporary database: PGlite (Postgres in
   memory, installed outside the repo) with the files of `server/drizzle/` applied. It never
-  leaves test rows behind. A test server runs on its own port, never 3001, and the test first
-  checks that the process on that port is the one it started: on 2026-12-25 a test reached the
-  owner's dev server on 3001 instead, and created four test users in the real database (deleted the same day).
+  leaves test rows behind. A test server runs on its own port, never 3001, where the owner's dev
+  server uses the real database. The test first checks that the process on that port is the one
+  it started; the "listening" log line does not prove it, because Express 5 prints it also when
+  the port is taken. PGlite needs `?max=1` in the connection string (one connection).
 
 ## Next steps
 
-A5 is in progress: login works, and each user sees only their own data. The
-approved decisions are in "Decisions for A5". Steps:
+A5 is in progress. Sign-up, login, the locked API and the owner's account (steps 1 to 5) are
+done and live (2026-12-25), and so is the profile API. How they work is in `code-structure.md`;
+the reasons are in "Decisions for A5" and "Decisions for the profile". What is left:
 
-1. Migration 0008, email and password on `users`: done (2026-12-25).
-2. API: sign up, log in, log out: done (2026-12-25). Checked over HTTP
-   against a temporary in-memory Postgres.
-3. Connect the client:
-   - 3a: the client calls `/api/...` on its own site, forwarded to the API by
-     `client/vercel.json` and by Vite's proxy: done and checked on the live site (2026-12-25).
-   - 3b: `/login`, `/signup` and `/account` screens: done (2026-12-25), checked in a
-     phone-sized browser against a temporary in-memory Postgres, and on the live site without
-     a real login.
-4. `npm run account:set-owner -w @training/server`, which turns the default user into the
-   owner's account: done (2026-12-25). The owner ran it on the real database and logged in.
-5. Lock the app and the API:
-   - 5a, the client: a workout in progress belongs to a user, and a guest sees only login and
-     sign-up. Done (2026-12-25), checked in a phone-sized browser against a temporary in-memory
-     Postgres.
-   - 5b, the server: `getCurrentUserId` reads the login cookie, and a request with no valid
-     login gets 401. Done (2026-12-25), and the owner logged in on the live site with all the
-     data in place. Checked over HTTP against a temporary in-memory
-     Postgres: every route rejects a missing, forged or expired token, and one user cannot
-     read, change or delete another's plan or workout.
-6. Onboarding profile (see "Decisions for the profile"):
-   - 6a, migration 0009, three empty columns on `users`: done, and applied to the
-     real database (2026-12-26).
-   - 6b, `GET /profile` and `PUT /profile`: done, and checked over HTTP against a temporary
-     in-memory Postgres (2026-12-26).
-   - 6c, **next:** the form, after sign-up and on the Account screen.
-7. Demo account. Still needs design.
+- **Step 6c, next: the profile form.** 6a (migration 0009, applied to the real database) and 6b
+  (`GET /profile`, `PUT /profile`) are done (2026-12-26). Approved: a screen after sign-up with a
+  Skip button, and editing on the Account screen. Told to the owner, who has not answered yet
+  (proposals):
+  - One form in both places. After sign-up the screen is titled "About you", and both Save and
+    Skip continue to Plans. On Account it is above the logout button, with the saved values.
+  - Body weight (a comma also counts as a decimal point) and height are number boxes; experience
+    is a choice of the four ranges or "Not set". All optional.
+  - A short line says why it is asked, such as "Optional. Your coach will use this later."
+  - Note for the build: `GuestOnly` moves on to the app right after a sign-up, so that is where
+    the new screen has to come in.
+- **Step 7: the demo account.** Not designed. Present options to the owner first.
 
 Known and not yet done:
 
 - No automated tests exist.
-- Sign-up was never done for real on the live site, to avoid a test user in the database. A
-  login with an unknown email was, and it answers correctly.
+- Sign-up was never done for real on the live site, to avoid a test user in the database. The
+  owner's login was, and the owner reported that the data is there and the login is kept.
+- Reading and saving a profile with a real login was not checked on the live site; the form (6c)
+  is the way to do it.
+- Continuing a workout with an expired login or with no server was checked in a browser with a
+  mocked reply and a stopped server, never on a real phone with no signal.
 - Saving a plan from the live editor was not checked after migration 0007. The insert was
   checked in a rolled-back transaction.
 - A3 was checked on the live site and in a phone-sized browser. The owner has not reported
@@ -336,10 +327,14 @@ before any code.
 - **An open plan editor and an expired login (A5):** the app moves to the login screen and the
   unsaved changes are lost. A workout is safe. Whether to protect the editor too is not decided.
 - **Limiting login attempts (A5):** not built; whether and how is not decided.
-- **`email` and `password_hash` as `NOT NULL`:** possible once the default user is a real
-  account (step 4). Mentioned to the owner, not decided.
-- **The `muscle-api` Vercel project:** see `deployment.md`. The owner has not said whether it
-  is needed.
+- **`email` and `password_hash` as `NOT NULL`:** the owner's account now has both. The seed
+  still creates the default user without them, so it would have to change too. Not decided.
+- **Removing CORS (proposal):** no client needs it since every request goes through `/api`. The
+  `cors` package and `CLIENT_ORIGIN` could go. Not yet offered to the owner.
+- **The code that adopts an old workout draft:** `loadWorkoutDraft` gives a draft saved before
+  accounts to the first user who opens the app. It can be removed once no phone holds one.
+- **The `muscle-api` Vercel project:** see `deployment.md`. The owner was asked to look at it in
+  Vercel and delete it if it is a leftover, and has not said what it is.
 - **Separate test database:** there is one database for development and production, so
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.

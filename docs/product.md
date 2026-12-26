@@ -1,7 +1,7 @@
 # Product
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
-> (A1), logging a workout (A2), and history with charts (A3). The other flows below are still plans.
+> (A1), logging a workout (A2), history with charts (A3), and accounts (part of A5). The other flows below are still plans.
 
 ## Purpose
 
@@ -65,7 +65,8 @@ never changes the plan: the plan is the target and the grey numbers show what wa
 
 ## Users
 
-- Sign-up. Every user sees only their own data.
+- Sign-up and login (built). Every user sees only their own data, and without a login only the
+  login and sign-up screens are shown.
 - A demo account with a few weeks of prepared workouts, for interviewers.
 
 ## Related documentation
