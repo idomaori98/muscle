@@ -9,7 +9,7 @@ Status: A0 (skeleton and first deploy) and A1 (exercise library and plan editor)
 A2 (workout logging) is done too: start a workout from a plan day, fill in the
 sets, Finish, and install to the home screen as "Muscle". A3 (history and charts) is
 done: past workouts, deleting one, and a progress chart per exercise. A5 (accounts) is done:
-sign-up and login, every request needs a login and sees only that user's data, and an optional
+sign-up and login, user data needs a login and each user sees only their own, and an optional
 profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
 first call to the model, so far in the API and a terminal script, with no screen. The next steps, the

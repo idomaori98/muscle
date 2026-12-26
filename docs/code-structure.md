@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of A5 step 6 (2026-12-26). The code is the source of truth.
+> Status: reflects the code as of B1 step 2 (2026-12-26). The code is the source of truth.
 
 ## Purpose
 
@@ -132,7 +132,7 @@ API change would need two commits).
   `current-user`, `null` when nobody is logged in). The last answer (id and email) is kept in
   `localStorage` and used when the server cannot be reached, so a workout can continue with no
   signal. A 401 from any request makes the client ask again (`checkLogin` in `main.tsx`), so an
-  expired login leads to `/login`. After a login or logout, `changeCurrentUser`
+  expired login leads to `/login`, or on the open screens to the guest's view. After a login or logout, `changeCurrentUser`
   (`client/src/lib/current-user.ts`) drops the cached plans and workouts of the previous user.
 - The plan editor (`PlanEditorScreen`) loads the plan for `/plans/:id` (query key
   `["plan", id]`, a 404 shows "not found") and only then mounts `PlanEditorForm`, so the

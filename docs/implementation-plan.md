@@ -34,21 +34,30 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 Phase A is done: A5 (accounts and the profile) is built and live (2026-12-26). How it works is
 in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for the profile".
-Guest mode with ready-made plans is built (2026-12-26, see "Decisions for guest mode"). B1,
-the first model call, is in progress (see "Decisions for the agent"):
+Guest mode with ready-made plans is built and live (2026-12-26, see "Decisions for guest mode").
+B1, the first model call, is in progress (see "Decisions for the agent"):
 
-- Step 1, a terminal script that asks the coach one question and shows its tokens and cost:
-  built (2026-12-26). Checked by hand with seven questions (technique, Hebrew, missing user data,
-  pain, off topic, "ignore your instructions", a plateau). Answers took 1 to 4 seconds, once 13,
-  and cost about $0.0002 each on the paid tier.
-- Step 1 told the coach not to ask questions back, since B1 has no conversation. Remove that
-  line in B3.
-- Step 2, `POST /coach/ask` with a login: built (2026-12-26), and checked on a test server with
-  a real answer, a wrong key, bad input and no login.
-- **Step 3, next:** the Coach screen, a fourth tab. If the model fails, the question stays in the box.
-- Step 4: a limit on questions per user per day. How to count them is not designed.
-  `GEMINI_API_KEY` goes into Vercel only after it, because until then anyone who signs up could
-  ask without a limit.
+- Step 1, a terminal script that asks the coach one question and shows its tokens and cost: done.
+- Step 2, `POST /coach/ask` with a login: done and pushed. The owner was advised to keep
+  `GEMINI_API_KEY` out of Vercel for now, so on the live site it should answer `503` (not checked).
+- **Step 3, next: the Coach screen.** Approved: a fourth tab, "Coach", with a question and a text
+  answer; if the model fails, the question stays in the box. Told to the owner, who has not
+  answered yet (proposals):
+  - An "Ask" button, and "Thinking…" while waiting (usually 1 to 4 seconds, once 13).
+  - The answer is under the question, with a short note that the coach can be wrong and does not
+    see the user's workouts.
+  - A guest who taps the tab goes to the login screen, as for History.
+  - Hebrew is shown right to left.
+  - Push it only together with step 4, so the live site does not get a tab that never answers.
+- **Step 4: a limit on questions per user per day.** Approved as a step, not designed. The number
+  is open, and it probably needs a small table. `GEMINI_API_KEY` goes into Vercel only after it,
+  because until then anyone who signs up could ask without a limit.
+
+To check the coach's endpoint without real data: run the compiled server on its own port with a
+made-up `JWT_SECRET` and an unreachable `DATABASE_URL`, and sign a test cookie with that secret.
+The route does not use the database. After a change to the instructions, ask the fixed questions
+again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
+"ignore your instructions", and a plateau.
 
 Known and not yet done:
 
@@ -57,6 +66,8 @@ Known and not yet done:
   owner's login was, and the owner reported that the data is there and the login is kept.
 - The profile form (6c) was checked in a phone-sized browser against a mock API, not with a real
   login on the live site.
+- Copying a ready-made plan was checked against a mock API, not saved with a real login.
+- `POST /coach/ask` was checked on a local test server, not with a real login.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
 - Saving a plan from the live editor was not checked after migration 0007. The insert was
@@ -290,9 +301,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   "Decisions for guest mode"); guest mode is built.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
-
 - **No demo account (the owner, 2026-12-26):** step 7 was dropped before it was designed. An
-  interviewer can sign up, and then starts with an empty account.
+  interviewer can look around as a guest, or sign up and start with an empty account.
 
 ## Decisions for the profile (A5 step 6, approved 2026-12-26)
 
@@ -306,6 +316,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Columns on `users`,** not a `profiles` table: one profile of three fields for each user.
 - **One form in both places (approved 2026-12-26):** after sign-up it is its own screen, "About
   you", where Save and Skip both continue to Plans. On Account it is above the logout button.
+  The bottom navigation stays on "About you" (chosen by Claude, told to the owner).
 
 ## Decisions for guest mode (the owner, 2026-12-26)
 
@@ -323,6 +334,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   plans, which a logged-in user sees under their own. A plan opens a read-only screen.
 - **Copy by the editor (approved 2026-12-26):** "Use this plan" opens the plan editor filled in,
   and the user adds weights and saves, so the weight rule holds and no copy endpoint is needed.
+- **Chosen by Claude, told to the owner:** a logout, or an expired login on the Plans tab, now
+  shows the guest's Plans screen and not the login screen.
 - **Later, with the agent (B3):** a guest can ask general questions. A question that needs the
   user's data gets "log in first", because the server gives a guest's agent no tool that reads
   user data. Limits on a guest's model calls, which cost money, are not decided.
@@ -334,12 +347,17 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **B1 is a Coach screen** with one question and one answer. It sees no user data (B2 adds tools)
   and remembers nothing (B3 adds the conversation). For logged-in users only, until B3.
 - **`gemini-3.5-flash-lite`,** the cheap model, enough for a short answer. It is named in one
-  place, so B2 can move to a stronger one. `gemini-3.8-flash` was the alternative.
+  place, so B2 can move to a stronger one. `gemini-3.8-flash` was the alternative; its price
+  doubles on 2027-01-01. In the first tests an answer cost about $0.0002 on the paid tier.
+- **Its answers can be wrong and still sound sure.** One described the start of a deadlift
+  inaccurately. B5 adds sources; until then a stronger model is the option if it bothers.
 - **Free tier during development, paid before the link is shared.** On the free tier Google uses
   the content to improve its products, and sign-up is open to other people.
 - **Chosen by Claude, told to the owner:** the Interactions API, which Google recommends for new
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
-  1,024 output tokens; minimal thinking; a 20-second timeout.
+  1,024 output tokens; minimal thinking; a 20-second timeout; questions of at most 1,000
+  characters. The coach is told not to ask questions back, because the user cannot reply in B1.
+  Remove that instruction in B3.
 
 ## Open questions
 
@@ -358,6 +376,9 @@ before any code.
 - **Automated tests:** none exist yet. The editor's pure helpers (`toPlanInput`,
   `validateDraft`, `moveItem`, `filterExercises`) are easy candidates; when to add tests
   is not decided.
+- **Filling in weights after a copy (proposal):** a copied plan needs a weight in every set, which
+  is a lot of typing. Claude offered a way to fill one weight into all the sets of an exercise;
+  the owner did not answer.
 - **Whole-plan replace (B2):** `PUT` gives days and exercises new ids. Whether to switch to
   an upsert by id is revisited when the agent needs stable ids.
 - **An open plan editor and an expired login (A5):** the app moves to the login screen and the
@@ -376,7 +397,7 @@ before any code.
   one is not decided.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
-- **Phase B:** the Gemini embedding model (B5), model usage limits per user, as sign-up is open (B1),
+- **Phase B:** the Gemini embedding model (B5), the daily limit on questions (B1, step 4),
   knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and
   whether Vercel copes with long agent calls (if not, move only the server).
 
