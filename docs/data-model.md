@@ -23,7 +23,8 @@ The reasons are in `architecture.md`.
 
 ## Entities and relationships (conceptual)
 
-- A **user** has a **profile**: body weight, height, experience and current lifts.
+- A **user** has a **profile**: body weight, height and experience, all
+  optional.
 - A user has **plans**. A plan has **training days**. A day has **planned
   exercises**, and each one references an **exercise** in the library.
 - A planned exercise has a list of planned sets, each with its reps and weight.
@@ -52,11 +53,16 @@ as `barbell-bench-press`), `name`, `primary_muscle`, `secondary_muscles` (text a
 
 ## Users and plan tables
 
-**`users`**: `id`, `email`, `password_hash`, `created_at`. The two credential columns were
+**`users`**: `id`, `email`, `password_hash`, `body_weight`, `height_cm`, `experience`,
+`created_at`. The two credential columns were
 added by migration 0008. They are empty only for the fixed
 default user (`DEFAULT_USER_ID` in `server/src/default-user.ts`, created by
 `npm run db:seed`), which becomes the owner's account with `npm run account:set-owner`, so no
 plan or workout row has to change. Emails are unique and stored in lowercase, which the database checks.
+
+The profile columns (migration 0009) are null when the user did not say. They are on `users`
+and not in their own table, because each user has one profile of three fields. Only the current
+body weight is kept, in kg. The allowed `experience` values are in `shared/src/profile.ts`.
 
 **`plans`** (`user_id`, `name`, timestamps) → **`plan_days`** (`plan_id`, `name`, `position`)
 → **`planned_exercises`** (`plan_day_id`, `exercise_id`, `position`).

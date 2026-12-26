@@ -1,4 +1,4 @@
-import type { Equipment, Muscle } from "@training/shared";
+import type { Equipment, Experience, Muscle } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -24,11 +24,18 @@ export const users = pgTable(
     email: text("email").unique(),
     // The result of hashing the password, never the password itself.
     passwordHash: text("password_hash"),
+    // The profile. Null means the user did not say. Only the current body weight is kept.
+    bodyWeight: numeric("body_weight", { precision: 5, scale: 2 }),
+    heightCm: integer("height_cm"),
+    // Valid values are in shared/ (EXPERIENCE_LEVELS) and enforced by the server.
+    experience: text("experience").$type<Experience>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     // Without this, "Dana@x.com" and "dana@x.com" would be two accounts.
     check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
+    check("users_body_weight_positive", sql`${t.bodyWeight} > 0`),
+    check("users_height_positive", sql`${t.heightCm} > 0`),
   ],
 );
 

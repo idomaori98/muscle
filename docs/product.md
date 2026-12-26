@@ -32,7 +32,7 @@ explain in depth in an interview.
 0. Exercise library (built): browse the shared catalog, search by name, filter by
    muscle and equipment, and see two photos per exercise. No video or animation for
    now; a user who wants to know how to perform an exercise will ask the agent later.
-1. Onboarding profile: body weight, height, experience, current lifts.
+1. Onboarding profile: body weight, height and experience. Optional, and the user can skip it.
 2. Create a plan with a form, or in a conversation with the agent. The user chooses how
    many training days (1 to 7) and how many exercises in each day; nothing is fixed.
    Later, ready-made templates (for example A/B or full body) that the user can edit or

@@ -109,10 +109,11 @@ features:
 
   - id: user-profile
     name: Onboarding Profile
-    description: Body weight, height, experience and current lifts.
-    status: planned
+    description: Body weight, height and experience, optional, for the agent to use later.
+    status: in_progress
     phase: A5
-    related_docs: [docs/product.md, docs/data-model.md]
+    related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
+    source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql]
     dependencies: [user-auth]
 
   - id: demo-account

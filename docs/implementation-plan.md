@@ -50,10 +50,16 @@ approved decisions are in "Decisions for A5". Steps:
      sign-up. Done (2026-12-25), checked in a phone-sized browser against a temporary in-memory
      Postgres.
    - 5b, the server: `getCurrentUserId` reads the login cookie, and a request with no valid
-     login gets 401. Built (2026-12-25). Checked over HTTP against a temporary in-memory
+     login gets 401. Done (2026-12-25), and the owner logged in on the live site with all the
+     data in place. Checked over HTTP against a temporary in-memory
      Postgres: every route rejects a missing, forged or expired token, and one user cannot
      read, change or delete another's plan or workout.
-6. Onboarding profile. **Next.** 7. Demo account. Both still need design.
+6. Onboarding profile (see "Decisions for the profile"):
+   - 6a, migration 0009, three empty columns on `users`: done, and applied to the
+     real database (2026-12-26).
+   - 6b, read and update the profile in the API. **Next.**
+   - 6c, the form, after sign-up and on the Account screen.
+7. Demo account. Still needs design.
 
 Known and not yet done:
 
@@ -291,6 +297,15 @@ editor was never checked; `PUT` itself was checked with `curl`.
   library, which needs a mix of open and locked screens.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
+
+## Decisions for the profile (A5 step 6, approved 2026-12-26)
+
+- **Fields:** body weight, height and experience (a range of years). Current lifts were dropped:
+  they need a table of their own and repeat what the plan and the history already hold. The
+  agent can ask for them when it builds a first plan.
+- **When:** a screen after sign-up with a Skip button, and editing on the Account screen. Chosen
+  over a required step, because nothing uses the profile before phase B.
+- **Columns on `users`,** not a `profiles` table: one profile of three fields for each user.
 
 ## Open questions
 

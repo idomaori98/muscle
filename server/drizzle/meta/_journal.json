@@ -64,6 +64,13 @@
       "when": 1798219019546,
       "tag": "0008_user_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798294031160,
+      "tag": "0009_user_profile",
+      "breakpoints": true
     }
   ]
 }
