@@ -1,3 +1,12 @@
+import type { Experience } from "@training/shared";
+
+export const experienceLabels: Record<Experience, string> = {
+  under_1_year: "Under 1 year",
+  "1_to_3_years": "1 to 3 years",
+  "3_to_5_years": "3 to 5 years",
+  over_5_years: "Over 5 years",
+};
+
 // Words that need more than "replace _ with a space and capitalize".
 const overrides: Record<string, string> = {
   ez_bar: "EZ bar",

@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of A3 (2026-12-25). The code is the source of truth.
+> Status: reflects the code as of A5 step 6 (2026-12-26). The code is the source of truth.
 
 ## Purpose
 
@@ -15,7 +15,8 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `server/` (`@training/server`): the Express API.
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
-  the workout schema (`workout.ts`), and the sign-up and login schemas (`auth.ts`).
+  the workout schema (`workout.ts`), the sign-up and login schemas (`auth.ts`) and the profile
+  schema (`profile.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 
@@ -108,7 +109,12 @@ API change would need two commits).
   rest of the app. If that download fails, the screen still lists the numbers.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
-  the Plans screen, shows who is logged in and the logout button.
+  the Plans screen, shows who is logged in, the profile and the logout button.
+- The profile form is `ProfileForm`, loaded by `ProfileSection` (query key `profile`), which mounts
+  the form only once the saved values are there. It is on `/account` and on `/about-you`
+  (`AboutYouScreen`), where `GuestOnly` sends a new account after sign-up. Skip is outside the
+  form, so it works also when the profile cannot be loaded. The number boxes are text inputs with
+  a number keyboard, so that a comma is accepted; an empty box is sent as null.
 - Every other screen needs a login: `App.tsx` puts them inside `RequireUser`
   (`client/src/components/AuthGates.tsx`), which sends a guest to `/login` and back to the same
   screen after it. `GuestOnly` does the opposite around login and sign-up. This is only for the

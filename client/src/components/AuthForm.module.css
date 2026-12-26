@@ -42,3 +42,8 @@
 .submit:disabled {
   opacity: 0.6;
 }
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+}

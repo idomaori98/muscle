@@ -33,20 +33,9 @@ decisions: which are approved, which are only proposals, and which are still ope
 ## Next steps
 
 A5 is in progress. Sign-up, login, the locked API and the owner's account (steps 1 to 5) are
-done and live (2026-12-25), and so is the profile API. How they work is in `code-structure.md`;
+done and live (2026-12-25). Step 6, the profile (API and form), is built. How they work is in `code-structure.md`;
 the reasons are in "Decisions for A5" and "Decisions for the profile". What is left:
 
-- **Step 6c, next: the profile form.** 6a (migration 0009, applied to the real database) and 6b
-  (`GET /profile`, `PUT /profile`) are done (2026-12-26). Approved: a screen after sign-up with a
-  Skip button, and editing on the Account screen. Told to the owner, who has not answered yet
-  (proposals):
-  - One form in both places. After sign-up the screen is titled "About you", and both Save and
-    Skip continue to Plans. On Account it is above the logout button, with the saved values.
-  - Body weight (a comma also counts as a decimal point) and height are number boxes; experience
-    is a choice of the four ranges or "Not set". All optional.
-  - A short line says why it is asked, such as "Optional. Your coach will use this later."
-  - Note for the build: `GuestOnly` moves on to the app right after a sign-up, so that is where
-    the new screen has to come in.
 - **Step 7: the demo account.** Not designed. Present options to the owner first.
 
 Known and not yet done:
@@ -54,8 +43,8 @@ Known and not yet done:
 - No automated tests exist.
 - Sign-up was never done for real on the live site, to avoid a test user in the database. The
   owner's login was, and the owner reported that the data is there and the login is kept.
-- Reading and saving a profile with a real login was not checked on the live site; the form (6c)
-  is the way to do it.
+- The profile form (6c) was checked in a phone-sized browser against a mock API, not with a real
+  login on the live site.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
 - Saving a plan from the live editor was not checked after migration 0007. The insert was
@@ -300,6 +289,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Limits (proposed by Claude, not objected to):** 20 to 400 kg and 100 to 250 cm, wide on
   purpose, to catch only typing mistakes.
 - **Columns on `users`,** not a `profiles` table: one profile of three fields for each user.
+- **One form in both places (approved 2026-12-26):** after sign-up it is its own screen, "About
+  you", where Save and Skip both continue to Plans. On Account it is above the logout button.
 
 ## Open questions
 

@@ -7,6 +7,7 @@ import type {
   Plan,
   PlanInput,
   PlanSummary,
+  Profile,
   SignupInput,
   Workout,
   WorkoutInput,
@@ -195,4 +196,29 @@ export async function logOut(): Promise<void> {
   if (!res.ok) {
     throw requestError(res);
   }
+}
+
+// The logged-in user's profile. A field that was never filled in is null.
+export async function fetchProfile(): Promise<Profile> {
+  const res = await fetch(`${apiUrl}/profile`);
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  const data: { profile: Profile } = await res.json();
+  return data.profile;
+}
+
+// Replaces the whole profile, so all three fields are always sent.
+export async function saveProfile(profile: Profile): Promise<Profile> {
+  const res = await fetch(`${apiUrl}/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  const data: { profile: Profile } = await res.json();
+  return data.profile;
 }

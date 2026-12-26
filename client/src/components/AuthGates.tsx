@@ -57,6 +57,9 @@ export function RequireUser() {
 // moves the user on after a successful login.
 export function GuestOnly() {
   const { data: user } = useUserQuery();
-  const from: string | undefined = useLocation().state?.from;
-  return user ? <Navigate to={from ?? "/plans"} replace /> : <Outlet />;
+  const { pathname, state } = useLocation();
+  const from: string | undefined = state?.from;
+  // A new account is first asked about its profile, which leads on to the plans.
+  const next = pathname === "/signup" ? "/about-you" : (from ?? "/plans");
+  return user ? <Navigate to={next} replace /> : <Outlet />;
 }

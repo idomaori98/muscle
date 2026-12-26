@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import { GuestOnly, RequireUser } from "./components/AuthGates.tsx";
+import AboutYouScreen from "./screens/AboutYouScreen.tsx";
 import AccountScreen from "./screens/AccountScreen.tsx";
 import LoginScreen from "./screens/LoginScreen.tsx";
 import PlanEditorScreen from "./screens/PlanEditorScreen.tsx";
@@ -31,6 +32,7 @@ function App() {
         <Route path="/history" element={<HistoryScreen />} />
         <Route path="/history/:id" element={<WorkoutDetailsScreen />} />
         <Route path="/history/exercise/:exerciseId" element={<ExerciseChartScreen />} />
+        <Route path="/about-you" element={<AboutYouScreen />} />
         <Route path="/account" element={<AccountScreen />} />
         <Route path="*" element={<Navigate to="/library" replace />} />
       </Route>

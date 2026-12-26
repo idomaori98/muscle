@@ -110,10 +110,10 @@ features:
   - id: user-profile
     name: Onboarding Profile
     description: Body weight, height and experience, optional, for the agent to use later.
-    status: in_progress
+    status: implemented
     phase: A5
     related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
-    source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql, server/src/profile-store.ts, server/src/routes/profile.ts, server/src/index.ts]
+    source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql, server/src/profile-store.ts, server/src/routes/profile.ts, server/src/index.ts, client/src/api.ts, client/src/App.tsx, client/src/components/AuthGates.tsx, client/src/components/ProfileForm.tsx, client/src/components/ProfileSection.tsx, client/src/components/AuthForm.module.css, client/src/lib/profile.ts, client/src/lib/labels.ts, client/src/screens/AboutYouScreen.tsx, client/src/screens/AccountScreen.tsx]
     api_endpoints: ["GET /profile", "PUT /profile"]
     dependencies: [user-auth]
 

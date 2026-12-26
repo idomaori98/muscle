@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { logOut } from "../api.ts";
+import ProfileSection from "../components/ProfileSection.tsx";
 import screen from "../components/Screen.module.css";
 import { changeCurrentUser, useCurrentUser } from "../lib/current-user.ts";
 import styles from "./AccountScreen.module.css";
 
-// /account: who is logged in, and the logout button.
+// /account: who is logged in, the profile, and the logout button.
 function AccountScreen() {
   const user = useCurrentUser();
   const navigate = useNavigate();
@@ -32,6 +33,9 @@ function AccountScreen() {
       <p className={styles.email}>
         <span className={screen.muted}>Logged in as</span> {user.email}
       </p>
+      <h2>Profile</h2>
+      <ProfileSection />
+      <hr className={styles.divider} />
       {logout.isError && (
         <p role="alert">Could not log out. Check your connection and try again.</p>
       )}
