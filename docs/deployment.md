@@ -48,6 +48,9 @@ change it there. The reason for the cookie is in `implementation-plan.md`.
   required: the server stops at startup without it. Production and `server/.env` use different
   values. Changing it logs everyone out. A new required variable must be in Vercel before the
   code that needs it is pushed, or the live server does not start.
+- Server: `GEMINI_API_KEY` is the key from Google AI Studio, used by the coach. For now it is
+  only needed in `server/.env`. It is not required at startup: without it only the coach fails,
+  because the app must work without AI.
 - A changed variable applies only to the next deployment: use Redeploy.
 
 The client project also needs `client/vercel.json` to rewrite every other path to

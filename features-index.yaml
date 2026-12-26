@@ -138,11 +138,20 @@ features:
 
   - id: agent-workout-summary
     name: Post-Workout Summary
-    description: First model call, a text summary after each workout.
-    status: planned
+    description: Dropped on 2026-12-26. The agent acts only when the user asks.
+    status: deprecated
     phase: B1
     related_docs: [docs/agent.md]
     dependencies: [workout-logging]
+
+  - id: coach-question
+    name: Coach Question
+    description: First model call. One question about training and one text answer, with no user data and no history.
+    status: in_progress
+    phase: B1
+    related_docs: [docs/agent.md, docs/implementation-plan.md, docs/deployment.md]
+    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts]
+    dependencies: [user-auth]
 
   - id: agent-tools
     name: Agent Tools and Proposals
@@ -150,7 +159,7 @@ features:
     status: planned
     phase: B2
     related_docs: [docs/agent.md]
-    dependencies: [agent-workout-summary]
+    dependencies: [coach-question, workout-logging]
 
   - id: agent-chat
     name: Agent Chat

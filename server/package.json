@@ -10,9 +10,11 @@
     "db:generate": "node --env-file-if-exists=.env ../node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --env-file-if-exists=.env ../node_modules/drizzle-kit/bin.cjs migrate",
     "db:seed": "tsx --env-file-if-exists=.env src/seed/run.ts",
-    "account:set-owner": "tsx --env-file-if-exists=.env src/scripts/set-owner-account.ts"
+    "account:set-owner": "tsx --env-file-if-exists=.env src/scripts/set-owner-account.ts",
+    "coach:ask": "tsx --env-file-if-exists=.env src/scripts/ask-coach.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "@training/shared": "*",
     "cors": "^2.8.6",
     "drizzle-orm": "^0.45.4",

@@ -34,9 +34,18 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 Phase A is done: A5 (accounts and the profile) is built and live (2026-12-26). How it works is
 in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for the profile".
-Guest mode with ready-made plans is built (2026-12-26, see "Decisions for guest mode"). The next
-milestone is B1, the first model call. The owner has not started it yet: present the options
-(such as the Gemini model) before any code.
+Guest mode with ready-made plans is built (2026-12-26, see "Decisions for guest mode"). B1,
+the first model call, is in progress (see "Decisions for the agent"):
+
+- Step 1, a terminal script that asks the coach one question and shows its tokens and cost:
+  built (2026-12-26). Checked by hand with seven questions (technique, Hebrew, missing user data,
+  pain, off topic, "ignore your instructions", a plateau). Answers took 1 to 4 seconds, once 13,
+  and cost about $0.0002 each on the paid tier.
+- Step 1 told the coach not to ask questions back, since B1 has no conversation. Remove that
+  line in B3.
+- Step 2: `POST /coach/ask`, with a login.
+- Step 3: the Coach screen, a fourth tab. If the model fails, the question stays in the box.
+- Step 4: a limit on questions per user per day. How to count them is not designed.
 
 Known and not yet done:
 
@@ -64,7 +73,7 @@ Known and not yet done:
 | A3 | History and charts | done (2026-12-25) |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
-| B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
+| B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | in progress |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
@@ -315,6 +324,20 @@ editor was never checked; `PUT` itself was checked with `curl`.
   user's data gets "log in first", because the server gives a guest's agent no tool that reads
   user data. Limits on a guest's model calls, which cost money, are not decided.
 
+## Decisions for the agent (the owner, 2026-12-26)
+
+- **The agent acts only when asked.** No summary and no proposals after a workout. This drops the
+  post-workout summary that B1 was planned around.
+- **B1 is a Coach screen** with one question and one answer. It sees no user data (B2 adds tools)
+  and remembers nothing (B3 adds the conversation). For logged-in users only, until B3.
+- **`gemini-3.5-flash-lite`,** the cheap model, enough for a short answer. It is named in one
+  place, so B2 can move to a stronger one. `gemini-3.8-flash` was the alternative.
+- **Free tier during development, paid before the link is shared.** On the free tier Google uses
+  the content to improve its products, and sign-up is open to other people.
+- **Chosen by Claude, told to the owner:** the Interactions API, which Google recommends for new
+  code, with `store: false`, so Google does not keep the exchange to continue it later; at most
+  1,024 output tokens; minimal thinking; a 20-second timeout.
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
@@ -334,10 +357,6 @@ before any code.
   is not decided.
 - **Whole-plan replace (B2):** `PUT` gives days and exercises new ids. Whether to switch to
   an upsert by id is revisited when the agent needs stable ids.
-- **Proposals after a workout (B1, B2):** `agent.md` says the agent gives a summary plus
-  proposals after every workout. After dropping the progression rule, the owner described
-  advice on request. `product.md` now says only "summarizes" after a workout. Whether
-  unasked proposals stay is not decided.
 - **An open plan editor and an expired login (A5):** the app moves to the login screen and the
   unsaved changes are lost. A workout is safe. Whether to protect the editor too is not decided.
 - **Limiting login attempts (A5):** not built; whether and how is not decided.
@@ -354,7 +373,7 @@ before any code.
   one is not decided.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
-- **Phase B:** Gemini chat and embedding models (B1, B5), model usage limits per user, as sign-up is open (B1),
+- **Phase B:** the Gemini embedding model (B5), model usage limits per user, as sign-up is open (B1),
   knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and
   whether Vercel copes with long agent calls (if not, move only the server).
 
@@ -362,7 +381,7 @@ before any code.
 
 - Asking the agent how to perform an exercise (instead of showing video).
 - Importing a plan by pasting free text, which the agent turns into a plan the user approves.
-- A weekly summary, RPE (how hard each set felt), a rest timer, a deload week and
+- A weekly summary (on request), RPE (how hard each set felt), a rest timer, a deload week and
   personal records.
 - Evals for the agent.
 

@@ -6,8 +6,8 @@
 ## Purpose
 
 A mobile-first PWA for experienced strength-training lifters. Users manage a
-training plan and log sets at the gym. After each workout an AI coach agent
-summarizes the session, and when asked it advises on progression. The agent changes the
+training plan and log sets at the gym. An AI coach agent answers
+when asked, for example about progression. The agent changes the
 plan only after the user approves.
 
 It is a portfolio project. Every part must be simple enough for the owner to
@@ -42,14 +42,13 @@ explain in depth in an interview.
    and sets can be added. "Finish workout" asks whether to use today's numbers next time or keep
    the previous ones, so a weak day does not lower them, and saves the workout either way.
    A workout never changes the plan itself.
-4. End of workout: the agent summarizes the session.
-5. History (built): a list of past workouts, the sets of each one, deleting one, and a chart
+4. History (built): a list of past workouts, the sets of each one, deleting one, and a chart
    per exercise over time.
-6. Chat with the agent, for example "my shoulder hurts, swap the exercise". The agent
+5. Chat with the agent. It acts only when the user writes to it, for example "my shoulder hurts, swap the exercise". The agent
    can also review the current plan against the user's history and data and suggest
    changes, or build a whole plan from the library's exercises. Both are proposals: the
    plan changes only after the user approves.
-7. Memory screen: see what the agent remembers about you, and delete it.
+6. Memory screen: see what the agent remembers about you, and delete it.
 
 ## Planning and progression
 

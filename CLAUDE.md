@@ -11,7 +11,8 @@ sets, Finish, and install to the home screen as "Muscle". A3 (history and charts
 done: past workouts, deleting one, and a progress chart per exercise. A5 (accounts) is done:
 sign-up and login, every request needs a login and sees only that user's data, and an optional
 profile. That completes phase A. Guest mode is done too: without
-a login, the exercise library and ready-made plans can be viewed. The next steps, the
+a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
+first call to the model, so far only from a terminal script. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
@@ -44,9 +45,10 @@ Run from the repo root (npm workspaces):
 - `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
 - `npm run db:seed -w @training/server`: load the exercise library, link its photos from `client/public/exercise-images/`, and create the fixed default user (safe to repeat).
 - `npm run account:set-owner -w @training/server`: set the email and password of the default user, the owner's account (asks for them; the owner runs it, never the assistant). Also resets a forgotten password.
+- `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, and see the tokens and the cost.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
-Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:
+Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), `GEMINI_API_KEY` (only the coach needs it), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:
 it calls `/api`, which is forwarded to the server. `GET /health/db` checks the database connection.
 
 Tests and lint commands are added when those exist.
@@ -74,6 +76,7 @@ Tests and lint commands are added when those exist.
 - Phase A (the app with no AI) comes before phase B (the agent).
 - Logging sets never depends on AI.
 - There are no automatic progression rules. The agent advises on progression when asked.
+- The agent acts only when the user asks. No automatic summaries or messages.
 - The agent never changes data directly. Write tools only create proposals that
   the user approves.
 - App data and RAG knowledge stay in separate schemas, with no links between them.
