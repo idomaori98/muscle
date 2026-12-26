@@ -34,11 +34,9 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 Phase A is done: A5 (accounts and the profile) is built and live (2026-12-26). How it works is
 in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for the profile".
-Next is guest mode with ready-made plans (see "Decisions for guest mode"), before B1:
-
-- Step 1, the exercise library open to guests: built (2026-12-26).
-- Step 2, the ready-made plans and their screens: built (2026-12-26).
-- **Step 3, next:** copying a ready-made plan into one's own plans.
+Guest mode with ready-made plans is built (2026-12-26, see "Decisions for guest mode"). The next
+milestone is B1, the first model call. The owner has not started it yet: present the options
+(such as the Gemini model) before any code.
 
 Known and not yet done:
 
@@ -277,7 +275,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   the phone. A logout keeps it, and only its owner sees it. Chosen over deleting it on logout or
   blocking the logout, which do not cover an expired login.
 - **A guest sees only login and sign-up (the owner, 2026-12-25).** Replaced on 2026-12-26 (see
-  "Decisions for guest mode"); today a guest also sees the exercise library.
+  "Decisions for guest mode"); guest mode is built.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
 
@@ -311,7 +309,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   written by Claude for the owner to change. Sets and reps only, no weights.
 - **Screens (approved 2026-12-26):** the Plans tab is open to a guest and shows the ready-made
   plans, which a logged-in user sees under their own. A plan opens a read-only screen.
-- **Copy by the editor (proposed by Claude):** "Use this plan" opens the plan editor filled in,
+- **Copy by the editor (approved 2026-12-26):** "Use this plan" opens the plan editor filled in,
   and the user adds weights and saves, so the weight rule holds and no copy endpoint is needed.
 - **Later, with the agent (B3):** a guest can ask general questions. A question that needs the
   user's data gets "log in first", because the server gives a guest's agent no tool that reads

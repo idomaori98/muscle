@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { READY_PLANS } from "@training/shared";
 import { Link, useParams } from "react-router";
 import { fetchExercises } from "../api.ts";
+import { useUserQuery } from "../components/AuthGates.tsx";
 import screen from "../components/Screen.module.css";
 import styles from "./ReadyPlanScreen.module.css";
 
@@ -9,6 +10,8 @@ import styles from "./ReadyPlanScreen.module.css";
 function ReadyPlanScreen() {
   const { slug } = useParams();
   const plan = READY_PLANS.find((item) => item.slug === slug);
+  // `null` is a guest. While the answer is unknown, neither button shows.
+  const { data: user } = useUserQuery();
   // The plan only names slugs; the exercise names come from the cached library.
   const { data: library, isError, refetch } = useQuery({
     queryKey: ["exercises"],
@@ -27,6 +30,18 @@ function ReadyPlanScreen() {
       {plan && (
         <>
           <h1>{plan.name}</h1>
+          {/* The copy is saved only when the user saves it in the editor. */}
+          {user && (
+            <Link to={`/plans/new?from=${plan.slug}`} className={styles.use}>
+              Use this plan
+            </Link>
+          )}
+          {user === null && (
+            // `from` brings the user back to this plan after the login.
+            <Link to="/login" state={{ from: `/plans/ready/${plan.slug}` }} className={styles.use}>
+              Log in to use this plan
+            </Link>
+          )}
           {isError && (
             <div>
               <p>Could not load the exercises.</p>

@@ -55,10 +55,10 @@ features:
   - id: plan-templates
     name: Plan Templates
     description: Ready-made plans (such as A/B or full body) to read for ideas or copy into one's own plans.
-    status: in_progress
+    status: implemented
     phase: A5
     related_docs: [docs/product.md, docs/implementation-plan.md]
-    source_files: [shared/src/ready-plans.ts, shared/src/index.ts, client/src/screens/PlansScreen.tsx, client/src/screens/PlansScreen.module.css, client/src/screens/ReadyPlanScreen.tsx, client/src/screens/ReadyPlanScreen.module.css, client/src/components/MyPlans.tsx, client/src/App.tsx]
+    source_files: [shared/src/ready-plans.ts, shared/src/index.ts, client/src/screens/PlansScreen.tsx, client/src/screens/PlansScreen.module.css, client/src/screens/ReadyPlanScreen.tsx, client/src/screens/ReadyPlanScreen.module.css, client/src/components/MyPlans.tsx, client/src/App.tsx, client/src/screens/PlanEditorScreen.tsx, client/src/lib/draft-plan.ts]
     dependencies: [plan-form]
 
   - id: active-plan
@@ -121,7 +121,7 @@ features:
   - id: guest-mode
     name: Guest Mode
     description: Without a login, view the exercise library and ready-made plans, and save nothing.
-    status: in_progress
+    status: implemented
     phase: A5
     related_docs: [docs/product.md, docs/implementation-plan.md]
     source_files: [server/src/index.ts, client/src/App.tsx, client/src/components/AuthGates.tsx, client/src/screens/LibraryScreen.tsx, client/src/screens/LibraryScreen.module.css]

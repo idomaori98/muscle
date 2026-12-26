@@ -35,7 +35,7 @@ explain in depth in an interview.
 1. Onboarding profile: body weight, height and experience. Optional, and the user can skip it.
 2. Create a plan with a form, or in a conversation with the agent. The user chooses how
    many training days (1 to 7) and how many exercises in each day; nothing is fixed.
-   A ready-made plan (see "Accounts") can also be copied as a starting point (not built).
+   A ready-made plan (see "Accounts") can also be copied as a starting point.
 3. Workout (built): tap "Start workout" on a plan, pick a day (such as A, B or Full body; there
    is no "next" day) and log weight and reps for each set, with last time's numbers in faint
    grey. A box left untouched is saved with its grey number. A set that was not done is removed,
@@ -68,7 +68,8 @@ never changes the plan: the plan is the target and the grey numbers show what wa
 - Guest mode: without a login, the exercise library and ready-made plans can be
   viewed, and nothing can be saved.
 - Ready-made plans (built): Full Body A/B, Upper / Lower and Push / Pull / Legs. A logged-in
-  user can read them for ideas; copying one into their own plans is not built.
+  user can read them for ideas, or tap "Use this plan" to open a copy in the editor, add weights
+  and save it.
 
 ## Related documentation
 

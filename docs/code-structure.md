@@ -73,7 +73,9 @@ API change would need two commits).
 - The ready-made plans are data in `shared/`, with exercises named by `slug`. `PlansScreen`,
   open to everyone, lists them, and `/plans/ready/:slug` (`ReadyPlanScreen`) shows one, taking
   the names from the cached library. Nothing checks the slugs at build time, so check them
-  against the library after editing the file.
+  against the library after editing the file. "Use this plan" opens
+  `/plans/new?from=<slug>`, where the editor starts from a copy with empty weights
+  (`draftFromReadyPlan`), and saving is the usual `POST /plans`.
 - For a logged-in user, `MyPlans` above that list shows the plans from `GET /plans` (query key `plans`), with an empty
   state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
   `/plans/new`; both routes show the plan editor screen.

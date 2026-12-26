@@ -1,4 +1,4 @@
-import type { Plan, PlanInput } from "@training/shared";
+import type { Exercise, Plan, PlanInput, ReadyPlan } from "@training/shared";
 import { parseNumber } from "./parse-number.ts";
 
 // The plan while it is being edited. Same shape as the API's input, with two differences:
@@ -74,6 +74,25 @@ export function draftFromPlan(plan: Plan): DraftPlan {
           weight: set.weight === null ? "" : String(set.weight),
         })),
       })),
+    })),
+  };
+}
+
+// A copy of a ready-made plan, as a new plan that is not saved yet. The weights start empty,
+// because each person has their own. An exercise that is not in the library is left out.
+export function draftFromReadyPlan(plan: ReadyPlan, library: Exercise[]): DraftPlan {
+  return {
+    name: plan.name,
+    days: plan.days.map((day) => ({
+      ...newDraftDay(day.name),
+      exercises: day.exercises.flatMap(({ slug, sets, reps }) => {
+        const exercise = library.find((item) => item.slug === slug);
+        if (!exercise) return [];
+        return {
+          exerciseId: exercise.id,
+          sets: Array.from({ length: sets }, () => ({ reps: String(reps), weight: "" })),
+        };
+      }),
     })),
   };
 }
