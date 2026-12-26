@@ -104,3 +104,12 @@
   background: transparent;
   color: var(--color-accent);
 }
+
+.section {
+  margin-top: var(--space-4);
+  font-size: 1.1rem;
+}
+
+.login {
+  color: var(--color-accent);
+}

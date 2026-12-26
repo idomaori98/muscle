@@ -9,6 +9,7 @@ import WorkoutDetailsScreen from "./screens/WorkoutDetailsScreen.tsx";
 import ExerciseChartScreen from "./screens/ExerciseChartScreen.tsx";
 import LibraryScreen from "./screens/LibraryScreen.tsx";
 import PlansScreen from "./screens/PlansScreen.tsx";
+import ReadyPlanScreen from "./screens/ReadyPlanScreen.tsx";
 import SignupScreen from "./screens/SignupScreen.tsx";
 import StartWorkoutScreen from "./screens/StartWorkoutScreen.tsx";
 import WorkoutScreen from "./screens/WorkoutScreen.tsx";
@@ -23,11 +24,12 @@ function App() {
       </Route>
       <Route element={<OpenToAll />}>
         <Route path="/library" element={<LibraryScreen />} />
+        <Route path="/plans" element={<PlansScreen />} />
+        <Route path="/plans/ready/:slug" element={<ReadyPlanScreen />} />
       </Route>
       <Route path="/" element={<Navigate to="/library" replace />} />
       <Route path="*" element={<Navigate to="/library" replace />} />
       <Route element={<RequireUser />}>
-        <Route path="/plans" element={<PlansScreen />} />
         <Route path="/plans/new" element={<PlanEditorScreen />} />
         <Route path="/plans/:id" element={<PlanEditorScreen />} />
         <Route path="/plans/:id/start" element={<StartWorkoutScreen />} />

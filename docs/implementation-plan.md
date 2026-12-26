@@ -37,9 +37,8 @@ in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for
 Next is guest mode with ready-made plans (see "Decisions for guest mode"), before B1:
 
 - Step 1, the exercise library open to guests: built (2026-12-26).
-- **Step 2, next: the ready-made plans and their screens.** Their content and where a guest sees
-  them are not decided: propose to the owner first.
-- Step 3: copying a ready-made plan into one's own plans.
+- Step 2, the ready-made plans and their screens: built (2026-12-26).
+- **Step 3, next:** copying a ready-made plan into one's own plans.
 
 Known and not yet done:
 
@@ -308,6 +307,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A file in code (the owner, 2026-12-26):** the ready-made plans are a fixed list in `shared/`,
   with exercises named by `slug`. Chosen over database rows, which need a migration, new
   endpoints and plans with no owner.
+- **Three plans (approved 2026-12-26):** Full Body A/B, Upper / Lower and Push / Pull / Legs,
+  written by Claude for the owner to change. Sets and reps only, no weights.
+- **Screens (approved 2026-12-26):** the Plans tab is open to a guest and shows the ready-made
+  plans, which a logged-in user sees under their own. A plan opens a read-only screen.
 - **Copy by the editor (proposed by Claude):** "Use this plan" opens the plan editor filled in,
   and the user adds weights and saves, so the weight rule holds and no copy endpoint is needed.
 - **Later, with the agent (B3):** a guest can ask general questions. A question that needs the

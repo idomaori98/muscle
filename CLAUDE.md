@@ -11,7 +11,7 @@ sets, Finish, and install to the home screen as "Muscle". A3 (history and charts
 done: past workouts, deleting one, and a progress chart per exercise. A5 (accounts) is done:
 sign-up and login, every request needs a login and sees only that user's data, and an optional
 profile. That completes phase A. Next is guest mode: a guest can
-already browse the exercise library. The next steps, the
+already browse the exercise library and ready-made plans. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 

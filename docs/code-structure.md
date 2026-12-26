@@ -16,7 +16,7 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
   the workout schema (`workout.ts`), the sign-up and login schemas (`auth.ts`) and the profile
-  schema (`profile.ts`).
+  schema (`profile.ts`), and the ready-made plans (`ready-plans.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 
@@ -70,7 +70,11 @@ API change would need two commits).
   `q`) live in the URL, so refresh, back and shared links keep them. The server's own
   filters in `GET /exercises` are not used by the client for now; they stay for when the
   library grows (for example with external sources).
-- The Plans screen lists the plans from `GET /plans` (query key `plans`), with an empty
+- The ready-made plans are data in `shared/`, with exercises named by `slug`. `PlansScreen`,
+  open to everyone, lists them, and `/plans/ready/:slug` (`ReadyPlanScreen`) shows one, taking
+  the names from the cached library. Nothing checks the slugs at build time, so check them
+  against the library after editing the file.
+- For a logged-in user, `MyPlans` above that list shows the plans from `GET /plans` (query key `plans`), with an empty
   state and a "New plan" button. Tapping a plan goes to `/plans/:id` and the button to
   `/plans/new`; both routes show the plan editor screen.
 - Each plan has a "Start workout" button to `/plans/:id/start` (`StartWorkoutScreen`), where
@@ -115,7 +119,8 @@ API change would need two commits).
   (`AboutYouScreen`), where `GuestOnly` sends a new account after sign-up. Skip is outside the
   form, so it works also when the profile cannot be loaded. The number boxes are text inputs with
   a number keyboard, so that a comma is accepted; an empty box is sent as null.
-- The library is open to everyone (`OpenToAll`), with a "Log in" link for a guest. Login and
+- The library and the Plans screens above are open to everyone (`OpenToAll`), with a "Log in"
+  link for a guest. Login and
   sign-up show the bottom navigation, so a guest can go back to it.
 - Every other screen needs a login: `App.tsx` puts them inside `RequireUser`
   (`client/src/components/AuthGates.tsx`), which sends a guest to `/login` and back to the same

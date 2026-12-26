@@ -65,10 +65,10 @@ never changes the plan: the plan is the target and the grey numbers show what wa
 ## Users
 
 - Sign-up and login (built). Every user sees only their own data.
-- Guest mode: without a login, the exercise library (built) and ready-made plans (not built) can be
+- Guest mode: without a login, the exercise library and ready-made plans can be
   viewed, and nothing can be saved.
-- Ready-made plans (agreed, not built), such as A/B or full body, which a logged-in user can
-  read for ideas or copy into their own plans.
+- Ready-made plans (built): Full Body A/B, Upper / Lower and Push / Pull / Legs. A logged-in
+  user can read them for ideas; copying one into their own plans is not built.
 
 ## Related documentation
 
