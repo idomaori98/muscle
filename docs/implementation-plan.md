@@ -43,9 +43,12 @@ the first model call, is in progress (see "Decisions for the agent"):
   and cost about $0.0002 each on the paid tier.
 - Step 1 told the coach not to ask questions back, since B1 has no conversation. Remove that
   line in B3.
-- Step 2: `POST /coach/ask`, with a login.
-- Step 3: the Coach screen, a fourth tab. If the model fails, the question stays in the box.
+- Step 2, `POST /coach/ask` with a login: built (2026-12-26), and checked on a test server with
+  a real answer, a wrong key, bad input and no login.
+- **Step 3, next:** the Coach screen, a fourth tab. If the model fails, the question stays in the box.
 - Step 4: a limit on questions per user per day. How to count them is not designed.
+  `GEMINI_API_KEY` goes into Vercel only after it, because until then anyone who signs up could
+  ask without a limit.
 
 Known and not yet done:
 

@@ -4,6 +4,7 @@ import express from "express";
 import { requireUser } from "./current-user.js";
 import { db } from "./db.js";
 import { authRouter } from "./routes/auth.js";
+import { coachRouter } from "./routes/coach.js";
 import { exercisesRouter } from "./routes/exercises.js";
 import { plansRouter } from "./routes/plans.js";
 import { profileRouter } from "./routes/profile.js";
@@ -44,6 +45,7 @@ app.use(requireUser);
 app.use("/plans", plansRouter);
 app.use("/workouts", workoutsRouter);
 app.use("/profile", profileRouter);
+app.use("/coach", coachRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

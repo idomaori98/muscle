@@ -1,7 +1,7 @@
 # Agent
 
 > Status: agreed design (2026-12-21, updated 2026-12-26). Built in phase B. So far there
-> is only one call to the model, from a terminal script (B1 step 1).
+> is one call to the model, from the API and a terminal script (B1). It has no screen yet.
 
 ## Purpose
 

@@ -1,7 +1,7 @@
 // Asks the coach one question from the terminal and shows everything about the call: what was
 // sent, what came back, how many tokens and what they cost. For trying out the instructions.
 // Usage: npm run coach:ask -w @training/server -- "your question"
-import { askCoach, COACH_INSTRUCTIONS, COACH_MODEL } from "../coach.js";
+import { askCoach, COACH_INSTRUCTIONS, COACH_MODEL, explainCoachError } from "../coach.js";
 
 // Dollars per million tokens on the paid tier, checked on 2026-12-26. The free tier costs
 // nothing. Thinking is billed as output. Update these together with COACH_MODEL.
@@ -30,9 +30,7 @@ if (!question) {
     console.log(`Paid tier: $${cost.toFixed(6)}, or $${(cost * 1000).toFixed(2)} for 1,000 like it`);
     console.log(`Time: ${seconds} s`);
   } catch (error) {
-    console.error(`--- No answer\n${error instanceof Error ? error.message : error}`);
-    // Google's own explanation (a wrong key, over the limit) is in the reply's body.
-    if (error instanceof Error && "body" in error) console.error(error.body);
+    console.error(`--- No answer\n${explainCoachError(error)}`);
     process.exitCode = 1;
   }
 }

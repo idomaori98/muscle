@@ -150,7 +150,8 @@ features:
     status: in_progress
     phase: B1
     related_docs: [docs/agent.md, docs/implementation-plan.md, docs/deployment.md]
-    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts]
+    source_files: [shared/src/coach.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/index.ts, server/src/scripts/ask-coach.ts]
+    api_endpoints: ["POST /coach/ask"]
     dependencies: [user-auth]
 
   - id: agent-tools

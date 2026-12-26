@@ -1,0 +1,20 @@
+// A question to the coach (the agent). The server validates the request with this schema, and
+// the screen can check its box with the same rules.
+import { z } from "zod";
+
+// Every character sent to the model costs money, so this is also a cap on the cost.
+export const MAX_QUESTION_LENGTH = 1000;
+
+// The body of POST /coach/ask.
+export const coachQuestionSchema = z.object({
+  question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),
+});
+
+export type CoachQuestion = z.infer<typeof coachQuestionSchema>;
+
+// The answer of POST /coach/ask.
+export interface CoachReply {
+  answer: string;
+  // The answer reached the length limit and stops in the middle.
+  cut: boolean;
+}

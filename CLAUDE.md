@@ -12,7 +12,7 @@ done: past workouts, deleting one, and a progress chart per exercise. A5 (accoun
 sign-up and login, every request needs a login and sees only that user's data, and an optional
 profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
-first call to the model, so far only from a terminal script. The next steps, the
+first call to the model, so far in the API and a terminal script, with no screen. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 

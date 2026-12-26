@@ -61,3 +61,10 @@ export async function askCoach(question: string): Promise<CoachAnswer> {
     },
   };
 }
+
+// Why there was no answer, for the server's log. The SDK's error also holds the whole request
+// and reply, which are long and private, so only the message and Google's explanation are used.
+export function explainCoachError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  return "body" in error ? `${error.message}\n${error.body}` : `${error.name}: ${error.message}`;
+}

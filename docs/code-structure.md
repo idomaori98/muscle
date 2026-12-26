@@ -16,7 +16,7 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
   the workout schema (`workout.ts`), the sign-up and login schemas (`auth.ts`) and the profile
-  schema (`profile.ts`), and the ready-made plans (`ready-plans.ts`).
+  schema (`profile.ts`), the ready-made plans (`ready-plans.ts`) and the coach's question (`coach.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 
@@ -221,6 +221,11 @@ API change would need two commits).
   clears a saved value by accident). There is no id in the URL: it is always the logged-in user.
   The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
   reads the password hash.
+- `POST /coach/ask` takes `{ question }` (at most 1,000 characters, `coachQuestionSchema`) and
+  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. Nothing is saved.
+  Any failure of the model is `503` with one message, and the reason is only in the server's
+  log. The log has the number of tokens of each answer but never the question. The call itself is
+  described in `agent.md`.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - `requireUser` (`server/src/current-user.ts`) runs before every router except `/health`,
   `/auth` and `/exercises` (a shared catalog with no user data), and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a
