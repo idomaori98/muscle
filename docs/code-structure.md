@@ -202,6 +202,11 @@ API change would need two commits).
   replaces them, with the sign-up form's rules. It asks in the terminal and hides the password,
   because command arguments are saved in the terminal's history. A login that is already open
   stays valid after a password change, because tokens cannot be cancelled.
+- `GET /profile` returns `{ profile }`, with null for what the user did not fill in, and
+  `PUT /profile` replaces all three fields (`profileSchema`; a missing field is `400`, so it never
+  clears a saved value by accident). There is no id in the URL: it is always the logged-in user.
+  The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
+  reads the password hash.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - `requireUser` (`server/src/current-user.ts`) runs before every router except `/health` and
   `/auth`, and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a

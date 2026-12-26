@@ -57,8 +57,9 @@ approved decisions are in "Decisions for A5". Steps:
 6. Onboarding profile (see "Decisions for the profile"):
    - 6a, migration 0009, three empty columns on `users`: done, and applied to the
      real database (2026-12-26).
-   - 6b, read and update the profile in the API. **Next.**
-   - 6c, the form, after sign-up and on the Account screen.
+   - 6b, `GET /profile` and `PUT /profile`: done, and checked over HTTP against a temporary
+     in-memory Postgres (2026-12-26).
+   - 6c, **next:** the form, after sign-up and on the Account screen.
 7. Demo account. Still needs design.
 
 Known and not yet done:
@@ -305,6 +306,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   agent can ask for them when it builds a first plan.
 - **When:** a screen after sign-up with a Skip button, and editing on the Account screen. Chosen
   over a required step, because nothing uses the profile before phase B.
+- **Limits (proposed by Claude, not objected to):** 20 to 400 kg and 100 to 250 cm, wide on
+  purpose, to catch only typing mistakes.
 - **Columns on `users`,** not a `profiles` table: one profile of three fields for each user.
 
 ## Open questions

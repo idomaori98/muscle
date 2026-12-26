@@ -113,7 +113,8 @@ features:
     status: in_progress
     phase: A5
     related_docs: [docs/product.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql]
+    source_files: [shared/src/profile.ts, server/src/schema.ts, server/drizzle/0009_user_profile.sql, server/src/profile-store.ts, server/src/routes/profile.ts, server/src/index.ts]
+    api_endpoints: ["GET /profile", "PUT /profile"]
     dependencies: [user-auth]
 
   - id: demo-account
