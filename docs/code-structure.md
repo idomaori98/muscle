@@ -113,6 +113,10 @@ API change would need two commits).
   bodyweight exercise reps (and the added weight, if any). `ProgressChart` is the only file that
   imports Recharts and is loaded with `React.lazy`, because the library is about as large as the
   rest of the app. If that download fails, the screen still lists the numbers.
+- The Coach tab (`/coach`, `CoachScreen`) sends one question to `POST /coach/ask` and shows the
+  answer. It is a mutation and not a query, because each call costs money and must run only on a
+  tap. Nothing is cached or saved. The question and the answer use `dir="auto"`, so their first
+  letter decides the direction. The answer is shown as plain text, never as HTML.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
   the Plans screen, shows who is logged in, the profile and the logout button.

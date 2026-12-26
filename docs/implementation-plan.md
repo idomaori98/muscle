@@ -40,16 +40,9 @@ B1, the first model call, is in progress (see "Decisions for the agent"):
 - Step 1, a terminal script that asks the coach one question and shows its tokens and cost: done.
 - Step 2, `POST /coach/ask` with a login: done and pushed. The owner was advised to keep
   `GEMINI_API_KEY` out of Vercel for now, so on the live site it should answer `503` (not checked).
-- **Step 3, next: the Coach screen.** Approved: a fourth tab, "Coach", with a question and a text
-  answer; if the model fails, the question stays in the box. Told to the owner, who has not
-  answered yet (proposals):
-  - An "Ask" button, and "Thinking…" while waiting (usually 1 to 4 seconds, once 13).
-  - The answer is under the question, with a short note that the coach can be wrong and does not
-    see the user's workouts.
-  - A guest who taps the tab goes to the login screen, as for History.
-  - Hebrew is shown right to left.
-  - Push it only together with step 4, so the live site does not get a tab that never answers.
-- **Step 4: a limit on questions per user per day.** Approved as a step, not designed. The number
+- Step 3, the Coach screen: built, see "Decisions for the agent". **Do not push it before step 4,**
+  so the live site does not get a tab that never answers.
+- **Step 4, next: a limit on questions per user per day.** Approved as a step, not designed. The number
   is open, and it probably needs a small table. `GEMINI_API_KEY` goes into Vercel only after it,
   because until then anyone who signs up could ask without a limit.
 
@@ -67,7 +60,9 @@ Known and not yet done:
 - The profile form (6c) was checked in a phone-sized browser against a mock API, not with a real
   login on the live site.
 - Copying a ready-made plan was checked against a mock API, not saved with a real login.
-- `POST /coach/ask` was checked on a local test server, not with a real login.
+- `POST /coach/ask` and the Coach screen were checked on a local test server with a made-up login,
+  not with a real one, and not on a real phone.
+- An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
 - Saving a plan from the live editor was not checked after migration 0007. The insert was
@@ -358,6 +353,13 @@ editor was never checked; `PUT` itself was checked with `curl`.
   1,024 output tokens; minimal thinking; a 20-second timeout; questions of at most 1,000
   characters. The coach is told not to ask questions back, because the user cannot reply in B1.
   Remove that instruction in B3.
+- **The Coach screen (approved 2026-12-26):** a fourth tab with a question box and an "Ask" button,
+  which says "Thinking…" while waiting. The answer is under the box, with a note that the coach can
+  be wrong and does not see the user's workouts. If the model fails, the question stays in the box.
+  A guest who taps the tab goes to the login screen. Hebrew is shown right to left.
+- **Chosen by Claude (proposals, easy to change):** the answer repeats the question it belongs to,
+  because the box may already hold another one; leaving the screen clears the question and the
+  answer, until B3 keeps the conversation.
 
 ## Open questions
 

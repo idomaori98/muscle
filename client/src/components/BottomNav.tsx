@@ -6,6 +6,7 @@ const tabs = [
   { to: "/library", label: "Library" },
   { to: "/plans", label: "Plans" },
   { to: "/history", label: "History" },
+  { to: "/coach", label: "Coach" },
 ];
 
 function BottomNav() {

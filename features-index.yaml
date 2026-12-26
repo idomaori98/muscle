@@ -149,8 +149,8 @@ features:
     description: First model call. One question about training and one text answer, with no user data and no history.
     status: in_progress
     phase: B1
-    related_docs: [docs/agent.md, docs/implementation-plan.md, docs/deployment.md]
-    source_files: [shared/src/coach.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/index.ts, server/src/scripts/ask-coach.ts]
+    related_docs: [docs/agent.md, docs/code-structure.md, docs/implementation-plan.md, docs/deployment.md]
+    source_files: [shared/src/coach.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/index.ts, server/src/scripts/ask-coach.ts, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx, client/src/screens/CoachScreen.tsx, client/src/screens/CoachScreen.module.css]
     api_endpoints: ["POST /coach/ask"]
     dependencies: [user-auth]
 

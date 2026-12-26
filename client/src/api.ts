@@ -1,5 +1,6 @@
 import type {
   AuthUser,
+  CoachReply,
   Exercise,
   ExerciseSession,
   LastSets,
@@ -221,4 +222,19 @@ export async function saveProfile(profile: Profile): Promise<Profile> {
   }
   const data: { profile: Profile } = await res.json();
   return data.profile;
+}
+
+// One question to the coach. The time limit is longer than the server's own limit on the model
+// (20 seconds), so the server normally answers first.
+export async function askCoach(question: string): Promise<CoachReply> {
+  const res = await fetch(`${apiUrl}/coach/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  return await res.json();
 }
