@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router";
-import { GuestOnly, RequireUser } from "./components/AuthGates.tsx";
+import { GuestOnly, OpenToAll, RequireUser } from "./components/AuthGates.tsx";
 import AboutYouScreen from "./screens/AboutYouScreen.tsx";
 import AccountScreen from "./screens/AccountScreen.tsx";
 import LoginScreen from "./screens/LoginScreen.tsx";
@@ -21,9 +21,12 @@ function App() {
         <Route path="/login" element={<LoginScreen />} />
         <Route path="/signup" element={<SignupScreen />} />
       </Route>
-      <Route element={<RequireUser />}>
-        <Route path="/" element={<Navigate to="/library" replace />} />
+      <Route element={<OpenToAll />}>
         <Route path="/library" element={<LibraryScreen />} />
+      </Route>
+      <Route path="/" element={<Navigate to="/library" replace />} />
+      <Route path="*" element={<Navigate to="/library" replace />} />
+      <Route element={<RequireUser />}>
         <Route path="/plans" element={<PlansScreen />} />
         <Route path="/plans/new" element={<PlanEditorScreen />} />
         <Route path="/plans/:id" element={<PlanEditorScreen />} />
@@ -34,7 +37,6 @@ function App() {
         <Route path="/history/exercise/:exerciseId" element={<ExerciseChartScreen />} />
         <Route path="/about-you" element={<AboutYouScreen />} />
         <Route path="/account" element={<AccountScreen />} />
-        <Route path="*" element={<Navigate to="/library" replace />} />
       </Route>
     </Routes>
   );

@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-26: A0 to A3 are done and live. A5 is in progress.
+> Status as of 2026-12-26: A0 to A3 and A5 are done and live.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -32,11 +32,14 @@ decisions: which are approved, which are only proposals, and which are still ope
 
 ## Next steps
 
-A5 is in progress. Sign-up, login, the locked API and the owner's account (steps 1 to 5) are
-done and live (2026-12-25). Step 6, the profile (API and form), is built. How they work is in `code-structure.md`;
-the reasons are in "Decisions for A5" and "Decisions for the profile". What is left:
+Phase A is done: A5 (accounts and the profile) is built and live (2026-12-26). How it works is
+in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for the profile".
+Next is guest mode with ready-made plans (see "Decisions for guest mode"), before B1:
 
-- **Step 7: the demo account.** Not designed. Present options to the owner first.
+- Step 1, the exercise library open to guests: built (2026-12-26).
+- **Step 2, next: the ready-made plans and their screens.** Their content and where a guest sees
+  them are not decided: propose to the owner first.
+- Step 3: copying a ready-made plan into one's own plans.
 
 Known and not yet done:
 
@@ -63,7 +66,7 @@ Known and not yet done:
 | A2 | Today's workout and set logging. Installable to the home screen | done (2026-12-25) |
 | A3 | History and charts | done (2026-12-25) |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
-| A5 | Sign-up, onboarding profile, per-user data separation, demo account | in progress |
+| A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: post-workout summary, text only (prompt, cost, AI failure) | not started |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
@@ -274,10 +277,13 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A workout in progress belongs to a user (the owner, 2026-12-25):** each user has their own on
   the phone. A logout keeps it, and only its owner sees it. Chosen over deleting it on logout or
   blocking the logout, which do not cover an expired login.
-- **A guest sees only login and sign-up (the owner, 2026-12-25).** Chosen over an open exercise
-  library, which needs a mix of open and locked screens.
+- **A guest sees only login and sign-up (the owner, 2026-12-25).** Replaced on 2026-12-26 (see
+  "Decisions for guest mode"); today a guest also sees the exercise library.
 - **Chosen by Claude, told to the owner:** passwords have at least 8 characters with no other
   rules, and sign-up is open to anyone. Not built: a limit on login attempts.
+
+- **No demo account (the owner, 2026-12-26):** step 7 was dropped before it was designed. An
+  interviewer can sign up, and then starts with an empty account.
 
 ## Decisions for the profile (A5 step 6, approved 2026-12-26)
 
@@ -291,6 +297,22 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Columns on `users`,** not a `profiles` table: one profile of three fields for each user.
 - **One form in both places (approved 2026-12-26):** after sign-up it is its own screen, "About
   you", where Save and Skip both continue to Plans. On Account it is above the logout button.
+
+## Decisions for guest mode (the owner, 2026-12-26)
+
+- **A guest can look but not save:** the exercise library and ready-made plans are open. Own
+  plans, workouts, history and the profile need a login. It replaces the dropped demo account
+  as the way to see the app without signing up.
+- **Ready-made plans:** a logged-in user can read them for ideas or copy one into their own
+  plans. No example workout history.
+- **A file in code (the owner, 2026-12-26):** the ready-made plans are a fixed list in `shared/`,
+  with exercises named by `slug`. Chosen over database rows, which need a migration, new
+  endpoints and plans with no owner.
+- **Copy by the editor (proposed by Claude):** "Use this plan" opens the plan editor filled in,
+  and the user adds weights and saves, so the weight rule holds and no copy endpoint is needed.
+- **Later, with the agent (B3):** a guest can ask general questions. A question that needs the
+  user's data gets "log in first", because the server gives a guest's agent no tool that reads
+  user data. Limits on a guest's model calls, which cost money, are not decided.
 
 ## Open questions
 
@@ -331,15 +353,13 @@ before any code.
   one is not decided.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
-- **Phase B:** Gemini chat and embedding models (B1, B5), demo-account usage limits (B1),
+- **Phase B:** Gemini chat and embedding models (B1, B5), model usage limits per user, as sign-up is open (B1),
   knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and
   whether Vercel copes with long agent calls (if not, move only the server).
 
 ## After version 1 (agreed backlog, not scheduled)
 
 - Asking the agent how to perform an exercise (instead of showing video).
-- Ready-made plan templates (such as A/B or full body), which the user can edit or save
-  as they are.
 - Importing a plan by pasting free text, which the agent turns into a plan the user approves.
 - A weekly summary, RPE (how hard each set felt), a rest timer, a deload week and
   personal records.

@@ -115,6 +115,8 @@ API change would need two commits).
   (`AboutYouScreen`), where `GuestOnly` sends a new account after sign-up. Skip is outside the
   form, so it works also when the profile cannot be loaded. The number boxes are text inputs with
   a number keyboard, so that a comma is accepted; an empty box is sent as null.
+- The library is open to everyone (`OpenToAll`), with a "Log in" link for a guest. Login and
+  sign-up show the bottom navigation, so a guest can go back to it.
 - Every other screen needs a login: `App.tsx` puts them inside `RequireUser`
   (`client/src/components/AuthGates.tsx`), which sends a guest to `/login` and back to the same
   screen after it. `GuestOnly` does the opposite around login and sign-up. This is only for the
@@ -213,10 +215,9 @@ API change would need two commits).
   The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
   reads the password hash.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
-- `requireUser` (`server/src/current-user.ts`) runs before every router except `/health` and
-  `/auth`, and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a
-  new router is locked unless it is put above it on purpose. The exercise library is locked too,
-  to keep one rule.
+- `requireUser` (`server/src/current-user.ts`) runs before every router except `/health`,
+  `/auth` and `/exercises` (a shared catalog with no user data), and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a
+  new router is locked unless it is put above it on purpose.
 - The owner of a request comes from `getCurrentUserId` (same file), never
   from the body. Every plan query filters by it. New plans get ids generated in the server,
   and the whole plan is saved in one transaction.

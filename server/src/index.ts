@@ -36,10 +36,11 @@ app.get("/health/db", async (_req, res) => {
 });
 
 app.use("/auth", authRouter);
+// The exercise library is a shared catalog with no user data, so a guest can read it.
+app.use("/exercises", exercisesRouter);
 
 // Everything below needs a login. A new router goes here, unless it is meant to be open.
 app.use(requireUser);
-app.use("/exercises", exercisesRouter);
 app.use("/plans", plansRouter);
 app.use("/workouts", workoutsRouter);
 app.use("/profile", profileRouter);

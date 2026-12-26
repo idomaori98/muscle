@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { EQUIPMENT, MUSCLES } from "@training/shared";
 import { useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { fetchExercises } from "../api.ts";
+import { useUserQuery } from "../components/AuthGates.tsx";
 import ExerciseRow from "../components/ExerciseRow.tsx";
 import FilterChips from "../components/FilterChips.tsx";
 import screen from "../components/Screen.module.css";
@@ -21,6 +22,8 @@ function LibraryScreen() {
   const muscle = pick(params.get("muscle"), MUSCLES);
   const equipment = pick(params.get("equipment"), EQUIPMENT);
   const q = params.get("q") ?? "";
+  // `null` is a guest. While the answer is unknown, nothing extra is shown.
+  const { data: user } = useUserQuery();
 
   function setParam(key: string, value: string | null) {
     setParams(
@@ -48,7 +51,14 @@ function LibraryScreen() {
 
   return (
     <main className={screen.screen}>
-      <h1>Exercise library</h1>
+      <header className={styles.header}>
+        <h1>Exercise library</h1>
+        {user === null && (
+          <Link to="/login" className={styles.login}>
+            Log in
+          </Link>
+        )}
+      </header>
 
       <div className={styles.filters}>
         <input

@@ -1,7 +1,7 @@
 # Product
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
-> (A1), logging a workout (A2), history with charts (A3), and accounts (part of A5). The other flows below are still plans.
+> (A1), logging a workout (A2), history with charts (A3), and accounts with a profile (A5). The other flows below are still plans.
 
 ## Purpose
 
@@ -35,8 +35,7 @@ explain in depth in an interview.
 1. Onboarding profile: body weight, height and experience. Optional, and the user can skip it.
 2. Create a plan with a form, or in a conversation with the agent. The user chooses how
    many training days (1 to 7) and how many exercises in each day; nothing is fixed.
-   Later, ready-made templates (for example A/B or full body) that the user can edit or
-   save as they are (backlog).
+   A ready-made plan (see "Accounts") can also be copied as a starting point (not built).
 3. Workout (built): tap "Start workout" on a plan, pick a day (such as A, B or Full body; there
    is no "next" day) and log weight and reps for each set, with last time's numbers in faint
    grey. A box left untouched is saved with its grey number. A set that was not done is removed,
@@ -65,9 +64,11 @@ never changes the plan: the plan is the target and the grey numbers show what wa
 
 ## Users
 
-- Sign-up and login (built). Every user sees only their own data, and without a login only the
-  login and sign-up screens are shown.
-- A demo account with a few weeks of prepared workouts, for interviewers.
+- Sign-up and login (built). Every user sees only their own data.
+- Guest mode: without a login, the exercise library (built) and ready-made plans (not built) can be
+  viewed, and nothing can be saved.
+- Ready-made plans (agreed, not built), such as A/B or full body, which a logged-in user can
+  read for ideas or copy into their own plans.
 
 ## Related documentation
 

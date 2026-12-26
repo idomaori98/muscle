@@ -54,9 +54,9 @@ features:
 
   - id: plan-templates
     name: Plan Templates
-    description: Ready-made plans (such as A/B or full body) that the user can edit or save as they are. Post-v1 backlog.
+    description: Ready-made plans (such as A/B or full body) to read for ideas or copy into one's own plans.
     status: planned
-    phase: post-v1
+    phase: A5
     related_docs: [docs/product.md, docs/implementation-plan.md]
     dependencies: [plan-form]
 
@@ -117,10 +117,20 @@ features:
     api_endpoints: ["GET /profile", "PUT /profile"]
     dependencies: [user-auth]
 
+  - id: guest-mode
+    name: Guest Mode
+    description: Without a login, view the exercise library and ready-made plans, and save nothing.
+    status: in_progress
+    phase: A5
+    related_docs: [docs/product.md, docs/implementation-plan.md]
+    source_files: [server/src/index.ts, client/src/App.tsx, client/src/components/AuthGates.tsx, client/src/screens/LibraryScreen.tsx, client/src/screens/LibraryScreen.module.css]
+    api_endpoints: ["GET /exercises"]
+    dependencies: [user-auth, plan-templates]
+
   - id: demo-account
     name: Demo Account
-    description: Account with prepared workouts for interviewers.
-    status: planned
+    description: Dropped on 2026-12-26. An interviewer signs up instead.
+    status: deprecated
     phase: A5
     related_docs: [docs/product.md]
     dependencies: [user-auth, workout-history]

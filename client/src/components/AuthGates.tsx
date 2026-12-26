@@ -7,7 +7,7 @@ import styles from "../screens/AccountScreen.module.css";
 
 // The remembered user is shown at once and checked with the server in the background. With
 // no signal the check fails and the remembered user stays.
-function useUserQuery() {
+export function useUserQuery() {
   return useQuery({
     queryKey: currentUserKey,
     queryFn: loadCurrentUser,
@@ -53,6 +53,16 @@ export function RequireUser() {
   );
 }
 
+// Around the screens that are open to everyone. No check: they show at once.
+export function OpenToAll() {
+  return (
+    <>
+      <Outlet />
+      <BottomNav />
+    </>
+  );
+}
+
 // Around login and sign-up. A logged-in user has nothing to do there, and that is also what
 // moves the user on after a successful login.
 export function GuestOnly() {
@@ -61,5 +71,12 @@ export function GuestOnly() {
   const from: string | undefined = state?.from;
   // A new account is first asked about its profile, which leads on to the plans.
   const next = pathname === "/signup" ? "/about-you" : (from ?? "/plans");
-  return user ? <Navigate to={next} replace /> : <Outlet />;
+  if (user) return <Navigate to={next} replace />;
+  // The bottom bar lets a guest go back to the library.
+  return (
+    <>
+      <Outlet />
+      <BottomNav />
+    </>
+  );
 }
