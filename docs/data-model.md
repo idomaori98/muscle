@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1), and so do the workout tables (A2). The other entities below are still
+> exist (A1), and so do the workout tables (A2) and the coach's question counter (B1). The other entities below are still
 > conceptual. The code is the source of truth: `server/src/schema.ts`.
 
 ## Purpose

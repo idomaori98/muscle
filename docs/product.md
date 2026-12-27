@@ -64,6 +64,7 @@ never changes the plan: the plan is the target and the grey numbers show what wa
 
 ## Users
 
+- For now the app is for the owner and a few friends, not a wide audience (the owner, 2026-12-26).
 - Sign-up and login (built). Every user sees only their own data.
 - Guest mode: without a login, the exercise library and ready-made plans can be
   viewed, and nothing can be saved.

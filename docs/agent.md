@@ -59,7 +59,8 @@ The tool and skill names above are examples from planning, not final names.
 standing instructions and one call: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
 `npm run coach:ask` runs it from the terminal and prints the instructions, the answer, the
-tokens and the cost, to try out a change in the wording.
+tokens and the cost, to try out a change in the wording. The script does not count toward the daily
+limit, which is checked in the route (see `code-structure.md`).
 
 ## Constraints
 

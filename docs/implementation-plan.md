@@ -39,13 +39,15 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Next: B2, tools.** Not started and not designed. The owner decides when it starts and shares in
-the design: which tools come first, how the agent loop works, and the model.
+**Next: B2, tools.** Not started and not designed. The owner was asked whether to start planning it
+and has not answered yet. Before any code, decide together (see "Open questions for B2"): which tools
+come first, how the agent loop works, the model, and when Gemini moves to the paid tier.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
 The route counts the question in the database first, so it needs PGlite (see "Testing writes")
-with a user row whose id is in the cookie. With an empty `GEMINI_API_KEY` it answers `503` and
+with a user row whose id is in the cookie; `@electric-sql/pglite-socket` lets the server connect to
+it. With an empty `GEMINI_API_KEY` it answers `503` and
 still counts, which checks the limit without calling the model. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", and a plateau.
@@ -355,7 +357,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   which says "Thinking…" while waiting. The answer is under the box, with a note that the coach can
   be wrong and does not see the user's workouts. If the model fails, the question stays in the box.
   A guest who taps the tab goes to the login screen. Hebrew is shown right to left.
-- **Chosen by Claude (proposals, easy to change):** the answer repeats the question it belongs to,
+- **Chosen by Claude, told to the owner before the screen was approved:** the answer repeats the question it belongs to,
   because the box may already hold another one; leaving the screen clears the question and the
   answer, until B3 keeps the conversation.
 
@@ -372,6 +374,22 @@ editor was never checked; `PUT` itself was checked with `curl`.
   many questions sent at once cannot pass the limit.
 - **The user sees a message only when the limit is reached,** and the question stays in the box.
   The day changes at midnight UTC (2 or 3 at night in Israel).
+
+## Open questions for B2
+
+Not decided. The proposals are Claude's, told to the owner on 2026-12-27, not answered yet.
+
+- **Which tools first (proposal):** one read tool, the history of one exercise, to understand the
+  mechanism before adding more.
+- **When to add plan-change proposals (proposal):** only after reading works well.
+- **The agent loop:** how many steps one question may take. Each step is another paid model call.
+- **The model:** whether `gemini-3.5-flash-lite` is good enough at choosing tools.
+- **When to move Gemini to the paid tier:** the decision is "before the link is shared". From B2 the
+  model also receives workout data, and the owner plans to let a few friends use the app, so Claude
+  suggested deciding this before B2.
+- **What B1 assumed and B2 changes:** the daily limit counts questions and not model calls; the time
+  limits (20 seconds in the server, 30 in the client) were set for one call; and the instructions and
+  the note on the screen both say that the coach does not see the user's workouts.
 
 ## Open questions
 
@@ -405,7 +423,7 @@ before any code.
 - **The code that adopts an old workout draft:** `loadWorkoutDraft` gives a draft saved before
   accounts to the first user who opens the app. It can be removed once no phone holds one.
 - **The `muscle-api` Vercel project:** see `deployment.md`. The owner was asked to look at it in
-  Vercel and delete it if it is a leftover, and has not said what it is.
+  Vercel and delete it if it is a leftover (again on 2026-12-27), and has not said what it is.
 - **Separate test database:** there is one database for development and production, so
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.
