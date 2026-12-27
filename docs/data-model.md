@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1), and so do the workout tables (A2) and the coach's question counter (B1). The other entities below are still
+> exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). The other entities below are still
 > conceptual. The code is the source of truth: `server/src/schema.ts`.
 
 ## Purpose
@@ -115,6 +115,24 @@ exercise.
 together are the primary key, so two questions sent at once update the same row and cannot create
 two counters. A new day is a new row, so nothing is reset at midnight. The questions themselves are
 not stored. Rows are deleted with their user.
+
+## Plan proposals
+
+**`plan_proposals`** (`user_id`, `plan_id`, `plan_updated_at`, `changes`, `reason`, `status`,
+`created_at`, `decided_at`), migration 0011: plan changes that the coach proposed. No code reads or
+writes it yet (B2, step 5).
+
+- A row changes nothing by itself. The plan is written only when the user approves.
+- `status` is `pending`, `approved`, `rejected` or `outdated` (the plan was edited since, or a newer
+  proposal replaced it). `decided_at` is empty exactly while it is pending, which the database checks.
+- A plan has at most one pending proposal: a unique index that covers only the pending rows.
+- `plan_updated_at` is the plan's `updated_at` when the proposal was made. Saving a plan gives its days
+  and exercises new ids, so a proposal for a plan that was edited since must not be applied. Compare
+  the two as JavaScript dates: Postgres keeps microseconds, which a JavaScript date loses.
+- `changes` is JSON, unlike `planned_sets`: it is written once and read whole, and each kind of change
+  has its own shape. The cost is that the server, and not the database, must check it.
+- `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
+  deleted with their plan or user.
 
 ## Exercise photos
 

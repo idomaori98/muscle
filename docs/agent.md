@@ -47,7 +47,8 @@ sending data to the model happen only when the user asks for something.
 - **RAG and memory are different things.** RAG is general knowledge that we write
   in advance. Memory is personal knowledge that the agent writes during
   conversations.
-- **Human in the loop.** Every plan change is a proposal with approve and reject.
+- **Human in the loop.** Every plan change is a proposal with approve and reject. The agent makes one
+  only when the user explicitly asks for a change, not when they ask for an opinion.
 - **Tools first, then MCP.** First the tools are defined in code. In B8 they move
   to an MCP server that the agent connects to as a client. That step shows what
   problem MCP solves.

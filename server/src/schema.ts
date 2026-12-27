@@ -6,12 +6,14 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   primaryKey,
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -207,5 +209,49 @@ export const coachUsage = pgTable(
     // The user and the day together are the key, so there cannot be two counters for one day.
     primaryKey({ columns: [t.userId, t.day] }),
     check("coach_usage_questions_positive", sql`${t.questions} > 0`),
+  ],
+);
+
+// `outdated`: the plan was edited after the proposal was made, or a newer proposal replaced it.
+export type ProposalStatus = "pending" | "approved" | "rejected" | "outdated";
+
+// A change to a plan that the coach proposed. A row here changes nothing by itself: the plan is
+// written only when the user approves. Decided proposals stay, as a history of what was refused.
+export const planProposals = pgTable(
+  "plan_proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // A proposal means nothing without its plan, so it is deleted with it.
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plans.id, { onDelete: "cascade" }),
+    // The plan's `updated_at` when the proposal was made. If the plan has another one by the time of
+    // the approval, it was edited since, and the proposal may point to a day or exercise that moved.
+    planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }).notNull(),
+    // JSON and not rows, unlike `planned_sets`: it is written once, always read whole, and each kind
+    // of change has its own shape. The database cannot check it, so the server does.
+    changes: jsonb("changes").notNull(),
+    // Why, in the coach's words. Kept because the answer itself is not saved.
+    reason: text("reason").notNull(),
+    status: text("status").$type<ProposalStatus>().notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // When it stopped being pending.
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "plan_proposals_status_known",
+      sql`${t.status} in ('pending', 'approved', 'rejected', 'outdated')`,
+    ),
+    check(
+      "plan_proposals_decided_at_matches_status",
+      sql`(${t.status} = 'pending') = (${t.decidedAt} is null)`,
+    ),
+    // At most one waiting proposal for a plan. The index covers only the pending rows, so any
+    // number of decided ones can stay.
+    uniqueIndex("plan_proposals_one_pending").on(t.planId).where(sql`${t.status} = 'pending'`),
   ],
 );

@@ -40,8 +40,8 @@ daily limit. The owner asked from the live site and got an answer. The reasons a
 the agent" and "Decisions for the daily limit".
 
 **Now: B2, tools.** Read tools were designed and approved on 2026-12-27 (see "Decisions for B2").
-Steps 1 to 4a are live, and 4b (`get_plans`) is built. **Next: step 5, plan-change proposals,** which
-starts with a design discussion with the owner. Sub-steps:
+Steps 1 to 4a are live, as is 4b (`get_plans`). **Now: step 5, plan-change proposals,** designed
+and approved on 2026-12-27. Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -50,9 +50,12 @@ starts with a design discussion with the owner. Sub-steps:
 3. Update the texts on the Coach screen, then deploy. Done and live (2026-12-27); the owner asked
    about their own workouts on the live site and it works.
 4. More read tools: 4a the last workouts (done and live, 2026-12-27), then 4b the plans,
-   with the two texts on the Coach screen (built 2026-12-27, not checked on the live site).
-5. Plan-change proposals with approve and reject. Not designed yet: decide it with the owner after
-   reading works well (see "Open questions for B2").
+   with the two texts on the Coach screen (live 2026-12-27; the owner has not yet
+   reported asking about their own plans).
+5. Plan-change proposals with approve and reject (see "Decisions for plan-change proposals"):
+   5a the `plan_proposals` table (done, and migration 0011 is applied, 2026-12-27); **next:** 5b the `propose_plan_change` tool, tried from the terminal; 5c the
+   endpoints to read, approve and reject; 5d the card on the Coach screen; 5e replacing, adding and
+   removing exercises.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -152,7 +155,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 - The whole plan travels in one request: `POST /plans`, `GET /plans/:id` (nested days and
   exercises), `PUT /plans/:id` (replace, in one transaction) and `GET /plans` (list). The
-  replace keeps no row ids; revisit (upsert by id) if the agent needs stable ids (B2).
+  replace keeps no row ids, and proposals do not need them (see "Decisions for plan-change
+  proposals").
 - The user decides the size: 1 to 7 days, and any number of exercises per day (at least
   one). Limits are only sanity caps, set in the shared zod schema.
 - Days are not tied to weekdays, and the real date is stored on the workout (A2). They were
@@ -430,10 +434,24 @@ editor was never checked; `PUT` itself was checked with `curl`.
   them. The note under the answer says what the coach sees. Since 4b both name the plans too, and only
   the profile is not seen.
 
+## Decisions for plan-change proposals (B2 step 5, the owner, 2026-12-27)
+
+- **What a proposal can change:** first only the sets of an exercise that is already in the plan
+  (weight, reps, number of sets), then, in 5e, also replacing, adding and removing exercises. A whole
+  new plan waits for B3, because it needs a conversation.
+- **Saved in a table,** so a proposal survives leaving the screen, and the user approves exactly what the
+  server checked. Chosen over keeping it only on the phone.
+- **A card under the answer** shows before and after, with Approve and Reject. A pending one is shown again
+  on the Coach screen. Chosen over opening the plan editor with the change filled in, where it is
+  hard to see what changed. The cost: a proposal cannot be edited before approving.
+- **Only on an explicit request,** such as "raise my bench press". "Should I raise it?" gets an answer
+  and no proposal. The owner chose this over the recommendation to propose in both cases.
+- **An edited plan blocks the approval,** with a message to ask again. So `PUT /plans/:id` can keep giving
+  new ids, and no update by id is needed.
+- **Chosen by Claude, told to the owner:** one pending proposal for a plan, where a newer one replaces it.
+
 ## Open questions for B2
 
-- **Plan-change proposals (step 5):** nothing is designed: what one proposal may change, where it is
-  kept, and how the user sees and approves it. It also decides the "Whole-plan replace" question below.
 - **Better answers:** Claude offered to improve the wording of the instructions, and a stronger model
   if that is not enough. The owner did not answer.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
@@ -459,8 +477,6 @@ before any code.
 - **Filling in weights after a copy (proposal):** a copied plan needs a weight in every set, which
   is a lot of typing. Claude offered a way to fill one weight into all the sets of an exercise;
   the owner did not answer.
-- **Whole-plan replace (B2):** `PUT` gives days and exercises new ids. Whether to switch to
-  an upsert by id is revisited when the agent needs stable ids.
 - **An open plan editor and an expired login (A5):** the app moves to the login screen and the
   unsaved changes are lost. A workout is safe. Whether to protect the editor too is not decided.
 - **Limiting login attempts (A5):** not built; whether and how is not decided.
