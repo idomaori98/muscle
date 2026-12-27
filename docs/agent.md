@@ -4,8 +4,8 @@
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
 > with three tools that read the user's workouts and plans, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
-> an exercise that is already in the plan, or replace it with another one (live),
-> or add one to a day. Removing exercises is not built yet.
+> an exercise that is already in the plan, replace it with another one
+> or add one to a day, and remove one.
 
 ## Purpose
 
@@ -99,7 +99,7 @@ against a clock of ours, and starts no new call after the time is over.
 - **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
   each one comes with the date of its last workout. Without it the model guessed which plan is in use.
 - **`propose_plan_change`** proposes new sets for exercises that are already in one plan, another
-  exercise in their place (`replaceWith`), or one more exercise in a day (`additions`), and saves the changes
+  exercise in their place (`replaceWith`), one more exercise in a day (`additions`) or taking one out (`removals`), and saves the changes
   as a pending row in `plan_proposals` (`server/src/proposal-store.ts`). It never writes to the plan, and
   its result says so in words, so that the model does not tell the user that the plan was changed.
   - An exercise is named by its place in the plans (`"2.1.3"`: plan, day, exercise), which `get_plans`
@@ -109,6 +109,9 @@ against a clock of ours, and starts no new call after the time is over.
     whole proposal, and the model gets the reason and can try again.
   - An added exercise names its day by id and name, like an exercise. It goes to the end of the day, unless the
     user asked for a place (`afterId`). If the user named no day, the model picks one and the card shows it.
+  - A day that is left with no exercise is deleted, and the plan too when no day is left. The server works this
+    out and writes it in the proposal as a change of its own, so the user approves exactly what is
+    deleted. The result tells the model to warn the user.
   - The weight of a new exercise comes from the user's history of it. With no history the model estimates
     it. The server, and not the model, checks whether there is a history, and marks the change
     (`weightIsEstimate`), so the user is always warned.

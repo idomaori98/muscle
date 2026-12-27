@@ -41,7 +41,8 @@ the agent" and "Decisions for the daily limit".
 
 **Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Now: 5e, proposals that replace,
 add and remove exercises** (see "Decisions for exercise changes"). Replacing is
-live. Adding is built and approved. **Next: 5e-3, removing an exercise.** Sub-steps:
+live. Adding is live.
+Removing is built and approved. **Next: step 6, the coach reads the profile.** Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -60,8 +61,8 @@ live. Adding is built and approved. **Next: 5e-3, removing an exercise.** Sub-st
    - 5e-1 replacing an exercise, from the tool to the card. Done and live (2026-12-27); the owner
      has not reported trying it on the live site. Checked with
      made-up data, a temporary database and a phone-sized browser.
-   - 5e-2 adding an exercise to a day. Built and approved (2026-12-27). Checked in the same way as 5e-1.
-   - 5e-3 removing an exercise. Not built. Until then the coach says that it cannot remove one.
+   - 5e-2 adding an exercise to a day. Done and live (2026-12-27). Checked in the same way as 5e-1.
+   - 5e-3 removing an exercise. Built and approved (2026-12-27). Checked in the same way as 5e-1.
 6. The coach reads the user's profile, the last step of B2 (the owner, 2026-12-27). Not built; it starts
    only after 5e-3 is approved. See "Decisions for the coach and the profile".
 
@@ -477,6 +478,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   "New" table, where the weights of two different exercises look comparable.
 - **Removing the last exercise of a day is allowed, after a warning and a confirmation.** Chosen over
   refusing. Only that day is deleted, and the whole plan only when it was its last day.
+  Chosen by Claude: the coach's answer and the card warn, and Approve asks once more. The confirmation is on the
+  card, because until B3 the user cannot reply to the coach.
 - **An added exercise goes to the end of the day,** unless the user asks for another place (proposed by
   Claude, not objected to by the owner).
 - **Chosen by Claude:** replacing and adding are fields of the same tool and not new tools, so one

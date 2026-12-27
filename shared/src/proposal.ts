@@ -47,7 +47,29 @@ export interface AddChange extends NewExercise {
   afterExerciseName: string | null;
 }
 
-export type PlanChange = SetsChange | ReplaceChange | AddChange;
+// An exercise taken out of its day.
+export interface RemoveChange extends PlannedExerciseChange {
+  kind: "remove";
+}
+
+// What removing exercises leads to, because a day needs at least one exercise and a plan at least
+// one day. The server adds these itself, so the user sees and approves exactly what is deleted.
+export interface RemoveDayChange {
+  kind: "remove-day";
+  dayIndex: number;
+  dayName: string;
+}
+export interface RemovePlanChange {
+  kind: "remove-plan";
+}
+
+export type PlanChange =
+  | SetsChange
+  | ReplaceChange
+  | AddChange
+  | RemoveChange
+  | RemoveDayChange
+  | RemovePlanChange;
 
 // A proposal that waits for the user (GET /proposals).
 export interface PlanProposal {

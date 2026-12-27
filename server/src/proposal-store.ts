@@ -1,9 +1,9 @@
 // The plan changes that the coach proposes: saving them, and what the user decides. The plan is written
 // in one place only, approveProposal.
-import type { PlanChange, PlanInput, PlanProposal } from "@training/shared";
+import type { PlanChange, PlanDayInput, PlanInput, PlanProposal } from "@training/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "./db.js";
-import { getPlan, overwritePlan, type Tx } from "./plan-store.js";
+import { deletePlan, getPlan, overwritePlan, type Tx } from "./plan-store.js";
 import { planProposals, plans, type ProposalStatus } from "./schema.js";
 
 export interface NewProposal {
@@ -73,6 +73,12 @@ export async function approveProposal(userId: string, id: string): Promise<Decis
     // Compared as JavaScript dates and not in SQL: Postgres keeps microseconds, which were lost when
     // the date was read and saved in the proposal.
     const unchanged = planUpdatedAt.getTime() === proposal.planUpdatedAt.getTime();
+    if (unchanged && proposal.changes.some((change) => change.kind === "remove-plan")) {
+      // The proposal is deleted with its plan, so there is nothing to close.
+      await deletePlan(userId, proposal.planId, tx);
+      return "done";
+    }
+
     const plan = unchanged ? await getPlan(userId, proposal.planId, tx) : null;
     const changed = plan && applyChanges(plan, proposal.changes);
     if (!changed) {
@@ -138,25 +144,38 @@ function applyChanges(plan: PlanInput, changes: PlanChange[]): PlanInput | null 
       exercises: day.exercises.map(({ exerciseId, sets }) => ({ exerciseId, sets })),
     })),
   };
+  // An emptied place stays in the list until the end, because every change counts the exercises as
+  // they were before the proposal.
+  const days: (PlanDayInput["exercises"][number] | null)[][] = result.days.map((day) => day.exercises);
   for (const change of changes) {
-    if (change.kind === "add") continue;
-    const exercise = result.days[change.dayIndex]?.exercises[change.exerciseIndex];
-    if (!exercise) return null;
+    if (change.kind !== "sets" && change.kind !== "replace" && change.kind !== "remove") continue;
+    const day = days[change.dayIndex];
+    const exercise = day?.[change.exerciseIndex];
+    if (!day || !exercise) return null;
+    if (change.kind === "remove") {
+      day[change.exerciseIndex] = null;
+      continue;
+    }
     if (change.kind === "replace") exercise.exerciseId = change.newExerciseId;
     exercise.sets = change.after;
   }
 
-  // Added last, and from the last place to the first, because each place counts the exercises that
-  // were there before the proposal, and an added one moves those after it. Two that go to the same
-  // place are added in reverse, so they end up in the order they were proposed.
+  // From the last place to the first, because an added exercise moves those after it. Two that go
+  // to the same place are added in reverse, so they end up in the order they were proposed.
   const additions = changes.filter((change) => change.kind === "add");
   for (const change of additions.reverse().sort((a, b) => b.position - a.position)) {
-    const day = result.days[change.dayIndex];
-    if (!day || change.position > day.exercises.length) return null;
-    day.exercises.splice(change.position, 0, {
-      exerciseId: change.newExerciseId,
-      sets: change.after,
-    });
+    const day = days[change.dayIndex];
+    if (!day || change.position > day.length) return null;
+    day.splice(change.position, 0, { exerciseId: change.newExerciseId, sets: change.after });
   }
-  return result;
+
+  const removedDays = new Set(
+    changes.flatMap((change) => (change.kind === "remove-day" ? [change.dayIndex] : [])),
+  );
+  result.days = result.days
+    .map((day, index) => ({ ...day, exercises: days[index]!.filter((slot) => slot !== null) }))
+    .filter((_, index) => !removedDays.has(index));
+  // Never write a plan that the editor could not save.
+  const valid = result.days.length > 0 && result.days.every((day) => day.exercises.length > 0);
+  return valid ? result : null;
 }

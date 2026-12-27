@@ -104,7 +104,7 @@ export const COACH_TOOLS = [
     type: "function" as const,
     name: "propose_plan_change",
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), or one more exercise in a day (additions). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press" or "add curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also call get_exercise_history for the new one, together with get_plans, and base its weight on what was logged. Put all the changes in one request. It cannot remove exercises, or add or remove days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also call get_exercise_history for the new one, together with get_plans, and base its weight on what was logged. Put all the changes in one request. It cannot add days.`,
     parameters: {
       type: "object",
       properties: {
@@ -154,6 +154,20 @@ export const COACH_TOOLS = [
               sets: SETS_PARAMETER,
             },
             required: ["dayId", "dayName", "exercise", "sets"],
+          },
+        },
+        removals: {
+          type: "array",
+          maxItems: MAX_CHANGES,
+          description:
+            "Exercises to take out of the plan. To put another one instead, use replaceWith. Removing the last exercise of a day also deletes the day, and the plan if it has no other day.",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string", description: 'The id of the exercise in get_plans, such as "1.2.3".' },
+              name: { type: "string", description: "The name of that exercise in get_plans." },
+            },
+            required: ["id", "name"],
           },
         },
         reason: {
@@ -263,12 +277,13 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
 // The rules of the plan editor, so an approved proposal is always a plan that can be saved.
 const setsArg = z.array(plannedSetInputSchema).min(1).max(MAX_SETS_PER_PLANNED_EXERCISE);
 
+// An exercise that is already in a plan, as get_plans numbered it.
+const plannedArg = z.object({ id: z.string().regex(/^\d+\.\d+\.\d+$/), name: z.string() });
+
 const proposalArgs = z.object({
   changes: z
     .array(
-      z.object({
-        id: z.string().regex(/^\d+\.\d+\.\d+$/),
-        name: z.string(),
+      plannedArg.extend({
         replaceWith: z.enum(slugs).optional(),
         sets: setsArg,
       }),
@@ -285,6 +300,7 @@ const proposalArgs = z.object({
       }),
     )
     .default([]),
+  removals: z.array(plannedArg).default([]),
   reason: z.string().trim().min(1).max(MAX_REASON_LENGTH),
 });
 
@@ -296,17 +312,18 @@ async function proposePlanChange(
 ): Promise<ToolResult> {
   const parsed = proposalArgs.safeParse(args);
   if (!parsed.success) return failure(`Invalid request. ${z.prettifyError(parsed.error)}`);
-  const { changes: requested, additions, reason } = parsed.data;
+  const { changes: requested, additions, removals, reason } = parsed.data;
 
-  const total = requested.length + additions.length;
+  const total = requested.length + additions.length + removals.length;
   if (total < 1 || total > MAX_CHANGES) {
-    return failure(`Give 1 to ${MAX_CHANGES} changes and additions together`);
+    return failure(`Give 1 to ${MAX_CHANGES} changes, additions and removals together`);
   }
 
-  if (new Set(requested.map((change) => change.id)).size < requested.length) {
+  const exerciseIds = [...requested, ...removals].map((change) => change.id);
+  if (new Set(exerciseIds).size < exerciseIds.length) {
     return failure("Give each exercise only once");
   }
-  const ids = [...requested.map((change) => change.id), ...additions.map((added) => added.dayId)];
+  const ids = [...exerciseIds, ...additions.map((added) => added.dayId)];
   const planNumbers = new Set(ids.map((id) => id.split(".")[0]));
   if (planNumbers.size > 1) return failure("One request can change only one plan");
 
@@ -314,15 +331,32 @@ async function proposePlanChange(
   const plans = (await data.getPlans()).slice(0, MAX_PLANS);
   const plan = plans[Number([...planNumbers][0]) - 1];
 
-  const changes: PlanChange[] = [];
-  for (const { id, name, replaceWith, sets } of requested) {
+  const find = (id: string, name: string) => {
     const [, dayNumber, exerciseNumber] = id.split(".").map(Number) as [number, number, number];
     const day = plan?.days[dayNumber - 1];
     const exercise = day?.exercises[exerciseNumber - 1];
     // The name catches a wrong number, which would silently change another exercise.
-    if (!day || !exercise || exercise.name !== name) {
-      return failure(`No exercise "${name}" with the id ${id}. Take both from get_plans`);
-    }
+    if (!day || !exercise || exercise.name !== name) return null;
+    const place = {
+      dayIndex: dayNumber - 1,
+      exerciseIndex: exerciseNumber - 1,
+      dayName: day.name,
+      exerciseName: name,
+    };
+    return { exercise, place };
+  };
+  const notFound = (id: string, name: string) =>
+    failure(`No exercise "${name}" with the id ${id}. Take both from get_plans`);
+
+  const changes: PlanChange[] = [];
+  // The names in each day after the changes, and null where an exercise is removed.
+  const namesAfter: (string | null)[][] =
+    plan?.days.map((day) => day.exercises.map((exercise) => exercise.name)) ?? [];
+
+  for (const { id, name, replaceWith, sets } of requested) {
+    const found = find(id, name);
+    if (!found) return notFound(id, name);
+    const { exercise, place } = found;
 
     const replacement = exerciseSeeds.find((seed) => seed.slug === replaceWith);
     if (replacement?.name === name) {
@@ -332,14 +366,8 @@ async function proposePlanChange(
     // The new sets belong to the exercise that will be there.
     const { equipment } = replacement ?? exercise;
     if (lacksWeight(sets, equipment)) return failure(needsWeight(replacement?.name ?? name));
-    const place = {
-      dayIndex: dayNumber - 1,
-      exerciseIndex: exerciseNumber - 1,
-      dayName: day.name,
-      exerciseName: name,
-    };
-
     if (replacement) {
+      namesAfter[place.dayIndex]![place.exerciseIndex] = replacement.name;
       changes.push({ kind: "replace", ...place, ...(await newExercise(replacement, sets, data)) });
       continue;
     }
@@ -351,6 +379,13 @@ async function proposePlanChange(
       return failure(`${name} already has exactly these sets`);
     }
     changes.push({ kind: "sets", ...place, equipment, before: exercise.sets, after });
+  }
+
+  for (const { id, name } of removals) {
+    const found = find(id, name);
+    if (!found) return notFound(id, name);
+    namesAfter[found.place.dayIndex]![found.place.exerciseIndex] = null;
+    changes.push({ kind: "remove", ...found.place });
   }
 
   for (const { dayId, dayName, exercise: slug, afterId, sets } of additions) {
@@ -380,16 +415,30 @@ async function proposePlanChange(
       dayIndex,
       dayName,
       position,
-      afterExerciseName: day.exercises[position - 1]?.name ?? null,
+      // As the day will be: the exercise before it may be replaced or removed in the same proposal.
+      afterExerciseName:
+        namesAfter[dayIndex]!.slice(0, position).findLast((name) => name !== null) ?? null,
       ...(await newExercise(seed, sets, data)),
     });
   }
+
+  // What is left with no exercises is deleted. It is written in the proposal, so the user approves it.
+  const emptyDays = (plan?.days ?? []).flatMap(({ name }, dayIndex) => {
+    const empty =
+      namesAfter[dayIndex]!.every((exercise) => exercise === null) &&
+      !changes.some((change) => change.kind === "add" && change.dayIndex === dayIndex);
+    return empty ? [{ kind: "remove-day" as const, dayIndex, dayName: name }] : [];
+  });
+  const deletesPlan = plan !== undefined && emptyDays.length === plan.days.length;
+  if (deletesPlan) changes.push({ kind: "remove-plan" });
+  else changes.push(...emptyDays);
 
   const saved =
     plan && (await data.saveProposal({ planId: plan.id, planUpdatedAt: plan.updatedAt, changes, reason }));
   if (!saved) return failure("The plan does not exist any more");
   const estimated = changes.flatMap((change) =>
-    change.kind !== "sets" && change.weightIsEstimate ? [change.newExerciseName] : [],
+    (change.kind === "replace" || change.kind === "add") && change.weightIsEstimate
+      ? [change.newExerciseName] : [],
   );
   return success({
     // Said in words, because a model that gets "ok" tells the user that the plan was changed.
@@ -397,6 +446,11 @@ async function proposePlanChange(
     plan: plan.name,
     replacedAnEarlierProposal: saved.replacedEarlier,
     // So that the answer can say it too. The model does not always do it, so the card does.
+    ...(emptyDays.length > 0 && {
+      warnTheUser: deletesPlan
+        ? "No exercise is left, so approving deletes the whole plan."
+        : `Approving also deletes these days, which have no exercise left: ${emptyDays.map((day) => day.dayName).join(", ")}`,
+    }),
     ...(estimated.length > 0 && { neverLoggedSoWeightIsAnEstimate: estimated }),
   });
 }

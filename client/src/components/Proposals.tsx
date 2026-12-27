@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AddChange,
+  PlanChange,
   PlannedSetInput,
   PlanProposal,
   ReplaceChange,
@@ -24,24 +25,33 @@ function Proposals() {
   const decide = useMutation({
     // By default a mutation waits silently while offline. An approval should not run later.
     networkMode: "always",
-    mutationFn: ({ id, decision }: { id: string; decision: "approve" | "reject" }) =>
-      decideProposal(id, decision),
-    onSuccess: (_result, { id }) => {
+    mutationFn: ({ proposal, decision }: { proposal: PlanProposal; decision: "approve" | "reject" }) =>
+      decideProposal(proposal.id, decision),
+    onSuccess: (_result, { proposal: { id } }) => {
       // Whatever the answer was, this one does not wait any more.
       queryClient.setQueryData<PlanProposal[]>(proposalsKey, (old) =>
         old?.filter((proposal) => proposal.id !== id),
       );
       // Any cached copy of the plan is out of date now.
       queryClient.removeQueries({ queryKey: ["plan"] });
+      queryClient.invalidateQueries({ queryKey: ["plans"] });
     },
   });
+
+  function approve(proposal: PlanProposal) {
+    // Asked again only when more than exercises is deleted. An approval cannot be undone.
+    const deleted = describeDeleted(proposal);
+    if (deleted && !window.confirm(`Delete ${deleted}? This cannot be undone.`)) return;
+    decide.mutate({ proposal, decision: "approve" });
+  }
 
   return (
     <>
       {data?.map((proposal) => {
         // The mutation is shared, so an error or "saving" belongs to the card that was tapped.
-        const mine = decide.variables?.id === proposal.id;
+        const mine = decide.variables?.proposal.id === proposal.id;
         const saving = decide.isPending && mine;
+        const deleted = describeDeleted(proposal);
         return (
           <section key={proposal.id} className={styles.card}>
             <h2 className={styles.title}>Proposed change to {proposal.planName}</h2>
@@ -49,12 +59,13 @@ function Proposals() {
               {proposal.reason}
             </p>
             {/* The list never changes, so the index is a safe key. */}
-            {proposal.changes.map((change, index) =>
-              change.kind === "sets" ? (
-                <ChangedSets key={index} change={change} />
-              ) : (
-                <NewExercise key={index} change={change} />
-              ),
+            {proposal.changes.map((change, index) => (
+              <Change key={index} change={change} />
+            ))}
+            {deleted && (
+              <p className={styles.warning}>
+                No exercises are left there, so approving also deletes {deleted}. Past workouts are kept.
+              </p>
             )}
 
             {decide.isError && mine && (
@@ -67,7 +78,7 @@ function Proposals() {
                 type="button"
                 className={styles.reject}
                 disabled={decide.isPending}
-                onClick={() => decide.mutate({ id: proposal.id, decision: "reject" })}
+                onClick={() => decide.mutate({ proposal, decision: "reject" })}
               >
                 {saving && decide.variables.decision === "reject" ? "Rejecting…" : "Reject"}
               </button>
@@ -75,7 +86,7 @@ function Proposals() {
                 type="button"
                 className={styles.approve}
                 disabled={decide.isPending}
-                onClick={() => decide.mutate({ id: proposal.id, decision: "approve" })}
+                onClick={() => approve(proposal)}
               >
                 {saving && decide.variables.decision === "approve" ? "Approving…" : "Approve"}
               </button>
@@ -90,7 +101,9 @@ function Proposals() {
           (decide.data === "out-of-date"
             ? "This proposal is out of date, so nothing was done now. Ask the coach again if you still want the change."
             : decide.variables.decision === "approve"
-              ? "Approved. Your plan is updated."
+              ? deletesPlan(decide.variables.proposal)
+                ? "Approved. The plan is deleted."
+                : "Approved. Your plan is updated."
               : "Rejected. Your plan stays as it was.")}
       </p>
 
@@ -104,6 +117,41 @@ function Proposals() {
       )}
     </>
   );
+}
+
+const deletesPlan = (proposal: PlanProposal) =>
+  proposal.changes.some((change) => change.kind === "remove-plan");
+
+// What is deleted besides exercises, such as "the day Pull", or null.
+function describeDeleted(proposal: PlanProposal) {
+  if (deletesPlan(proposal)) return `the whole plan "${proposal.planName}"`;
+  const days = proposal.changes.flatMap((change) =>
+    change.kind === "remove-day" ? [`"${change.dayName}"`] : [],
+  );
+  if (days.length === 0) return null;
+  return `${days.length === 1 ? "the day" : "the days"} ${days.join(", ")}`;
+}
+
+function Change({ change }: { change: PlanChange }) {
+  switch (change.kind) {
+    case "sets":
+      return <ChangedSets change={change} />;
+    case "replace":
+    case "add":
+      return <NewExercise change={change} />;
+    case "remove":
+      return (
+        <p className={styles.removed}>
+          <del className={styles.replaced}>{change.exerciseName}</del>
+          <span className={styles.changed}>Removed</span>{" "}
+          <span className={screen.muted}>· {change.dayName}</span>
+        </p>
+      );
+    // Shown together as one warning, under all the changes.
+    case "remove-day":
+    case "remove-plan":
+      return null;
+  }
 }
 
 // One exercise, set by set, before and after.

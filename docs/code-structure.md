@@ -124,10 +124,11 @@ API change would need two commits).
   tap, because by the time of the answer they were already sent.
 - `Proposals`, under the answer, shows each plan change that waits for the user (query key `proposals`), set
   by set, before and after, with Reject and Approve. A replaced exercise is crossed out above the new one, with
-  only the new sets; an added one shows its place in the day; both have a warning when the weight is an estimate. It reads them from the server and not from the
+  only the new sets; an added one shows its place in the day, and a removed one is crossed out; a new exercise has a warning when the weight is an estimate. It reads them from the server and not from the
   answer, so they are still there after leaving the screen. `CoachScreen` refreshes them after every
   question, also a failed one, because a proposal can be saved before the answer fails. After a decision
-  the cached plans are dropped. A `409` or `404` is an expected answer, shown as "out of date".
+  the cached plans are dropped. When approving also deletes a day or the plan, the card has a warning, and
+  Approve asks once more with `window.confirm`, like the delete buttons. A `409` or `404` is an expected answer, shown as "out of date".
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
   the Plans screen, shows who is logged in, the profile and the logout button.
@@ -253,7 +254,8 @@ API change would need two commits).
   `POST /proposals/:id/approve` or `/reject` decides on one (`204`). The client sends only the id, never
   the changes, so what is written is exactly what the server checked and saved. Approving writes the plan
   and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses.
-  Repeating the same decision is `204` again and writes nothing. `409` means that the plan was edited after
+  A proposal that removes everything deletes the plan with `deletePlan`, and the proposal goes with it.
+  Repeating the same decision is `204` again and writes nothing (`404` if the plan was deleted). `409` means that the plan was edited after
   the proposal (which then becomes `outdated`) or that the proposal was already decided otherwise. The plan
   row is locked first, so an approval and a save in the editor cannot mix.
 - Before calling the model, `POST /coach/ask` counts the question with `countQuestion`

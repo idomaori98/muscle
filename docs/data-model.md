@@ -131,7 +131,8 @@ not stored. Rows are deleted with their user.
   the two as JavaScript dates: Postgres keeps microseconds, which a JavaScript date loses.
 - `changes` is JSON, unlike `planned_sets`: it is written once and read whole, and each kind of change
   has its own shape (`PlanChange` in `shared/src/proposal.ts`): new sets, with the sets before and after, or a
-  replaced or added exercise, with the new exercise and its sets. The cost is that the server, and not the database, must check it.
+  replaced or added exercise, with the new exercise and its sets, or a removed exercise, and the day or plan
+  deleted because of it. The cost is that the server, and not the database, must check it.
 - `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
   deleted with their plan or user.
 

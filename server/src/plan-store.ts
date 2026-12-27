@@ -125,9 +125,14 @@ export async function overwritePlan(
 }
 
 // Deletes a plan; its days, exercises and planned sets go with it (cascade). Past workouts
-// stay, with their `plan_id` set to null. Returns false if this user has no such plan.
-export async function deletePlan(userId: string, planId: string): Promise<boolean> {
-  const deleted = await db
+// stay, with their `plan_id` set to null. Returns false if this user has no such plan. Inside a
+// transaction, pass it as `from`.
+export async function deletePlan(
+  userId: string,
+  planId: string,
+  from: Pick<Tx, "delete"> = db,
+): Promise<boolean> {
+  const deleted = await from
     .delete(plans)
     .where(and(eq(plans.id, planId), eq(plans.userId, userId)))
     .returning({ id: plans.id });
