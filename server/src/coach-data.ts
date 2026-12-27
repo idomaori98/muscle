@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
 import { exercises } from "./schema.js";
-import { getExerciseHistory } from "./workout-store.js";
+import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
 
 // What the coach can read for one user. The user id is fixed here, before the model is called, so
 // nothing the model asks for can change it.
@@ -20,5 +20,6 @@ export function coachDataFor(userId: string): CoachData {
       if (!exercise) throw new Error(`Exercise ${slug} is not in the database`);
       return getExerciseHistory(userId, exercise.id);
     },
+    getRecentWorkouts: (limit) => getRecentWorkouts(userId, limit),
   };
 }

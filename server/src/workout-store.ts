@@ -1,16 +1,18 @@
 // Reading and writing workouts. Like plan-store.ts, the router stays thin and the tables are touched
 // only here.
 import type {
+  Equipment,
   ExerciseSession,
   LastSets,
   Workout,
   WorkoutExerciseInput,
   WorkoutInput,
+  WorkoutSetInput,
   WorkoutSummary,
 } from "@training/shared";
 import { and, count, countDistinct, desc, eq, inArray } from "drizzle-orm";
 import { db } from "./db.js";
-import { plans, workoutSets, workouts } from "./schema.js";
+import { exercises, plans, workoutSets, workouts } from "./schema.js";
 import { weightFromDb, weightToDb } from "./weights.js";
 
 // Saves a whole workout, or nothing: one transaction. Sending the same id again replaces
@@ -132,6 +134,69 @@ export async function getWorkout(userId: string, workoutId: string): Promise<Wor
     finishedAt: workout.finishedAt.toISOString(),
     exercises,
   };
+}
+
+// A whole workout with the names of its exercises, for a reader that has no exercise library.
+export interface RecentWorkout {
+  planName: string;
+  dayName: string;
+  finishedAt: string;
+  exercises: { name: string; equipment: Equipment; sets: WorkoutSetInput[] }[];
+}
+
+// The user's last `limit` workouts with everything that was done in them, oldest first. Workouts
+// saved with `useNextTime` false are included: they happened.
+export async function getRecentWorkouts(userId: string, limit: number): Promise<RecentWorkout[]> {
+  // The limit counts workouts, so it is applied before the join, which gives a row for each set.
+  const recent = db
+    .select()
+    .from(workouts)
+    .where(eq(workouts.userId, userId))
+    .orderBy(desc(workouts.finishedAt), workouts.id)
+    .limit(limit)
+    .as("recent");
+
+  const rows = await db
+    .select({
+      workoutId: recent.id,
+      planName: recent.planName,
+      dayName: recent.dayName,
+      finishedAt: recent.finishedAt,
+      exercisePosition: workoutSets.exercisePosition,
+      name: exercises.name,
+      equipment: exercises.equipment,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+    })
+    .from(recent)
+    .innerJoin(workoutSets, eq(workoutSets.workoutId, recent.id))
+    .innerJoin(exercises, eq(exercises.id, workoutSets.exerciseId))
+    // The workout id keeps the sets of two workouts with the same finish time apart.
+    .orderBy(recent.finishedAt, recent.id, workoutSets.exercisePosition, workoutSets.setNumber);
+
+  // The rows come sorted, so a new id or position means the next workout or exercise starts.
+  const result: RecentWorkout[] = [];
+  let workoutId: string | undefined;
+  let position: number | undefined;
+  for (const row of rows) {
+    if (row.workoutId !== workoutId) {
+      workoutId = row.workoutId;
+      position = undefined;
+      result.push({
+        planName: row.planName,
+        dayName: row.dayName,
+        finishedAt: row.finishedAt.toISOString(),
+        exercises: [],
+      });
+    }
+    const workout = result.at(-1)!;
+    if (row.exercisePosition !== position) {
+      position = row.exercisePosition;
+      workout.exercises.push({ name: row.name, equipment: row.equipment, sets: [] });
+    }
+    workout.exercises.at(-1)!.sets.push({ weight: weightFromDb(row.weight), reps: row.reps });
+  }
+  return result;
 }
 
 // Every workout in which this user did this exercise, oldest first, as a chart reads it.

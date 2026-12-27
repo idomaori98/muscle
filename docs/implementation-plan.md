@@ -45,9 +45,11 @@ the agent" and "Decisions for the daily limit".
    (2026-12-27).
 2. Connect it to `POST /coach/ask` with the logged-in user's workouts, with one time limit for the
    whole question. Done (2026-12-27).
-3. Update the texts on the Coach screen (done 2026-12-27), then deploy. Check there that a long answer is not cut off
-   by Vercel's own time limit, which was not tested.
-4. More read tools: the last workouts and the plan.
+3. Update the texts on the Coach screen, then deploy. Done and live (2026-12-27); the owner asked
+   about their own workouts on the live site and it works.
+4. More read tools: 4a the last workouts (done 2026-12-27), then 4b the plans.
+   After 4b, update the two texts on the Coach screen, which say that it does not see the plans and
+   that only the question and workouts go to Google.
 5. Plan-change proposals with approve and reject. Designed separately, after reading works well.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
@@ -399,6 +401,14 @@ editor was never checked; `PUT` itself was checked with `curl`.
   data, to improve its products; and the free tier allows 15 model calls a minute for the whole app
   (seen in a test on 2026-12-27), so a few questions at once can fail. A question with a tool takes
   at least two calls.
+- **`get_recent_workouts` returns the last 10 workouts,** a fixed number, so the result stays short.
+- **One `get_plans` tool that returns all the plans** (4b), because there is no active plan. Chosen
+  over a list and then one plan, which costs another model call, and calls are what the free tier
+  limits.
+- **Found while testing 4a (2026-12-27), fixed by Claude:** the history tool takes up to 6 exercises
+  at once, because "how much did I squat?" tried the variations one by one until the calls ran out;
+  Gemini sometimes asks for a tool even when that is forbidden, so the last call also says it in
+  words; and days are counted in code, because the model missed a workout from three days ago.
 - **30 seconds for the whole question in the server, 40 in the client** (chosen by Claude in step 2).
   A normal answer takes 2 to 7 seconds. The rest is for the free tier: when its limit is reached the
   SDK waits and tries again, and in tests answers arrived this way after about 28 seconds.

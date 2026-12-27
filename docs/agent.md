@@ -2,7 +2,7 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and a first tool with the agent
-> loop, connected to the user's workouts and not deployed yet (B2, step 2).
+> loop, connected to the user's workouts (B2, live).
 
 ## Purpose
 
@@ -76,7 +76,8 @@ goes on from there:
    steps are sent back unchanged, as Gemini requires.
 3. If the reply asks for no tool, it is the answer.
 
-One question makes at most 4 calls, and the last one forbids tools. It also has one time limit for
+One question makes at most 4 calls. The last one forbids tools, and also says so in the instructions,
+because Gemini does not always obey the setting. It also has one time limit for
 everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
 against a clock of ours, and starts no new call after the time is over.
 
@@ -86,8 +87,12 @@ against a clock of ours, and starts no new call after the time is over.
   instructions say that the coach cannot see workouts.
 - **The model's arguments are checked** like any input. A bad request returns an error to the model,
   so it can correct itself.
-- **`get_exercise_history`** returns the last 20 workouts of one exercise, and today's date, which
-  the model does not know. Every result is paid for as input, so it is kept short.
+- **`get_exercise_history`** returns the last 20 workouts of up to 6 exercises. Several in one
+  request, because every request costs a model call.
+- **`get_recent_workouts`** returns the last 10 workouts in full.
+- **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
+  how many were in the last 7 days. The model does not know the date and counts days badly.
+- **Results are kept short,** because each one is paid for as input.
 
 ## Constraints
 

@@ -17,7 +17,12 @@ const WITHOUT_DATA =
   "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
 
 const WITH_DATA =
-  "You can read the user's logged workouts with your tools, and only with them. When the user asks about themselves and names an exercise, in any language, read its history before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing logged, say so. Never invent data. You cannot see their plans or profile, and you cannot change anything in the app.";
+  "You can read the user's logged workouts with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing logged, say so. Never invent data. You cannot see their plans or profile, and you cannot change anything in the app.";
+
+// Added in the last call. Gemini sometimes asks for a tool even when `tool_choice` forbids it, and
+// then the user would get no answer.
+const LAST_CALL =
+  "\n- You have no tool calls left. Answer now, in text, with the data you already have, and say what you did not check.";
 
 // The standing instructions. They are sent again with every call, because the model
 // remembers nothing between calls, so every word here costs a little each time.
@@ -92,10 +97,11 @@ async function runLoop(
     const timeLeft = deadline - Date.now();
     if (timeLeft <= 0) throw new Error("The time for the question is over.");
 
+    const lastCall = data !== undefined && modelCalls === MAX_MODEL_CALLS;
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction: coachInstructions(data !== undefined),
+        system_instruction: coachInstructions(data !== undefined) + (lastCall ? LAST_CALL : ""),
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
@@ -106,7 +112,7 @@ async function runLoop(
           max_output_tokens: 1024,
           thinking_level: "minimal",
           // In the last call tools are forbidden, so the model has to answer with what it has.
-          ...(data && { tool_choice: modelCalls === MAX_MODEL_CALLS ? "none" : "auto" }),
+          ...(data && { tool_choice: lastCall ? "none" : "auto" }),
         },
       },
       { timeout_ms: timeLeft },

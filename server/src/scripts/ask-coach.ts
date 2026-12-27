@@ -6,6 +6,7 @@
 import type { ExerciseSession } from "@training/shared";
 import { askCoach, COACH_MODEL, coachInstructions, explainCoachError } from "../coach.js";
 import type { CoachData } from "../coach-tools.js";
+import { exerciseSeeds } from "../seed/exercises.js";
 
 // Dollars per million tokens on the paid tier, checked on 2026-12-26. The free tier costs
 // nothing. Thinking is billed as output. Update these together with COACH_MODEL.
@@ -40,6 +41,20 @@ const HISTORY: Record<string, ExerciseSession[]> = {
 
 const data: CoachData = {
   getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
+  // The same history, as workouts with one exercise each.
+  getRecentWorkouts: async (limit) =>
+    Object.entries(HISTORY)
+      .flatMap(([slug, sessions]) => {
+        const { name, equipment } = exerciseSeeds.find((seed) => seed.slug === slug)!;
+        return sessions.map(({ finishedAt, sets }) => ({
+          planName: "My plan",
+          dayName: slug === "pull-up" ? "Pull" : "Push",
+          finishedAt,
+          exercises: [{ name, equipment, sets }],
+        }));
+      })
+      .sort((a, b) => a.finishedAt.localeCompare(b.finishedAt))
+      .slice(-limit),
 };
 
 const question = process.argv.slice(2).join(" ").trim();
