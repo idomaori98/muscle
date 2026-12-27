@@ -237,7 +237,14 @@ API change would need two commits).
   log. The log has the number of model calls and tokens of each answer but never the question, the
   plans or the workouts. The model can read the logged-in user's plans and workouts through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
-- Before calling the model, that route counts the question with `countQuestion`
+- `GET /proposals` returns the coach's plan changes that wait for the user, and
+  `POST /proposals/:id/approve` or `/reject` decides on one (`204`). The client sends only the id, never
+  the changes, so what is written is exactly what the server checked and saved. Approving writes the plan
+  and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses.
+  Repeating the same decision is `204` again and writes nothing. `409` means that the plan was edited after
+  the proposal (which then becomes `outdated`) or that the proposal was already decided otherwise. The plan
+  row is locked first, so an approval and a save in the editor cannot mix.
+- Before calling the model, `POST /coach/ask` counts the question with `countQuestion`
   (`server/src/coach-usage-store.ts`). After `DAILY_QUESTION_LIMIT` (in `shared/src/coach.ts`)
   questions in one UTC day it answers `429` and does not call the model. The check and the count are
   one SQL statement, so questions sent at once cannot pass the limit. If counting fails the answer

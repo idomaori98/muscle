@@ -120,7 +120,7 @@ not stored. Rows are deleted with their user.
 
 **`plan_proposals`** (`user_id`, `plan_id`, `plan_updated_at`, `changes`, `reason`, `status`,
 `created_at`, `decided_at`), migration 0011: plan changes that the coach proposed.
-`server/src/proposal-store.ts` writes it. Nothing reads it yet (B2, step 5c).
+`server/src/proposal-store.ts` writes it, and the plan too when the user approves.
 
 - A row changes nothing by itself. The plan is written only when the user approves.
 - `status` is `pending`, `approved`, `rejected` or `outdated` (the plan was edited since, or a newer

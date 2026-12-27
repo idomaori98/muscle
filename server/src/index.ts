@@ -8,6 +8,7 @@ import { coachRouter } from "./routes/coach.js";
 import { exercisesRouter } from "./routes/exercises.js";
 import { plansRouter } from "./routes/plans.js";
 import { profileRouter } from "./routes/profile.js";
+import { proposalsRouter } from "./routes/proposals.js";
 import { workoutsRouter } from "./routes/workouts.js";
 
 const app = express();
@@ -46,6 +47,7 @@ app.use("/plans", plansRouter);
 app.use("/workouts", workoutsRouter);
 app.use("/profile", profileRouter);
 app.use("/coach", coachRouter);
+app.use("/proposals", proposalsRouter);
 
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);

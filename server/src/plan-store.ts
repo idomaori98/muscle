@@ -28,7 +28,8 @@ export async function getExerciseEquipment(ids: string[]): Promise<Map<string, E
   return new Map(rows.map((row) => [row.id, row.equipment]));
 }
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+// A transaction that is already open.
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Writes the days and exercises of a plan, inside a transaction the caller opened.
 // Every row gets the same `userId`, so a child's owner always equals its parent's.
@@ -99,19 +100,28 @@ export async function replacePlan(
   planId: string,
   input: PlanInput,
 ): Promise<Plan | null> {
-  const found = await db.transaction(async (tx) => {
-    const updated = await tx
-      .update(plans)
-      .set({ name: input.name, updatedAt: new Date() })
-      .where(and(eq(plans.id, planId), eq(plans.userId, userId)))
-      .returning({ id: plans.id });
-    if (updated.length === 0) return false;
-
-    await tx.delete(planDays).where(and(eq(planDays.planId, planId), eq(planDays.userId, userId)));
-    await insertDays(tx, userId, planId, input);
-    return true;
-  });
+  const found = await db.transaction((tx) => overwritePlan(tx, userId, planId, input));
   return found ? getPlan(userId, planId) : null;
+}
+
+// The writing itself, inside a transaction the caller opened, so that approving a proposal can
+// write the plan and close the proposal together. Returns false if this user has no such plan.
+export async function overwritePlan(
+  tx: Tx,
+  userId: string,
+  planId: string,
+  input: PlanInput,
+): Promise<boolean> {
+  const updated = await tx
+    .update(plans)
+    .set({ name: input.name, updatedAt: new Date() })
+    .where(and(eq(plans.id, planId), eq(plans.userId, userId)))
+    .returning({ id: plans.id });
+  if (updated.length === 0) return false;
+
+  await tx.delete(planDays).where(and(eq(planDays.planId, planId), eq(planDays.userId, userId)));
+  await insertDays(tx, userId, planId, input);
+  return true;
 }
 
 // Deletes a plan; its days, exercises and planned sets go with it (cascade). Past workouts
@@ -125,15 +135,20 @@ export async function deletePlan(userId: string, planId: string): Promise<boolea
 }
 
 // One plan with its days and exercises in order, or null if this user has no such plan.
-// Every query filters by `userId`, so one user can never read another's plan.
-export async function getPlan(userId: string, planId: string): Promise<Plan | null> {
-  const [plan] = await db
+// Every query filters by `userId`, so one user can never read another's plan. Inside a transaction,
+// pass it as `from`.
+export async function getPlan(
+  userId: string,
+  planId: string,
+  from: Pick<Tx, "select"> = db,
+): Promise<Plan | null> {
+  const [plan] = await from
     .select({ id: plans.id, name: plans.name })
     .from(plans)
     .where(and(eq(plans.id, planId), eq(plans.userId, userId)));
   if (!plan) return null;
 
-  const days = await db
+  const days = await from
     .select({ id: planDays.id, name: planDays.name })
     .from(planDays)
     .where(and(eq(planDays.planId, planId), eq(planDays.userId, userId)))
@@ -141,7 +156,7 @@ export async function getPlan(userId: string, planId: string): Promise<Plan | nu
 
   // planned_exercises has no plan id, so join through the days to get this plan's rows.
   // One row per set, sorted by exercise and then by set.
-  const rows = await db
+  const rows = await from
     .select({
       id: plannedExercises.id,
       planDayId: plannedExercises.planDayId,

@@ -3,7 +3,7 @@
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
 > with three tools that read the user's workouts and plans (B2, live). A fourth tool proposes plan
-> changes, but is not deployed: the user cannot see or approve a proposal yet.
+> changes, but is not deployed: there is no screen to see and approve a proposal yet.
 
 ## Purpose
 
@@ -102,6 +102,7 @@ against a clock of ours, and starts no new call after the time is over.
   - The server checks everything again, with the rules of the plan editor. One bad change refuses the
     whole proposal, and the model gets the reason and can try again.
   - A new proposal replaces the waiting one of the same plan.
+  - The user decides through `/proposals` (see `code-structure.md`), without the model.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.

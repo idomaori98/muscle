@@ -18,3 +18,14 @@ export interface SetsChange {
 }
 
 export type PlanChange = SetsChange;
+
+// A proposal that waits for the user (GET /proposals).
+export interface PlanProposal {
+  id: string;
+  planId: string;
+  planName: string;
+  changes: PlanChange[];
+  // The coach's explanation.
+  reason: string;
+  createdAt: string;
+}
