@@ -5,7 +5,8 @@ that proposes plan changes for the user to approve.
 
 > Status: the exercise library, the plan editor, workout logging, history with charts and
 > accounts are live, and the app installs to the home screen. The AI coach
-> answers general training questions; it does not see the user's data yet.
+> answers training questions, also from the user's logged workouts. It does not propose plan
+> changes yet.
 > Live: https://muscle-app-wheat.vercel.app
 
 ## Documentation

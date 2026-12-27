@@ -39,7 +39,9 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Now: B2, tools.** Designed and approved (2026-12-27, see "Decisions for B2"). Sub-steps:
+**Now: B2, tools.** Read tools were designed and approved on 2026-12-27 (see "Decisions for B2").
+Steps 1 to 4a are live. **Next: 4b, `get_plans`.** Its design is approved; the owner was asked whether
+to start it and has not answered yet. Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -47,10 +49,11 @@ the agent" and "Decisions for the daily limit".
    whole question. Done (2026-12-27).
 3. Update the texts on the Coach screen, then deploy. Done and live (2026-12-27); the owner asked
    about their own workouts on the live site and it works.
-4. More read tools: 4a the last workouts (done 2026-12-27), then 4b the plans.
+4. More read tools: 4a the last workouts (done and live, 2026-12-27), then 4b the plans.
    After 4b, update the two texts on the Coach screen, which say that it does not see the plans and
    that only the question and workouts go to Google.
-5. Plan-change proposals with approve and reject. Designed separately, after reading works well.
+5. Plan-change proposals with approve and reject. Not designed yet: decide it with the owner after
+   reading works well (see "Open questions for B2").
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -59,7 +62,10 @@ with a user row whose id is in the cookie; `@electric-sql/pglite-socket` lets th
 it. With an empty `GEMINI_API_KEY` it answers `503` and
 still counts, which checks the limit without calling the model. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
-"ignore your instructions", and a plateau.
+"ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
+of the last two also in Hebrew. The free tier allows 15 model calls a minute, so ask at most about six
+at once and wait a minute between groups. Only `coach:ask` uses made-up workouts: a question from the
+app, also on the local dev server, sends the user's real workouts to Google.
 
 Known and not yet done:
 
@@ -71,6 +77,12 @@ Known and not yet done:
 - Copying a ready-made plan was checked against a mock API, not saved with a real login.
 - The daily limit's message was checked against a temporary database, never by really using up the
   questions on the live site. Truly parallel questions were not tested on several connections.
+- 4a was checked with made-up data, not yet by the owner on the live site. Whether Vercel cuts off a
+  question that takes close to 30 seconds was never tested.
+- Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
+  advice and hardly describes the progress; one Hebrew answer had a garbled word; it once counted a
+  workout from exactly 7 days ago as in the last 7 days. Until 4b, asked about the plan, it guesses it
+  from the workouts.
 - An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
@@ -360,12 +372,12 @@ editor was never checked; `PUT` itself was checked with `curl`.
   the content to improve its products, and sign-up is open to other people.
 - **Chosen by Claude, told to the owner:** the Interactions API, which Google recommends for new
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
-  1,024 output tokens; minimal thinking; a 20-second timeout; questions of at most 1,000
+  1,024 output tokens; minimal thinking; a 20-second timeout (replaced in B2); questions of at most 1,000
   characters. The coach is told not to ask questions back, because the user cannot reply in B1.
   Remove that instruction in B3.
 - **The Coach screen (approved 2026-12-26):** a fourth tab with a question box and an "Ask" button,
   which says "Thinking…" while waiting. The answer is under the box, with a note that the coach can
-  be wrong and does not see the user's workouts. If the model fails, the question stays in the box.
+  be wrong and does not see the user's workouts (changed in B2). If the model fails, the question stays in the box.
   A guest who taps the tab goes to the login screen. Hebrew is shown right to left.
 - **Chosen by Claude, told to the owner before the screen was approved:** the answer repeats the question it belongs to,
   because the box may already hold another one; leaving the screen clears the question and the
@@ -416,6 +428,15 @@ editor was never checked; `PUT` itself was checked with `curl`.
   always visible, says that the question and the workouts it needs are sent to Google, which may use
   them. The note under the answer says that the coach sees the logged workouts, but not the plans or
   the profile.
+
+## Open questions for B2
+
+- **Plan-change proposals (step 5):** nothing is designed: what one proposal may change, where it is
+  kept, and how the user sees and approves it. It also decides the "Whole-plan replace" question below.
+- **Better answers:** Claude offered to improve the wording of the instructions, and a stronger model
+  if that is not enough. The owner did not answer.
+- **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
+  Not yet raised with the owner.
 
 ## Open questions
 

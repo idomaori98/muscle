@@ -1,8 +1,8 @@
 # Agent
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
-> is the Coach screen, with one question and one answer (B1, live), and a first tool with the agent
-> loop, connected to the user's workouts (B2, live).
+> is the Coach screen, with one question and one answer (B1, live), and the agent loop
+> with two tools that read the user's workouts (B2, live). It cannot read plans or propose changes yet.
 
 ## Purpose
 
@@ -31,13 +31,13 @@ sending data to the model happen only when the user asks for something.
 
 | Concept | Role in the app | Examples |
 |---|---|---|
-| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_plan`, `get_workout_history`, `propose_plan_change` |
+| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change` |
 | Memory | Personal facts the agent saves between conversations. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells", "rejected machines twice" |
 | RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
-The tool and skill names above are examples from planning, not final names.
+The first two tools exist. The other tool and skill names are examples from planning.
 
 ## Important design decisions
 
@@ -60,8 +60,7 @@ The tool and skill names above are examples from planning, not final names.
 standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
 `npm run coach:ask` runs it from the terminal, on made-up workouts, and prints the instructions, the
-tools the model asked for, the answer, the
-tokens and the cost, to try out a change in the wording. The script does not count toward the daily
+tools the model asked for, the answer, the tokens and the cost, to try out a change in the wording. The script does not count toward the daily
 limit, which is checked in the route (see `code-structure.md`).
 
 ## Tools and the agent loop
@@ -83,8 +82,8 @@ against a clock of ours, and starts no new call after the time is over.
 
 - **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
   to one user, and no tool has a user id. The route builds it from the login cookie
-  (`server/src/coach-data.ts`); the terminal script passes made-up workouts. With no `CoachData` there are no tools, and the
-  instructions say that the coach cannot see workouts.
+  (`server/src/coach-data.ts`); the terminal script passes made-up workouts. With no
+  `CoachData` there are no tools, and the instructions say that the coach cannot see workouts.
 - **The model's arguments are checked** like any input. A bad request returns an error to the model,
   so it can correct itself.
 - **`get_exercise_history`** returns the last 20 workouts of up to 6 exercises. Several in one
