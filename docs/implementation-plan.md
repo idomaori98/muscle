@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-26: A0 to A3 and A5 are done and live.
+> Status as of 2026-12-27: A0 to A3, A5 and B1 are done and live.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -35,22 +35,12 @@ decisions: which are approved, which are only proposals, and which are still ope
 Phase A is done: A5 (accounts and the profile) is built and live (2026-12-26). How it works is
 in `code-structure.md`; the reasons are in "Decisions for A5" and "Decisions for the profile".
 Guest mode with ready-made plans is built and live (2026-12-26, see "Decisions for guest mode").
-B1, the first model call, is in progress (see "Decisions for the agent"):
+B1, the first model call, is built and live (2026-12-27): the Coach screen, `POST /coach/ask` and a
+daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
+the agent" and "Decisions for the daily limit".
 
-- Step 1, a terminal script that asks the coach one question and shows its tokens and cost: done.
-- Step 2, `POST /coach/ask` with a login: done and pushed. The owner was advised to keep
-  `GEMINI_API_KEY` out of Vercel for now, so on the live site it should answer `503` (not checked).
-- Step 3, the Coach screen: built, see "Decisions for the agent". **Do not push it before step 4,**
-  so the live site does not get a tab that never answers.
-- **Step 4, built: a limit on questions per user per day** (see "Decisions for the daily
-  limit"). `GEMINI_API_KEY` goes into Vercel only after it, because until then anyone who signs up
-  could ask without a limit.
-  - 4a, the `coach_usage` table and migration 0010: done. Applied to the real database on
-    2026-12-27.
-  - 4b, count and refuse in the server: done.
-  - 4c, the message on the Coach screen: done.
-- **Next: push steps 3 and 4 together,** then the owner puts `GEMINI_API_KEY` into Vercel, then check
-  the coach on the live site. That completes B1.
+**Next: B2, tools.** Not started and not designed. The owner decides when it starts and shares in
+the design: which tools come first, how the agent loop works, and the model.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -68,8 +58,8 @@ Known and not yet done:
 - The profile form (6c) was checked in a phone-sized browser against a mock API, not with a real
   login on the live site.
 - Copying a ready-made plan was checked against a mock API, not saved with a real login.
-- `POST /coach/ask` and the Coach screen were checked on a local test server with a made-up login,
-  not with a real one, and not on a real phone.
+- The daily limit's message was checked against a temporary database, never by really using up the
+  questions on the live site. Truly parallel questions were not tested on several connections.
 - An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
@@ -90,7 +80,7 @@ Known and not yet done:
 | A3 | History and charts | done (2026-12-25) |
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
-| B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | in progress |
+| B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |

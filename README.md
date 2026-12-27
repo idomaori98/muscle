@@ -4,7 +4,8 @@ A mobile-first PWA for experienced strength-training lifters, with an AI coach
 that proposes plan changes for the user to approve.
 
 > Status: the exercise library, the plan editor, workout logging, history with charts and
-> accounts are live, and the app installs to the home screen. The AI coach is not built yet.
+> accounts are live, and the app installs to the home screen. The AI coach
+> answers general training questions; it does not see the user's data yet.
 > Live: https://muscle-app-wheat.vercel.app
 
 ## Documentation

@@ -1,7 +1,7 @@
 # Agent
 
-> Status: agreed design (2026-12-21, updated 2026-12-26). Built in phase B. So far there
-> is one call to the model, from the API and a terminal script (B1). It has no screen yet.
+> Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
+> is one call to the model, from the Coach screen and a terminal script (B1, live). No tools yet.
 
 ## Purpose
 

@@ -2,7 +2,7 @@
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
 > (A1), logging a workout (A2), history with charts (A3), accounts with a
-> profile (A5) and guest mode. The coach (B1) is in progress. The other flows below are still plans.
+> profile (A5), guest mode, and a coach that answers one general question (B1). The other flows below are still plans.
 
 ## Purpose
 

@@ -147,7 +147,7 @@ features:
   - id: coach-question
     name: Coach Question
     description: First model call. One question about training and one text answer, with no user data and no history.
-    status: in_progress
+    status: implemented
     phase: B1
     related_docs: [docs/agent.md, docs/code-structure.md, docs/data-model.md, docs/implementation-plan.md, docs/deployment.md]
     source_files: [shared/src/coach.ts, server/src/schema.ts, server/drizzle/0010_coach_usage.sql, server/src/coach-usage-store.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/index.ts, server/src/scripts/ask-coach.ts, client/src/api.ts, client/src/App.tsx, client/src/components/BottomNav.tsx, client/src/screens/CoachScreen.tsx, client/src/screens/CoachScreen.module.css]
