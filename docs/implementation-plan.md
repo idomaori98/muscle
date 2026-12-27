@@ -90,6 +90,11 @@ Known and not yet done:
   questions on the live site. Truly parallel questions were not tested on several connections.
 - The owner has not reported approving or rejecting a proposal on the live site. Both were checked in a
   browser with a temporary database.
+- The owner's first tries on the live site after B2 (2026-12-27) found three things. "How much protein do I need?"
+  was answered without reading the profile: fixed in the instructions. "Let's replace the first exercise", with no
+  other exercise named, got no answer: the exact error is only in Vercel's logs and was not seen. In tests this
+  question used all 4 calls, so the last call now has no tools and the coach chooses the exercise itself. And the
+  daily limit was really reached, because failed questions count too.
 - An approved proposal cannot be undone, only fixed by hand in the plan editor.
 - A proposal takes 3 model calls, 5 to 8 seconds. When the free tier's limit was reached, one took 24. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.

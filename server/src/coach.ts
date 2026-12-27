@@ -17,12 +17,11 @@ const WITHOUT_DATA =
   "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
 
 const WITH_DATA =
-  "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. Read the profile only when the answer depends on body weight, height or training experience. If the field you need is missing, say that it is missing and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
+  "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. When the answer depends on the user's body weight, height or training experience, read the profile before you answer: always for how much they should eat (protein, calories) and for how strong they are. Do not answer with a formula per kg without reading it. If the field you need is missing, say so and that they can fill it in on the Account screen, and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
 
-// Added in the last call. Gemini sometimes asks for a tool even when `tool_choice` forbids it, and
-// then the user would get no answer.
+// Added in the last call, which has no tools, so that the answer says what is missing.
 const LAST_CALL =
-  "\n- You have no tool calls left. Answer now, in text, with the data you already have, and say what you did not check.";
+  "\n- You have no tool calls left. Answer now, in text, with the data you already have. If you could not finish what the user asked for, say what is missing.";
 
 // The standing instructions. They are sent again with every call, because the model
 // remembers nothing between calls, so every word here costs a little each time.
@@ -106,13 +105,13 @@ async function runLoop(
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
         store: false,
-        ...(data && { tools: COACH_TOOLS }),
+        // None in the last call, so the model has to answer with what it has. Forbidding them with
+        // `tool_choice` was not enough: Gemini sometimes asked for one anyway, and the user got no answer.
+        ...(data && !lastCall && { tools: COACH_TOOLS }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking.
           max_output_tokens: 1024,
           thinking_level: "minimal",
-          // In the last call tools are forbidden, so the model has to answer with what it has.
-          ...(data && { tool_choice: lastCall ? "none" : "auto" }),
         },
       },
       { timeout_ms: timeLeft },

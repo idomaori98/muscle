@@ -108,14 +108,14 @@ export const COACH_TOOLS = [
     name: "get_profile",
     // "In the same request": a proposal needs up to four calls already, so a call of its own for the
     // profile would leave none for the proposal.
-    description: `Reads the user's profile: body weight, height and years of strength training. Use it only when the answer depends on one of them, such as nutrition, strength relative to body weight, or estimating the weight of an exercise they never logged. Ask for it in the same request as the other tools you need, not after them. It cannot be changed here: the user edits it on the Account screen.`,
+    description: `Reads the user's profile: body weight, height and years of strength training. Use it when the answer depends on one of them: how much the user should eat, such as protein or calories, how strong they are for their body weight, or estimating the weight of an exercise they never logged. Ask for it in the same request as the other tools you need, not after them. It cannot be changed here: the user edits it on the Account screen.`,
     parameters: { type: "object", properties: {} },
   },
   {
     type: "function" as const,
     name: "propose_plan_change",
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose a similar exercise for the same muscles yourself, and say in the answer what you chose. The user can reject it. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
     parameters: {
       type: "object",
       properties: {
@@ -329,7 +329,8 @@ const proposalArgs = z.object({
     )
     .default([]),
   removals: z.array(plannedArg).default([]),
-  reason: z.string().trim().min(1).max(MAX_REASON_LENGTH),
+  // The model sometimes forgets it. Refusing for that would waste one of the few calls.
+  reason: z.string().trim().max(MAX_REASON_LENGTH).default(""),
 });
 
 // Checks what the model proposes against the plans as they are now, and saves it for the user to

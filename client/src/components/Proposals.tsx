@@ -55,9 +55,11 @@ function Proposals() {
         return (
           <section key={proposal.id} className={styles.card}>
             <h2 className={styles.title}>Proposed change to {proposal.planName}</h2>
-            <p dir="auto" className={screen.muted}>
-              {proposal.reason}
-            </p>
+            {proposal.reason && (
+              <p dir="auto" className={screen.muted}>
+                {proposal.reason}
+              </p>
+            )}
             {/* The list never changes, so the index is a safe key. */}
             {proposal.changes.map((change, index) => (
               <Change key={index} change={change} />
