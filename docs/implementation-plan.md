@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-27: A0 to A3, A5 and B1 are done and live.
+> Status as of 2026-12-27: A0 to A3, A5 and B1 are done and live. B2 is in progress.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -39,9 +39,9 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Now: B2, tools.** Read tools were designed and approved on 2026-12-27 (see "Decisions for B2").
-Steps 1 to 4a are live, as is 4b (`get_plans`). **Now: step 5, plan-change proposals,** designed
-and approved on 2026-12-27. Sub-steps:
+**Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Next: 5e, proposals that replace,
+add and remove exercises.** It starts with a design discussion, not with code: see "Open questions for
+B2". The owner was asked whether to start it and first added an idea to the backlog, so ask again. Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -49,24 +49,23 @@ and approved on 2026-12-27. Sub-steps:
    whole question. Done (2026-12-27).
 3. Update the texts on the Coach screen, then deploy. Done and live (2026-12-27); the owner asked
    about their own workouts on the live site and it works.
-4. More read tools: 4a the last workouts (done and live, 2026-12-27), then 4b the plans,
-   with the two texts on the Coach screen (live 2026-12-27; the owner has not yet
-   reported asking about their own plans).
+4. More read tools: 4a the last workouts, then 4b the plans, with the two texts on the Coach screen.
+   Done and live (2026-12-27).
 5. Plan-change proposals with approve and reject (see "Decisions for plan-change proposals"):
-   5a the `plan_proposals` table (done, and migration 0011 is applied, 2026-12-27); 5b the `propose_plan_change` tool, tried
-   from the terminal (done, 2026-12-27); 5c the
-   endpoints to read, approve and reject (done, 2026-12-27, tested over HTTP on a temporary database);
-   5d the card on the Coach screen (done, 2026-12-27, checked in a phone-sized browser with a temporary
-   database and the real model). 5a to 5d were pushed together on 2026-12-27; the owner's
-   first proposal was saved, but its card was missing, because the page was open since before the deploy.
-   So a notice about a new version was added (approved and built 2026-12-27). **Next:** 5e replacing, adding and removing exercises.
+   - 5a the `plan_proposals` table (migration 0011, applied), 5b the `propose_plan_change` tool, 5c the
+     endpoints to read, approve and reject, 5d the card on the Coach screen. Done and live (2026-12-27).
+     The owner asked for a change on the live site and the right proposal was saved and shown.
+   - A notice about a new version, added in between (see "Decisions for the new version notice"). Done and
+     live (2026-12-27).
+   - 5e replacing, adding and removing exercises. Not designed yet.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
 The route counts the question in the database first, so it needs PGlite (see "Testing writes")
 with a user row whose id is in the cookie; `@electric-sql/pglite-socket` lets the server connect to
 it. With an empty `GEMINI_API_KEY` it answers `503` and
-still counts, which checks the limit without calling the model. After a change to the instructions, ask the fixed questions
+still counts, which checks the limit without calling the model. For a check in the browser, run Vite on
+another port with `/api` forwarded to that server, sign up there and add a made-up plan. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
 of the last two also in Hebrew, and both "raise my bench press" (must propose) and "should I raise my
@@ -84,7 +83,10 @@ Known and not yet done:
 - Copying a ready-made plan was checked against a mock API, not saved with a real login.
 - The daily limit's message was checked against a temporary database, never by really using up the
   questions on the live site. Truly parallel questions were not tested on several connections.
-- 4a was checked with made-up data, not yet by the owner on the live site. Whether Vercel cuts off a
+- The owner has not reported approving or rejecting a proposal on the live site. Both were checked in a
+  browser with a temporary database.
+- An approved proposal cannot be undone, only fixed by hand in the plan editor.
+- A proposal takes 3 model calls, 5 to 8 seconds. When the free tier's limit was reached, one took 24. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
 - Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
   advice and hardly describes the progress; one Hebrew answer had a garbled word; it once counted a
@@ -92,6 +94,8 @@ Known and not yet done:
   2026-12-27, although the tool gives the right count).
 - Two approvals at the same moment were tested only on a database with one connection, so the row locks
   were never really tested.
+- The notice about a new version was checked with two local builds. On the live site it can first appear
+  at the next deploy, and never on a real phone yet.
 - An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
@@ -458,8 +462,21 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude, told to the owner:** one pending proposal for a plan, where a newer one replaces it;
   a proposal keeps the sets before and after, so showing it does not need the plan.
 
+## Decisions for the new version notice (the owner, 2026-12-27)
+
+- **A notice with a Reload button,** when a newer version was deployed. The need came from the first proposal
+  on the live site: the page was open since before the deploy, so the new server saved a proposal that the
+  old page could not show. Chosen over an automatic reload, which could lose a question or an unsaved plan.
+- **Built before 5e,** which also changes the server and the screen together.
+- **Chosen by Claude, told to the owner:** a check on opening, on coming back to the app and every 5
+  minutes. In the Library the notice covers the search box while scrolled down.
+
 ## Open questions for B2
 
+- **5e, exercise changes:** three questions were named to the owner and not discussed yet, with no options
+  given: how the weight of a new exercise is set when the user has no history of it (a weight is required
+  with external equipment); what happens when the last exercise of a day is removed (a day needs at least one);
+  and how the card shows a replaced exercise.
 - **Better answers:** Claude offered to improve the wording of the instructions, and a stronger model
   if that is not enough. The owner did not answer.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
@@ -512,6 +529,14 @@ before any code.
 - A weekly summary (on request), RPE (how hard each set felt), a rest timer, a deload week and
   personal records.
 - Evals for the agent.
+- **Coach notifications (the owner, 2026-12-27):** the coach notices things over time and sends the user a
+  notification, also when they are not on the Coach screen. The owner's example: after a while on the
+  same plan, training consistently and raising the weights, it suggests changing the plan. This will be an
+  exception to "the agent acts only when asked", which holds until it is designed. Any change
+  is still a proposal that the user approves. To decide then: what triggers a notification and how often,
+  whether plain code or the model finds it (a model call without a question costs money and sends data to
+  Google), and how the user turns it off. Notifications on the phone need a service worker, which the app
+  does not have yet (see C1), and a scheduled job on the server.
 
 ## Related documentation
 

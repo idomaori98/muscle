@@ -2,7 +2,7 @@
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
 > (A1), logging a workout (A2), history with charts (A3), accounts with a
-> profile (A5), guest mode, and a coach that answers one question, also from the user's plans and logged workouts (B1, B2). The other flows below are still plans.
+> profile (A5), guest mode, and a coach that answers one question, also from the user's plans and logged workouts (B1, B2). It can also propose new sets for a planned exercise, which the user approves. The other flows below are still plans.
 
 ## Purpose
 
@@ -54,8 +54,9 @@ explain in depth in an interview.
 ## Planning and progression
 
 Each planned exercise is a list of sets, and each set has its own reps and weight (the
-owner, 2026-12-25). There is no automatic progression rule. Later, the user may ask the agent whether
-to raise something, and it answers from the last few workouts; any change is a proposal.
+owner, 2026-12-25). There is no automatic progression rule. The user may ask the agent whether
+to raise something, and it answers from the last few workouts. When the user tells it to change the sets, it
+makes a proposal (built); an opinion alone gets no proposal.
 
 A weight above 0 is required for every set on an exercise with external equipment (the
 owner, 2026-12-25), because a set without it says nothing and would come back as the grey

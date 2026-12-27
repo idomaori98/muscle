@@ -221,6 +221,14 @@ features:
     source_files: [client/src/lib/new-version.ts, client/src/components/UpdateNotice.tsx, client/src/components/UpdateNotice.module.css, client/src/App.tsx]
     dependencies: [project-skeleton]
 
+  - id: coach-notifications
+    name: Coach Notifications
+    description: Backlog idea, not designed. The coach notifies the user on its own, for example to suggest changing a plan after steady progress.
+    status: planned
+    phase: after-v1
+    related_docs: [docs/implementation-plan.md, docs/agent.md]
+    dependencies: [agent-tools]
+
   - id: offline-support
     name: Offline Support
     description: Local storage and sync when the connection returns.

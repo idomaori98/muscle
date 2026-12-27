@@ -78,7 +78,8 @@ Tests and lint commands are added when those exist.
 - Phase A (the app with no AI) comes before phase B (the agent).
 - Logging sets never depends on AI.
 - There are no automatic progression rules. The agent advises on progression when asked.
-- The agent acts only when the user asks. No automatic summaries or messages.
+- The agent acts only when the user asks. No automatic summaries or messages. (Coach notifications are in the
+  backlog for after version 1; until they are designed, this rule holds.)
 - The agent never changes data directly. Write tools only create proposals that
   the user approves.
 - App data and RAG knowledge stay in separate schemas, with no links between them.

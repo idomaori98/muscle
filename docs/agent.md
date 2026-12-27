@@ -3,7 +3,8 @@
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
 > with three tools that read the user's workouts and plans, and one that proposes plan
-> changes, which the user approves on the Coach screen (B2).
+> changes, which the user approves on the Coach screen (B2, live). A proposal can change only the sets of
+> an exercise that is already in the plan; replacing, adding and removing exercises is not designed yet.
 
 ## Purpose
 
@@ -16,6 +17,9 @@ changes data on its own.
 Only when the user writes to it (the owner, 2026-12-26). There is no automatic summary or
 proposal after a workout, and no message at any other time. So a model call, with its cost, and
 sending data to the model happen only when the user asks for something.
+
+Notifications that the coach starts are an idea for after version 1 (see the backlog in
+`implementation-plan.md`). Until they are designed, this rule holds.
 
 ## What it does and doesn't do
 
