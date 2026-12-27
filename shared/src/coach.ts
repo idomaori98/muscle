@@ -5,6 +5,9 @@ import { z } from "zod";
 // Every character sent to the model costs money, so this is also a cap on the cost.
 export const MAX_QUESTION_LENGTH = 1000;
 
+// How many questions one user can ask in a day (UTC). It caps the cost of one account.
+export const DAILY_QUESTION_LIMIT = 20;
+
 // The body of POST /coach/ask.
 export const coachQuestionSchema = z.object({
   question: z.string().trim().min(1).max(MAX_QUESTION_LENGTH),

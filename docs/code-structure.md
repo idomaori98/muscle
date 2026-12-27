@@ -226,10 +226,16 @@ API change would need two commits).
   The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
   reads the password hash.
 - `POST /coach/ask` takes `{ question }` (at most 1,000 characters, `coachQuestionSchema`) and
-  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. Nothing is saved.
+  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question and
+  the answer are not saved.
   Any failure of the model is `503` with one message, and the reason is only in the server's
   log. The log has the number of tokens of each answer but never the question. The call itself is
   described in `agent.md`.
+- Before calling the model, that route counts the question with `countQuestion`
+  (`server/src/coach-usage-store.ts`). After `DAILY_QUESTION_LIMIT` (in `shared/src/coach.ts`)
+  questions in one UTC day it answers `429` and does not call the model. The check and the count are
+  one SQL statement, so questions sent at once cannot pass the limit. If counting fails the answer
+  is `500`, also without calling the model.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - `requireUser` (`server/src/current-user.ts`) runs before every router except `/health`,
   `/auth` and `/exercises` (a shared catalog with no user data), and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a

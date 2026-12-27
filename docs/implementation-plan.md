@@ -47,12 +47,14 @@ B1, the first model call, is in progress (see "Decisions for the agent"):
   could ask without a limit.
   - 4a, the `coach_usage` table and migration 0010: done. Applied to the real database on
     2026-12-27.
-  - 4b, next: count and refuse in the server.
-  - 4c: the message on the Coach screen. Then push steps 3 and 4 together.
+  - 4b, count and refuse in the server: done.
+  - 4c, next: the message on the Coach screen. Then push steps 3 and 4 together.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
-made-up `JWT_SECRET` and an unreachable `DATABASE_URL`, and sign a test cookie with that secret.
-The route does not use the database. After a change to the instructions, ask the fixed questions
+made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
+The route counts the question in the database first, so it needs PGlite (see "Testing writes")
+with a user row whose id is in the cookie. With an empty `GEMINI_API_KEY` it answers `503` and
+still counts, which checks the limit without calling the model. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", and a plateau.
 

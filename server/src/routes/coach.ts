@@ -1,14 +1,30 @@
 import { type CoachReply, coachQuestionSchema } from "@training/shared";
 import { Router } from "express";
 import { askCoach, explainCoachError } from "../coach.js";
+import { countQuestion } from "../coach-usage-store.js";
+import { getCurrentUserId } from "../current-user.js";
 
 export const coachRouter = Router();
 
-// POST /coach/ask: one question, one answer. Nothing is saved.
+// POST /coach/ask: one question, one answer. Only the number of questions is saved.
 coachRouter.post("/ask", async (req, res) => {
   const parsed = coachQuestionSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid question", issues: parsed.error.issues });
+    return;
+  }
+
+  // Counted before the model is called, and not given back if the call fails. Counting after
+  // it would let many questions sent at once all pass the limit.
+  try {
+    if (!(await countQuestion(getCurrentUserId(req)))) {
+      res.status(429).json({ error: "Daily question limit reached" });
+      return;
+    }
+  } catch (error) {
+    // Without the counter there is no limit, so the model is not called.
+    console.error("Counting a coach question failed:", error);
+    res.status(500).json({ error: "Internal error" });
     return;
   }
 
