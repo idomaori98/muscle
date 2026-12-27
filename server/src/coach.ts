@@ -9,6 +9,10 @@ export const COACH_MODEL = "gemini-3.5-flash-lite";
 // costs money and time, so a model that keeps asking for tools must be stopped.
 const MAX_MODEL_CALLS = 4;
 
+// The time for the whole question: all the calls, the tools between them and the SDK's retries.
+// The client waits longer than this (askCoach in client/src/api.ts), so the server answers first.
+const TIME_LIMIT_MS = 30_000;
+
 const WITHOUT_DATA =
   "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
 
@@ -50,8 +54,32 @@ export async function askCoach(question: string, data?: CoachData): Promise<Coac
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not set. Set it in server/.env (see docs/deployment.md).");
   }
-  const client = new GoogleGenAI({ apiKey });
+  const deadline = Date.now() + TIME_LIMIT_MS;
 
+  // The SDK waits before it retries (over the limit, Gemini busy), and its own time limit does not
+  // stop that wait. So the answer races against a clock of ours, and the first to finish wins.
+  let timer: NodeJS.Timeout | undefined;
+  const timeUp = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`No answer in ${TIME_LIMIT_MS / 1000} seconds.`)),
+      TIME_LIMIT_MS,
+    );
+  });
+  try {
+    return await Promise.race([runLoop(new GoogleGenAI({ apiKey }), question, data, deadline), timeUp]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The agent loop: call the model, run the tools it asks for, and call it again with the results,
+// until it answers.
+async function runLoop(
+  client: GoogleGenAI,
+  question: string,
+  data: CoachData | undefined,
+  deadline: number,
+): Promise<CoachAnswer> {
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
   const steps: Interactions.Step[] = [
     { type: "user_input", content: [{ type: "text", text: question }] },
@@ -60,6 +88,10 @@ export async function askCoach(question: string, data?: CoachData): Promise<Coac
   const usage = { input: 0, output: 0, thinking: 0 };
 
   for (let modelCalls = 1; modelCalls <= MAX_MODEL_CALLS; modelCalls++) {
+    // The user already got an error, so do not pay for another call.
+    const timeLeft = deadline - Date.now();
+    if (timeLeft <= 0) throw new Error("The time for the question is over.");
+
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
@@ -77,7 +109,7 @@ export async function askCoach(question: string, data?: CoachData): Promise<Coac
           ...(data && { tool_choice: modelCalls === MAX_MODEL_CALLS ? "none" : "auto" }),
         },
       },
-      { timeout_ms: 20_000 },
+      { timeout_ms: timeLeft },
     );
     usage.input += interaction.usage?.total_input_tokens ?? 0;
     usage.output += interaction.usage?.total_output_tokens ?? 0;

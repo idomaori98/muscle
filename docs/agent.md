@@ -2,7 +2,7 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and a first tool with the agent
-> loop, which so far runs only from the terminal script (B2, step 1).
+> loop, connected to the user's workouts and not deployed yet (B2, step 2).
 
 ## Purpose
 
@@ -76,10 +76,13 @@ goes on from there:
    steps are sent back unchanged, as Gemini requires.
 3. If the reply asks for no tool, it is the answer.
 
-One question makes at most 4 calls, and the last one forbids tools.
+One question makes at most 4 calls, and the last one forbids tools. It also has one time limit for
+everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
+against a clock of ours, and starts no new call after the time is over.
 
 - **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
-  to one user, and no tool has a user id. With no `CoachData` there are no tools, and the
+  to one user, and no tool has a user id. The route builds it from the login cookie
+  (`server/src/coach-data.ts`); the terminal script passes made-up workouts. With no `CoachData` there are no tools, and the
   instructions say that the coach cannot see workouts.
 - **The model's arguments are checked** like any input. A bad request returns an error to the model,
   so it can correct itself.

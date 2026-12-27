@@ -43,9 +43,11 @@ the agent" and "Decisions for the daily limit".
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
-2. Connect it to `POST /coach/ask` with the logged-in user's workouts. Until then the live coach
-   works as in B1, because the route passes no data. Set the time limits for several calls.
-3. Update the note on the Coach screen, then deploy.
+2. Connect it to `POST /coach/ask` with the logged-in user's workouts, with one time limit for the
+   whole question. Done (2026-12-27), not pushed. Do not push it before step 3: the screen
+   still says that the coach does not see the workouts.
+3. Update the note on the Coach screen, then deploy. Check there that a long answer is not cut off
+   by Vercel's own time limit, which was not tested.
 4. More read tools: the last workouts and the plan.
 5. Plan-change proposals with approve and reject. Designed separately, after reading works well.
 
@@ -398,13 +400,14 @@ editor was never checked; `PUT` itself was checked with `curl`.
   data, to improve its products; and the free tier allows 15 model calls a minute for the whole app
   (seen in a test on 2026-12-27), so a few questions at once can fail. A question with a tool takes
   at least two calls.
+- **30 seconds for the whole question in the server, 40 in the client** (chosen by Claude in step 2).
+  A normal answer takes 2 to 7 seconds. The rest is for the free tier: when its limit is reached the
+  SDK waits and tries again, and in tests answers arrived this way after about 28 seconds.
 
 ## Open questions for B2
 
 - **Telling the other users (step 3):** whether the Coach screen says that questions and workouts are
   sent to Google, which may use them. Claude suggests one line there.
-- **The time limits (step 2):** 20 seconds for each call in the server and 30 in the client were set
-  for one call. When the free tier's limit was reached, some answers took about 28 seconds.
 
 ## Open questions
 

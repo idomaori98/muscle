@@ -1,0 +1,24 @@
+// The coach's tools on the real database. Apart from coach-tools.ts, so that the terminal script
+// can use the tools without a database.
+import { eq } from "drizzle-orm";
+import type { CoachData } from "./coach-tools.js";
+import { db } from "./db.js";
+import { exercises } from "./schema.js";
+import { getExerciseHistory } from "./workout-store.js";
+
+// What the coach can read for one user. The user id is fixed here, before the model is called, so
+// nothing the model asks for can change it.
+export function coachDataFor(userId: string): CoachData {
+  return {
+    async getExerciseHistory(slug) {
+      const [exercise] = await db
+        .select({ id: exercises.id })
+        .from(exercises)
+        .where(eq(exercises.slug, slug));
+      // The tool offers only exercises of the seed file, so this means the seed was not run. An
+      // empty list would make the coach say that nothing was logged, which may be false.
+      if (!exercise) throw new Error(`Exercise ${slug} is not in the database`);
+      return getExerciseHistory(userId, exercise.id);
+    },
+  };
+}

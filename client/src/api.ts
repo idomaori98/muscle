@@ -228,14 +228,14 @@ export async function saveProfile(profile: Profile): Promise<Profile> {
 // explains, so it is returned and not thrown.
 export type CoachResult = CoachReply | { refused: "daily-limit" };
 
-// One question to the coach. The time limit is longer than the server's own limit on the model
-// (20 seconds), so the server normally answers first.
+// One question to the coach. The time limit is longer than the server's own limit on a question
+// (30 seconds), so the server normally answers first.
 export async function askCoach(question: string): Promise<CoachResult> {
   const res = await fetch(`${apiUrl}/coach/ask`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(40_000),
   });
   if (res.status === 429) return { refused: "daily-limit" };
   if (!res.ok) {

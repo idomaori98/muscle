@@ -231,7 +231,8 @@ API change would need two commits).
   returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question and
   the answer are not saved.
   Any failure of the model is `503` with one message, and the reason is only in the server's
-  log. The log has the number of tokens of each answer but never the question. The call itself is
+  log. The log has the number of model calls and tokens of each answer but never the question or the
+  workouts. The model can read the logged-in user's workouts through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
 - Before calling the model, that route counts the question with `countQuestion`
   (`server/src/coach-usage-store.ts`). After `DAILY_QUESTION_LIMIT` (in `shared/src/coach.ts`)
