@@ -62,6 +62,8 @@ live. Adding is built and approved. **Next: 5e-3, removing an exercise.** Sub-st
      made-up data, a temporary database and a phone-sized browser.
    - 5e-2 adding an exercise to a day. Built and approved (2026-12-27). Checked in the same way as 5e-1.
    - 5e-3 removing an exercise. Not built. Until then the coach says that it cannot remove one.
+6. The coach reads the user's profile, the last step of B2 (the owner, 2026-12-27). Not built; it starts
+   only after 5e-3 is approved. See "Decisions for the coach and the profile".
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -480,6 +482,25 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude:** replacing and adding are fields of the same tool and not new tools, so one
   proposal can hold every kind of change. The cost: the library's list is in the tools' definitions three times,
   so a proposal takes about 9,300 input tokens instead of 6,900 before adding was built.
+
+## Decisions for the coach and the profile (B2 step 6, the owner, 2026-12-27)
+
+Agreed, not built.
+
+- **Why:** the profile was built for the agent, but no step included reading it. It is needed before
+  B3, where the coach builds a whole plan.
+- **A read tool, `get_profile`,** like the other read tools: body weight, height and training experience (a range of
+  years). The data comes through `CoachData`, so the tool has no user id.
+- **Read only.** The coach does not change the profile and does not propose to. The user edits it on the
+  Account screen.
+- **A field that was not filled in comes back as missing,** and the coach says that it is missing and does not guess.
+- **Read only when the question needs it,** such as estimating the weight of an exercise that was never done, or
+  nutrition.
+- **Texts to update:** the coach's instructions, which say that it cannot see the profile, and two
+  texts on the Coach screen: what is sent to Google, and the note under the answer.
+- **To check:** a made-up profile in `coach:ask`, with questions in Hebrew and in English, also with an empty
+  profile. Also that a proposal to replace or add an exercise still fits in the 4 model calls when the
+  coach reads the profile too.
 
 ## Decisions for the new version notice (the owner, 2026-12-27)
 

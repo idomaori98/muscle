@@ -164,13 +164,21 @@ features:
     api_endpoints: ["POST /coach/ask", "GET /proposals", "POST /proposals/:id/approve", "POST /proposals/:id/reject"]
     dependencies: [coach-question, workout-logging]
 
+  - id: coach-profile
+    name: Coach Reads the Profile
+    description: A read-only get_profile tool with body weight, height and experience, used only when the question needs it. The last step of B2, before agent-chat.
+    status: planned
+    phase: B2
+    related_docs: [docs/implementation-plan.md, docs/agent.md]
+    dependencies: [agent-tools, user-profile]
+
   - id: agent-chat
     name: Agent Chat
     description: Free chat with conversation history, including building a plan, reviewing the current plan against the user's history and proposing a whole plan from the library (created on approval).
     status: planned
     phase: B3
     related_docs: [docs/agent.md]
-    dependencies: [agent-tools]
+    dependencies: [agent-tools, coach-profile]
 
   - id: agent-memory
     name: Agent Memory
