@@ -42,9 +42,13 @@ B1, the first model call, is in progress (see "Decisions for the agent"):
   `GEMINI_API_KEY` out of Vercel for now, so on the live site it should answer `503` (not checked).
 - Step 3, the Coach screen: built, see "Decisions for the agent". **Do not push it before step 4,**
   so the live site does not get a tab that never answers.
-- **Step 4, next: a limit on questions per user per day.** Approved as a step, not designed. The number
-  is open, and it probably needs a small table. `GEMINI_API_KEY` goes into Vercel only after it,
-  because until then anyone who signs up could ask without a limit.
+- **Step 4, in progress: a limit on questions per user per day** (see "Decisions for the daily
+  limit"). `GEMINI_API_KEY` goes into Vercel only after it, because until then anyone who signs up
+  could ask without a limit.
+  - 4a, the `coach_usage` table and migration 0010: done. Applied to the real database on
+    2026-12-27.
+  - 4b, next: count and refuse in the server.
+  - 4c: the message on the Coach screen. Then push steps 3 and 4 together.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and an unreachable `DATABASE_URL`, and sign a test cookie with that secret.
@@ -361,6 +365,20 @@ editor was never checked; `PUT` itself was checked with `curl`.
   because the box may already hold another one; leaving the screen clears the question and the
   answer, until B3 keeps the conversation.
 
+## Decisions for the daily limit (B1 step 4, the owner, 2026-12-26)
+
+- **A `coach_usage` table,** one row per user per day with a counter. Chosen over two columns on
+  `users`, which keep no history, and over counting in the server's memory, which is unreliable on
+  Vercel (the server restarts and runs in several copies).
+- **20 questions a day for each user.** The owner said the exact number does not matter, because
+  only they and a few friends use the app.
+- **No limit for the whole app,** for the same reason. The gap: someone who opens many accounts
+  gets 20 questions with each. Revisit it if the link is shared more widely.
+- **A question is counted before the model is called,** and is not given back if the call fails, so
+  many questions sent at once cannot pass the limit.
+- **The user sees a message only when the limit is reached,** and the question stays in the box.
+  The day changes at midnight UTC (2 or 3 at night in Israel).
+
 ## Open questions
 
 Nothing below is decided; options and a recommendation are presented to the owner
@@ -399,7 +417,7 @@ before any code.
   one is not decided.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
-- **Phase B:** the Gemini embedding model (B5), the daily limit on questions (B1, step 4),
+- **Phase B:** the Gemini embedding model (B5),
   knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and
   whether Vercel copes with long agent calls (if not, move only the server).
 

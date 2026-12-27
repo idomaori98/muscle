@@ -3,10 +3,12 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   numeric,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -186,5 +188,24 @@ export const workoutSets = pgTable(
     unique("workout_sets_place").on(t.workoutId, t.exercisePosition, t.setNumber),
     // For "the last time this user did this exercise".
     index("workout_sets_user_exercise").on(t.userId, t.exerciseId),
+  ],
+);
+
+// How many questions a user asked the coach on one day, for the daily limit. One row per user
+// per day, and no question text. A new day is a new row, so nothing has to be reset at midnight.
+export const coachUsage = pgTable(
+  "coach_usage",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The day in UTC.
+    day: date("day").notNull(),
+    questions: integer("questions").notNull(),
+  },
+  (t) => [
+    // The user and the day together are the key, so there cannot be two counters for one day.
+    primaryKey({ columns: [t.userId, t.day] }),
+    check("coach_usage_questions_positive", sql`${t.questions} > 0`),
   ],
 );

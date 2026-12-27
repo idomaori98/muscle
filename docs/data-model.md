@@ -109,6 +109,13 @@ exercise.
   `weight >= 0`, `reps > 0`. A set's place in the workout is unique.
 - The index on `user_id, exercise_id` serves the "last time" lookup.
 
+## Coach usage
+
+**`coach_usage`** (`user_id`, `day`, `questions`), migration 0010: how many questions a user asked the coach on one UTC day, for the daily limit. The user and the day
+together are the primary key, so two questions sent at once update the same row and cannot create
+two counters. A new day is a new row, so nothing is reset at midnight. The questions themselves are
+not stored. Rows are deleted with their user.
+
 ## Exercise photos
 
 Each exercise has up to two photos (start and end position). They come from the open
