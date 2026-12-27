@@ -40,8 +40,8 @@ daily limit. The owner asked from the live site and got an answer. The reasons a
 the agent" and "Decisions for the daily limit".
 
 **Now: B2, tools.** Read tools were designed and approved on 2026-12-27 (see "Decisions for B2").
-Steps 1 to 4a are live. **Next: 4b, `get_plans`.** Its design is approved; the owner was asked whether
-to start it and has not answered yet. Sub-steps:
+Steps 1 to 4a are live, and 4b (`get_plans`) is built. **Next: step 5, plan-change proposals,** which
+starts with a design discussion with the owner. Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -49,9 +49,8 @@ to start it and has not answered yet. Sub-steps:
    whole question. Done (2026-12-27).
 3. Update the texts on the Coach screen, then deploy. Done and live (2026-12-27); the owner asked
    about their own workouts on the live site and it works.
-4. More read tools: 4a the last workouts (done and live, 2026-12-27), then 4b the plans.
-   After 4b, update the two texts on the Coach screen, which say that it does not see the plans and
-   that only the question and workouts go to Google.
+4. More read tools: 4a the last workouts (done and live, 2026-12-27), then 4b the plans,
+   with the two texts on the Coach screen (built 2026-12-27, not checked on the live site).
 5. Plan-change proposals with approve and reject. Not designed yet: decide it with the owner after
    reading works well (see "Open questions for B2").
 
@@ -64,8 +63,8 @@ still counts, which checks the limit without calling the model. After a change t
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
 of the last two also in Hebrew. The free tier allows 15 model calls a minute, so ask at most about six
-at once and wait a minute between groups. Only `coach:ask` uses made-up workouts: a question from the
-app, also on the local dev server, sends the user's real workouts to Google.
+at once and wait a minute between groups. Only `coach:ask` uses made-up data: a question from the
+app, also on the local dev server, sends the user's real plans and workouts to Google.
 
 Known and not yet done:
 
@@ -81,8 +80,8 @@ Known and not yet done:
   question that takes close to 30 seconds was never tested.
 - Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
   advice and hardly describes the progress; one Hebrew answer had a garbled word; it once counted a
-  workout from exactly 7 days ago as in the last 7 days. Until 4b, asked about the plan, it guesses it
-  from the workouts.
+  workout from exactly 7 days ago as in the last 7 days (seen again on
+  2026-12-27, although the tool gives the right count).
 - An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.
@@ -416,7 +415,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **`get_recent_workouts` returns the last 10 workouts,** a fixed number, so the result stays short.
 - **One `get_plans` tool that returns all the plans** (4b), because there is no active plan. Chosen
   over a list and then one plan, which costs another model call, and calls are what the free tier
-  limits.
+  limits. Cut to the newest 10 plans (chosen by Claude), so that the cost of a question has a cap. Each plan
+  comes with the date of its last workout (added by Claude after a test), because the model called a plan
+  "active" without checking.
 - **Found while testing 4a (2026-12-27), fixed by Claude:** the history tool takes up to 6 exercises
   at once, because "how much did I squat?" tried the variations one by one until the calls ran out;
   Gemini sometimes asks for a tool even when that is forbidden, so the last call also says it in
@@ -425,9 +426,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
   A normal answer takes 2 to 7 seconds. The rest is for the free tier: when its limit is reached the
   SDK waits and tries again, and in tests answers arrived this way after about 28 seconds.
 - **The Coach screen tells the user about Google (approved 2026-12-27):** a line under the button,
-  always visible, says that the question and the workouts it needs are sent to Google, which may use
-  them. The note under the answer says that the coach sees the logged workouts, but not the plans or
-  the profile.
+  always visible, says that the question and the data it needs are sent to Google, which may use
+  them. The note under the answer says what the coach sees. Since 4b both name the plans too, and only
+  the profile is not seen.
 
 ## Open questions for B2
 

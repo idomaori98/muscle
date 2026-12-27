@@ -1,7 +1,8 @@
 // The tools the coach may ask for: how each one is described to the model, and what the server
 // does when the model asks for it. The model never runs anything; it only names a tool.
-import type { Equipment, ExerciseSession, WorkoutSetInput } from "@training/shared";
+import type { Equipment, ExerciseSession, PlannedSetInput } from "@training/shared";
 import { z } from "zod";
+import type { NamedPlan } from "./plan-store.js";
 import { exerciseSeeds } from "./seed/exercises.js";
 import type { RecentWorkout } from "./workout-store.js";
 
@@ -12,12 +13,15 @@ export interface CoachData {
   getExerciseHistory(slug: string): Promise<ExerciseSession[]>;
   // The last `limit` workouts, oldest first.
   getRecentWorkouts(limit: number): Promise<RecentWorkout[]>;
+  // Every plan in full, newest first.
+  getPlans(): Promise<NamedPlan[]>;
 }
 
-// Everything returned to the model is paid for as input, so an old history is cut.
+// Everything returned to the model is paid for as input, so a long result is cut.
 const MAX_SESSIONS = 20;
 const MAX_WORKOUTS = 10;
 const MAX_EXERCISES = 6;
+const MAX_PLANS = 10;
 
 const slugs = exerciseSeeds.map((exercise) => exercise.slug);
 
@@ -51,6 +55,14 @@ export const COACH_TOOLS = [
     // Nothing to choose. The number is fixed, so the model cannot ask for a huge result.
     parameters: { type: "object", properties: {} },
   },
+  {
+    type: "function" as const,
+    name: "get_plans",
+    // The app has no active plan. The last workout of each plan is in the result, because the model
+    // guessed which plan is in use instead of checking the workouts.
+    description: `Reads the user's training plans in full, newest first: days, exercises and the target weight and reps of each set. Use it for any question about their plan or program. A plan is what they intend to do, not what they did. The plan in use is the one with the most recent lastWorkout; null means that no workout was logged with it.`,
+    parameters: { type: "object", properties: {} },
+  },
 ];
 
 export interface ToolResult {
@@ -71,6 +83,8 @@ export async function runCoachTool(
       return readExerciseHistory(args, data);
     case "get_recent_workouts":
       return readRecentWorkouts(data);
+    case "get_plans":
+      return readPlans(data);
     default:
       return failure(`Unknown tool: ${name}`);
   }
@@ -122,6 +136,23 @@ async function readRecentWorkouts(data: CoachData): Promise<ToolResult> {
   return success({ workoutsInLast7Days: last7Days, workouts });
 }
 
+async function readPlans(data: CoachData): Promise<ToolResult> {
+  const all = await data.getPlans();
+  const plans = all.slice(0, MAX_PLANS).map((plan) => ({
+    name: plan.name,
+    lastWorkout: plan.lastWorkoutAt && describeDate(plan.lastWorkoutAt),
+    days: plan.days.map((day) => ({
+      name: day.name,
+      exercises: day.exercises.map((exercise) => ({
+        name: exercise.name,
+        targetSets: exercise.sets.map((set) => describeSet(set, exercise.equipment)),
+      })),
+    })),
+  }));
+  // The total tells the model when some plans were cut.
+  return success({ totalPlans: all.length, plans });
+}
+
 function success(result: object): ToolResult {
   return { text: JSON.stringify({ today: isoDay(new Date()), ...result }), isError: false };
 }
@@ -140,7 +171,10 @@ function describeDate(finishedAt: string) {
 }
 
 // "80 kg x 5". On a bodyweight exercise the weight is only what was added.
-function describeSet({ weight, reps }: WorkoutSetInput, equipment: Equipment) {
-  if (equipment !== "bodyweight") return `${weight} kg x ${reps}`;
-  return weight > 0 ? `bodyweight + ${weight} kg x ${reps}` : `bodyweight x ${reps}`;
+function describeSet({ weight, reps }: PlannedSetInput, equipment: Equipment) {
+  if (equipment !== "bodyweight") {
+    // Only in a plan saved before a weight was required.
+    return weight === null ? `no weight set x ${reps}` : `${weight} kg x ${reps}`;
+  }
+  return weight ? `bodyweight + ${weight} kg x ${reps}` : `bodyweight x ${reps}`;
 }

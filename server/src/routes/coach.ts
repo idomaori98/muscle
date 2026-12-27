@@ -7,8 +7,8 @@ import { getCurrentUserId } from "../current-user.js";
 
 export const coachRouter = Router();
 
-// POST /coach/ask: one question, one answer, for which the model may read the workouts of the
-// logged-in user. Only the number of questions is saved.
+// POST /coach/ask: one question, one answer, for which the model may read the plans and
+// workouts of the logged-in user. Only the number of questions is saved.
 coachRouter.post("/ask", async (req, res) => {
   const parsed = coachQuestionSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -37,8 +37,8 @@ coachRouter.post("/ask", async (req, res) => {
       parsed.data.question,
       coachDataFor(userId),
     );
-    // The size of the calls, to follow the cost. The question and the workouts are private and not
-    // logged.
+    // The size of the calls, to follow the cost. The question, the plans and the workouts are
+    // private and not logged.
     console.log(`Coach: ${modelCalls} calls, ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
     const reply: CoachReply = { answer: text, cut };
     res.json(reply);

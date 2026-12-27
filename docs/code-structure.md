@@ -119,7 +119,7 @@ API change would need two commits).
   letter decides the direction. The answer is shown as plain text, never as HTML.
   A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
   are used up. Any other failure is thrown and gets the general message.
-  A line under the button says that the question and workouts go to Google. It is there before the
+  A line under the button says that the question, plans and workouts go to Google. It is there before the
   tap, because by the time of the answer they were already sent.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
@@ -233,8 +233,8 @@ API change would need two commits).
   returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question and
   the answer are not saved.
   Any failure of the model is `503` with one message, and the reason is only in the server's
-  log. The log has the number of model calls and tokens of each answer but never the question or the
-  workouts. The model can read the logged-in user's workouts through `server/src/coach-data.ts`. The call itself is
+  log. The log has the number of model calls and tokens of each answer but never the question, the
+  plans or the workouts. The model can read the logged-in user's plans and workouts through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
 - Before calling the model, that route counts the question with `countQuestion`
   (`server/src/coach-usage-store.ts`). After `DAILY_QUESTION_LIMIT` (in `shared/src/coach.ts`)

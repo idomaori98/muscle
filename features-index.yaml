@@ -160,7 +160,7 @@ features:
     status: in_progress
     phase: B2
     related_docs: [docs/agent.md, docs/implementation-plan.md]
-    source_files: [server/src/coach-tools.ts, server/src/coach-data.ts, server/src/workout-store.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/scripts/ask-coach.ts, client/src/api.ts, client/src/screens/CoachScreen.tsx]
+    source_files: [server/src/coach-tools.ts, server/src/coach-data.ts, server/src/workout-store.ts, server/src/plan-store.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/scripts/ask-coach.ts, client/src/api.ts, client/src/screens/CoachScreen.tsx]
     api_endpoints: ["POST /coach/ask"]
     dependencies: [coach-question, workout-logging]
 

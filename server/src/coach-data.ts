@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
+import { getNamedPlans } from "./plan-store.js";
 import { exercises } from "./schema.js";
 import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
 
@@ -21,5 +22,6 @@ export function coachDataFor(userId: string): CoachData {
       return getExerciseHistory(userId, exercise.id);
     },
     getRecentWorkouts: (limit) => getRecentWorkouts(userId, limit),
+    getPlans: () => getNamedPlans(userId),
   };
 }

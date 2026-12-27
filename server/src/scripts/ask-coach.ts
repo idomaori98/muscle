@@ -1,11 +1,12 @@
 // Asks the coach one question from the terminal and shows everything about the call: what was
 // sent, which tools the model asked for, what came back, how many tokens and what they cost. For
-// trying out the instructions and the tools. The workouts are made up: Gemini's free tier may use
+// trying out the instructions and the tools. The plans and workouts are made up: Gemini's free tier may use
 // what it is sent, and this way the answers can be compared between runs.
 // Usage: npm run coach:ask -w @training/server -- "your question"
 import type { ExerciseSession } from "@training/shared";
 import { askCoach, COACH_MODEL, coachInstructions, explainCoachError } from "../coach.js";
 import type { CoachData } from "../coach-tools.js";
+import type { NamedPlan } from "../plan-store.js";
 import { exerciseSeeds } from "../seed/exercises.js";
 
 // Dollars per million tokens on the paid tier, checked on 2026-12-26. The free tier costs
@@ -39,7 +40,32 @@ const HISTORY: Record<string, ExerciseSession[]> = {
   ],
 };
 
+// One planned exercise: the same weight and reps in every set.
+function planned(slug: string, sets: number, weight: number | null, reps: number) {
+  const { name, equipment } = exerciseSeeds.find((seed) => seed.slug === slug)!;
+  return { name, equipment, sets: Array.from({ length: sets }, () => ({ weight, reps })) };
+}
+
+// Two plans. The workouts above belong to "My plan", whose bench press target (92.5 kg) is above what
+// was done, so an answer that mixes up the plan and the workouts is easy to see.
+const PLANS: NamedPlan[] = [
+  {
+    name: "Full body idea",
+    lastWorkoutAt: null,
+    days: [{ name: "Full body", exercises: [planned("barbell-bench-press", 2, 70, 10)] }],
+  },
+  {
+    name: "My plan",
+    lastWorkoutAt: HISTORY["pull-up"]!.at(-1)!.finishedAt,
+    days: [
+      { name: "Push", exercises: [planned("barbell-bench-press", 3, 92.5, 5)] },
+      { name: "Pull", exercises: [planned("pull-up", 3, null, 10)] },
+    ],
+  },
+];
+
 const data: CoachData = {
+  getPlans: async () => PLANS,
   getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
   // The same history, as workouts with one exercise each.
   getRecentWorkouts: async (limit) =>

@@ -1,11 +1,18 @@
 // Reading and writing whole plans. The router only parses the request and picks the
 // status code; everything that touches the plan tables is here, so the same functions
 // can later serve the update (7c) and the agent's approved proposals (B2).
-import type { Equipment, Plan, PlanInput, PlanSummary, PlannedExercise } from "@training/shared";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import type {
+  Equipment,
+  Plan,
+  PlanInput,
+  PlanSummary,
+  PlannedExercise,
+  PlannedSetInput,
+} from "@training/shared";
+import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { db } from "./db.js";
-import { exercises, planDays, plannedExercises, plannedSets, plans } from "./schema.js";
+import { exercises, planDays, plannedExercises, plannedSets, plans, workouts } from "./schema.js";
 import { weightFromDb, weightToDb } from "./weights.js";
 
 // The equipment of each of `ids` that is in the exercise library; an unknown id is not in
@@ -182,4 +189,78 @@ export async function listPlans(userId: string): Promise<PlanSummary[]> {
     .groupBy(plans.id)
     .orderBy(desc(plans.createdAt));
   return rows;
+}
+
+// A whole plan as the coach reads it: names instead of ids.
+export interface NamedPlan {
+  name: string;
+  // When a workout of this plan was last finished, or null if there is none.
+  lastWorkoutAt: string | null;
+  days: {
+    name: string;
+    exercises: { name: string; equipment: Equipment; sets: PlannedSetInput[] }[];
+  }[];
+}
+
+// All the user's plans with everything in them, newest first. One query for all the plans, and not
+// getPlan for each, which would make three queries per plan, and one for when each was last used.
+export async function getNamedPlans(userId: string): Promise<NamedPlan[]> {
+  // By plan id and not by the name saved in the workout, so a renamed plan still counts.
+  const lastWorkouts = await db
+    .select({ planId: workouts.planId, finishedAt: max(workouts.finishedAt) })
+    .from(workouts)
+    .where(eq(workouts.userId, userId))
+    .groupBy(workouts.planId);
+  const lastByPlan = new Map(lastWorkouts.map((row) => [row.planId, row.finishedAt]));
+
+  const rows = await db
+    .select({
+      planId: plans.id,
+      planName: plans.name,
+      dayId: planDays.id,
+      dayName: planDays.name,
+      plannedExerciseId: plannedExercises.id,
+      name: exercises.name,
+      equipment: exercises.equipment,
+      reps: plannedSets.reps,
+      weight: plannedSets.weight,
+    })
+    .from(plans)
+    .innerJoin(planDays, eq(planDays.planId, plans.id))
+    .innerJoin(plannedExercises, eq(plannedExercises.planDayId, planDays.id))
+    .innerJoin(exercises, eq(exercises.id, plannedExercises.exerciseId))
+    .innerJoin(plannedSets, eq(plannedSets.plannedExerciseId, plannedExercises.id))
+    .where(eq(plans.userId, userId))
+    // The ids keep the rows of one plan, day or exercise together when the values before them are equal.
+    .orderBy(
+      desc(plans.createdAt),
+      plans.id,
+      planDays.position,
+      planDays.id,
+      plannedExercises.position,
+      plannedExercises.id,
+      plannedSets.setNumber,
+    );
+
+  // The rows come sorted, so a new id means the next plan, day or exercise starts.
+  const result: NamedPlan[] = [];
+  let previous: (typeof rows)[number] | undefined;
+  for (const row of rows) {
+    if (row.planId !== previous?.planId) {
+      const lastWorkoutAt = lastByPlan.get(row.planId)?.toISOString() ?? null;
+      result.push({ name: row.planName, lastWorkoutAt, days: [] });
+    }
+    const { days } = result.at(-1)!;
+    if (row.dayId !== previous?.dayId) days.push({ name: row.dayName, exercises: [] });
+    const day = days.at(-1)!;
+    if (row.plannedExerciseId !== previous?.plannedExerciseId) {
+      day.exercises.push({ name: row.name, equipment: row.equipment, sets: [] });
+    }
+    day.exercises.at(-1)!.sets.push({
+      reps: row.reps,
+      weight: row.weight === null ? null : weightFromDb(row.weight),
+    });
+    previous = row;
+  }
+  return result;
 }

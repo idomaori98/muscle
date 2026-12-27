@@ -2,7 +2,7 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
-> with two tools that read the user's workouts (B2, live). It cannot read plans or propose changes yet.
+> with three tools that read the user's workouts and plans (B2). It cannot propose changes yet.
 
 ## Purpose
 
@@ -37,7 +37,7 @@ sending data to the model happen only when the user asks for something.
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
-The first two tools exist. The other tool and skill names are examples from planning.
+`get_exercise_history`, `get_recent_workouts` and `get_plans` exist. The other tool and skill names are examples from planning.
 
 ## Important design decisions
 
@@ -59,7 +59,7 @@ The first two tools exist. The other tool and skill names are examples from plan
 `server/src/coach.ts` is the only file that talks to Gemini. It holds the model's name, the
 standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
-`npm run coach:ask` runs it from the terminal, on made-up workouts, and prints the instructions, the
+`npm run coach:ask` runs it from the terminal, on made-up plans and workouts, and prints the instructions, the
 tools the model asked for, the answer, the tokens and the cost, to try out a change in the wording. The script does not count toward the daily
 limit, which is checked in the route (see `code-structure.md`).
 
@@ -82,13 +82,15 @@ against a clock of ours, and starts no new call after the time is over.
 
 - **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
   to one user, and no tool has a user id. The route builds it from the login cookie
-  (`server/src/coach-data.ts`); the terminal script passes made-up workouts. With no
-  `CoachData` there are no tools, and the instructions say that the coach cannot see workouts.
+  (`server/src/coach-data.ts`); the terminal script passes made-up plans and workouts. With no
+  `CoachData` there are no tools, and the instructions say that the coach cannot see them.
 - **The model's arguments are checked** like any input. A bad request returns an error to the model,
   so it can correct itself.
 - **`get_exercise_history`** returns the last 20 workouts of up to 6 exercises. Several in one
   request, because every request costs a model call.
 - **`get_recent_workouts`** returns the last 10 workouts in full.
+- **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
+  each one comes with the date of its last workout. Without it the model guessed which plan is in use.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.
