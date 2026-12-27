@@ -39,9 +39,9 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Next: 5e, proposals that replace,
-add and remove exercises.** It starts with a design discussion, not with code: see "Open questions for
-B2". The owner was asked whether to start it and first added an idea to the backlog, so ask again. Sub-steps:
+**Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Now: 5e, proposals that replace,
+add and remove exercises** (see "Decisions for exercise changes"). Replacing is built and approved, not
+deployed. **Next: 5e-2, adding an exercise.** Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -57,7 +57,9 @@ B2". The owner was asked whether to start it and first added an idea to the back
      The owner asked for a change on the live site and the right proposal was saved and shown.
    - A notice about a new version, added in between (see "Decisions for the new version notice"). Done and
      live (2026-12-27).
-   - 5e replacing, adding and removing exercises. Not designed yet.
+   - 5e-1 replacing an exercise, from the tool to the card. Built and approved (2026-12-27), not deployed. Checked with
+     made-up data, a temporary database and a phone-sized browser.
+   - 5e-2 adding an exercise, then 5e-3 removing one. Not built.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -462,6 +464,18 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude, told to the owner:** one pending proposal for a plan, where a newer one replaces it;
   a proposal keeps the sets before and after, so showing it does not need the plan.
 
+## Decisions for exercise changes (B2 step 5e, the owner, 2026-12-27)
+
+- **The coach estimates the weight of an exercise that was never logged,** and the card says that it is an
+  estimate. Chosen over a weight field on the card, which would let the client send values that the server
+  did not check in the proposal, and over refusing until the user writes a weight, which costs another question.
+- **A replaced exercise is crossed out above the new one, with only the new sets.** Chosen over the "Now" and
+  "New" table, where the weights of two different exercises look comparable.
+- **Removing the last exercise of a day is allowed, after a warning and a confirmation.** Chosen over
+  refusing. Only that day is deleted, and the whole plan only when it was its last day.
+- **Chosen by Claude:** replacing is a field of the same tool and not a new tool, so one
+  proposal can hold both kinds of change.
+
 ## Decisions for the new version notice (the owner, 2026-12-27)
 
 - **A notice with a Reload button,** when a newer version was deployed. The need came from the first proposal
@@ -473,10 +487,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B2
 
-- **5e, exercise changes:** three questions were named to the owner and not discussed yet, with no options
-  given: how the weight of a new exercise is set when the user has no history of it (a weight is required
-  with external equipment); what happens when the last exercise of a day is removed (a day needs at least one);
-  and how the card shows a replaced exercise.
 - **Better answers:** Claude offered to improve the wording of the instructions, and a stronger model
   if that is not enough. The owner did not answer.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.

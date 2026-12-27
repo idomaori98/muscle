@@ -141,6 +141,7 @@ function applyChanges(plan: PlanInput, changes: PlanChange[]): PlanInput | null 
   for (const change of changes) {
     const exercise = result.days[change.dayIndex]?.exercises[change.exerciseIndex];
     if (!exercise) return null;
+    if (change.kind === "replace") exercise.exerciseId = change.newExerciseId;
     exercise.sets = change.after;
   }
   return result;

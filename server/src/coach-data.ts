@@ -12,18 +12,21 @@ import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
 // nothing the model asks for can change it.
 export function coachDataFor(userId: string): CoachData {
   return {
-    async getExerciseHistory(slug) {
-      const [exercise] = await db
-        .select({ id: exercises.id })
-        .from(exercises)
-        .where(eq(exercises.slug, slug));
-      // The tool offers only exercises of the seed file, so this means the seed was not run. An
-      // empty list would make the coach say that nothing was logged, which may be false.
-      if (!exercise) throw new Error(`Exercise ${slug} is not in the database`);
-      return getExerciseHistory(userId, exercise.id);
-    },
+    getExerciseId,
+    getExerciseHistory: async (slug) => getExerciseHistory(userId, await getExerciseId(slug)),
     getRecentWorkouts: (limit) => getRecentWorkouts(userId, limit),
     getPlans: () => getNamedPlans(userId),
     saveProposal: (proposal) => createProposal(userId, proposal),
   };
+}
+
+async function getExerciseId(slug: string): Promise<string> {
+  const [exercise] = await db
+    .select({ id: exercises.id })
+    .from(exercises)
+    .where(eq(exercises.slug, slug));
+  // The tools offer only exercises of the seed file, so this means the seed was not run. An
+  // empty history would make the coach say that nothing was logged, which may be false.
+  if (!exercise) throw new Error(`Exercise ${slug} is not in the database`);
+  return exercise.id;
 }

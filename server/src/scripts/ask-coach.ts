@@ -72,6 +72,7 @@ const data: CoachData = {
   getPlans: async () => PLANS,
   // Nothing is saved. The request itself is printed with the tools.
   saveProposal: async () => ({ replacedEarlier: false }),
+  getExerciseId: async (slug) => `made-up-${slug}`,
   getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
   // The same history, as workouts with one exercise each.
   getRecentWorkouts: async (limit) =>

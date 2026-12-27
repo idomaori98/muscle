@@ -3,8 +3,9 @@
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
 > with three tools that read the user's workouts and plans, and one that proposes plan
-> changes, which the user approves on the Coach screen (B2, live). A proposal can change only the sets of
-> an exercise that is already in the plan; replacing, adding and removing exercises is not designed yet.
+> changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
+> an exercise that is already in the plan (live), or replace it with another one (built, not deployed).
+> Adding and removing exercises is not built yet.
 
 ## Purpose
 
@@ -97,7 +98,8 @@ against a clock of ours, and starts no new call after the time is over.
 - **`get_recent_workouts`** returns the last 10 workouts in full.
 - **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
   each one comes with the date of its last workout. Without it the model guessed which plan is in use.
-- **`propose_plan_change`** proposes new sets for exercises that are already in one plan, and saves them
+- **`propose_plan_change`** proposes new sets for exercises that are already in one plan, or another
+  exercise in their place (`replaceWith`, from the library's list), and saves the changes
   as a pending row in `plan_proposals` (`server/src/proposal-store.ts`). It never writes to the plan, and
   its result says so in words, so that the model does not tell the user that the plan was changed.
   - An exercise is named by its place in the plans (`"2.1.3"`: plan, day, exercise), which `get_plans`
@@ -105,6 +107,9 @@ against a clock of ours, and starts no new call after the time is over.
     wrong number.
   - The server checks everything again, with the rules of the plan editor. One bad change refuses the
     whole proposal, and the model gets the reason and can try again.
+  - The weight of a new exercise comes from the user's history of it. With no history the model estimates
+    it. The server, and not the model, checks whether there is a history, and marks the change
+    (`weightIsEstimate`), so the user is always warned.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and

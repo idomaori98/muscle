@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PlannedSetInput, PlanProposal, SetsChange } from "@training/shared";
+import type { PlannedSetInput, PlanProposal, ReplaceChange, SetsChange } from "@training/shared";
 import { decideProposal, fetchProposals } from "../api.ts";
 import { proposalsKey } from "../lib/proposals.ts";
 import styles from "./Proposals.module.css";
@@ -42,9 +42,14 @@ function Proposals() {
             <p dir="auto" className={screen.muted}>
               {proposal.reason}
             </p>
-            {proposal.changes.map((change) => (
-              <ChangedSets key={`${change.dayIndex}.${change.exerciseIndex}`} change={change} />
-            ))}
+            {proposal.changes.map((change) => {
+              const key = `${change.dayIndex}.${change.exerciseIndex}`;
+              return change.kind === "replace" ? (
+                <ReplacedExercise key={key} change={change} />
+              ) : (
+                <ChangedSets key={key} change={change} />
+              );
+            })}
 
             {decide.isError && mine && (
               <p role="alert" className={styles.error}>
@@ -127,6 +132,41 @@ function ChangedSets({ change }: { change: SetsChange }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+// The old exercise crossed out, and the sets of the new one. The old sets are not shown, because
+// weights of two different exercises cannot be compared.
+function ReplacedExercise({ change }: { change: ReplaceChange }) {
+  return (
+    <>
+      <table className={styles.sets}>
+        <caption className={styles.exercise}>
+          <del className={styles.replaced}>{change.exerciseName}</del>
+          {change.newExerciseName} <span className={screen.muted}>· {change.dayName}</span>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Set</th>
+            <th scope="col">New</th>
+          </tr>
+        </thead>
+        <tbody>
+          {change.after.map((set, index) => (
+            <tr key={index}>
+              <th scope="row">{index + 1}</th>
+              <td className={styles.changed}>{describeSet(set)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {change.weightIsEstimate && (
+        <p className={styles.estimate}>
+          You have not logged {change.newExerciseName} yet, so the weight is an estimate. Check it
+          before you approve.
+        </p>
+      )}
+    </>
   );
 }
 
