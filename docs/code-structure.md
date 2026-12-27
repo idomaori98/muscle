@@ -119,6 +119,8 @@ API change would need two commits).
   letter decides the direction. The answer is shown as plain text, never as HTML.
   A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
   are used up. Any other failure is thrown and gets the general message.
+  A line under the button says that the question and workouts go to Google. It is there before the
+  tap, because by the time of the answer they were already sent.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
   the Plans screen, shows who is logged in, the profile and the logout button.

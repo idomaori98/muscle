@@ -44,9 +44,8 @@ the agent" and "Decisions for the daily limit".
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
 2. Connect it to `POST /coach/ask` with the logged-in user's workouts, with one time limit for the
-   whole question. Done (2026-12-27), not pushed. Do not push it before step 3: the screen
-   still says that the coach does not see the workouts.
-3. Update the note on the Coach screen, then deploy. Check there that a long answer is not cut off
+   whole question. Done (2026-12-27).
+3. Update the texts on the Coach screen (done 2026-12-27), then deploy. Check there that a long answer is not cut off
    by Vercel's own time limit, which was not tested.
 4. More read tools: the last workouts and the plan.
 5. Plan-change proposals with approve and reject. Designed separately, after reading works well.
@@ -403,11 +402,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **30 seconds for the whole question in the server, 40 in the client** (chosen by Claude in step 2).
   A normal answer takes 2 to 7 seconds. The rest is for the free tier: when its limit is reached the
   SDK waits and tries again, and in tests answers arrived this way after about 28 seconds.
-
-## Open questions for B2
-
-- **Telling the other users (step 3):** whether the Coach screen says that questions and workouts are
-  sent to Google, which may use them. Claude suggests one line there.
+- **The Coach screen tells the user about Google (approved 2026-12-27):** a line under the button,
+  always visible, says that the question and the workouts it needs are sent to Google, which may use
+  them. The note under the answer says that the coach sees the logged workouts, but not the plans or
+  the profile.
 
 ## Open questions
 

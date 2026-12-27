@@ -55,6 +55,11 @@ function CoachScreen() {
         <button type="submit" className={form.submit} disabled={!parsed.success || ask.isPending}>
           {ask.isPending ? "Thinking…" : "Ask"}
         </button>
+        {/* Before the tap and not with the answer, because by then it was already sent. */}
+        <p className={styles.note}>
+          Your question and the workouts it needs are sent to Google, which may use them to improve
+          its products.
+        </p>
       </form>
 
       {ask.isError && (
@@ -84,7 +89,7 @@ function CoachScreen() {
               <p className={screen.muted}>The answer was too long and stops in the middle.</p>
             )}
             <p className={styles.note}>
-              The coach can be wrong, and it does not see your workouts.
+              The coach can be wrong. It sees your logged workouts, but not your plans or profile.
             </p>
           </section>
         )}
