@@ -42,13 +42,15 @@ B1, the first model call, is in progress (see "Decisions for the agent"):
   `GEMINI_API_KEY` out of Vercel for now, so on the live site it should answer `503` (not checked).
 - Step 3, the Coach screen: built, see "Decisions for the agent". **Do not push it before step 4,**
   so the live site does not get a tab that never answers.
-- **Step 4, in progress: a limit on questions per user per day** (see "Decisions for the daily
+- **Step 4, built: a limit on questions per user per day** (see "Decisions for the daily
   limit"). `GEMINI_API_KEY` goes into Vercel only after it, because until then anyone who signs up
   could ask without a limit.
   - 4a, the `coach_usage` table and migration 0010: done. Applied to the real database on
     2026-12-27.
   - 4b, count and refuse in the server: done.
-  - 4c, next: the message on the Coach screen. Then push steps 3 and 4 together.
+  - 4c, the message on the Coach screen: done.
+- **Next: push steps 3 and 4 together,** then the owner puts `GEMINI_API_KEY` into Vercel, then check
+  the coach on the live site. That completes B1.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.

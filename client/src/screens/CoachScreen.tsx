@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { coachQuestionSchema, MAX_QUESTION_LENGTH } from "@training/shared";
+import { coachQuestionSchema, DAILY_QUESTION_LIMIT, MAX_QUESTION_LENGTH } from "@training/shared";
 import { type FormEvent, useState } from "react";
 import { askCoach } from "../api.ts";
 import form from "../components/AuthForm.module.css";
@@ -63,9 +63,15 @@ function CoachScreen() {
         </p>
       )}
 
+      {ask.data && "refused" in ask.data && (
+        <p role="alert" className={`${form.error} ${styles.failed}`}>
+          You've used today's {DAILY_QUESTION_LIMIT} questions. Try again tomorrow.
+        </p>
+      )}
+
       {/* Always on the page, so a screen reader announces the answer when it arrives. */}
       <div aria-live="polite">
-        {ask.data && (
+        {ask.data && "answer" in ask.data && (
           <section className={styles.reply}>
             {/* The question that was sent. The box above may already hold another one. */}
             <p dir="auto" className={styles.asked}>

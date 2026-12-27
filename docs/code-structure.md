@@ -117,6 +117,8 @@ API change would need two commits).
   answer. It is a mutation and not a query, because each call costs money and must run only on a
   tap. Nothing is cached or saved. The question and the answer use `dir="auto"`, so their first
   letter decides the direction. The answer is shown as plain text, never as HTML.
+  A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
+  are used up. Any other failure is thrown and gets the general message.
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
   the Plans screen, shows who is logged in, the profile and the logout button.
