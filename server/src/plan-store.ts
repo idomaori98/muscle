@@ -193,6 +193,9 @@ export async function listPlans(userId: string): Promise<PlanSummary[]> {
 
 // A whole plan as the coach reads it: names instead of ids.
 export interface NamedPlan {
+  // For saving a proposal, not for the model.
+  id: string;
+  updatedAt: Date;
   name: string;
   // When a workout of this plan was last finished, or null if there is none.
   lastWorkoutAt: string | null;
@@ -217,6 +220,7 @@ export async function getNamedPlans(userId: string): Promise<NamedPlan[]> {
     .select({
       planId: plans.id,
       planName: plans.name,
+      updatedAt: plans.updatedAt,
       dayId: planDays.id,
       dayName: planDays.name,
       plannedExerciseId: plannedExercises.id,
@@ -248,7 +252,13 @@ export async function getNamedPlans(userId: string): Promise<NamedPlan[]> {
   for (const row of rows) {
     if (row.planId !== previous?.planId) {
       const lastWorkoutAt = lastByPlan.get(row.planId)?.toISOString() ?? null;
-      result.push({ name: row.planName, lastWorkoutAt, days: [] });
+      result.push({
+        id: row.planId,
+        updatedAt: row.updatedAt,
+        name: row.planName,
+        lastWorkoutAt,
+        days: [],
+      });
     }
     const { days } = result.at(-1)!;
     if (row.dayId !== previous?.dayId) days.push({ name: row.dayName, exercises: [] });

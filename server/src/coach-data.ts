@@ -4,10 +4,11 @@ import { eq } from "drizzle-orm";
 import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
 import { getNamedPlans } from "./plan-store.js";
+import { createProposal } from "./proposal-store.js";
 import { exercises } from "./schema.js";
 import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
 
-// What the coach can read for one user. The user id is fixed here, before the model is called, so
+// What the coach can read and propose for one user. The user id is fixed here, before the model is called, so
 // nothing the model asks for can change it.
 export function coachDataFor(userId: string): CoachData {
   return {
@@ -23,5 +24,6 @@ export function coachDataFor(userId: string): CoachData {
     },
     getRecentWorkouts: (limit) => getRecentWorkouts(userId, limit),
     getPlans: () => getNamedPlans(userId),
+    saveProposal: (proposal) => createProposal(userId, proposal),
   };
 }

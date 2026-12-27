@@ -16,7 +16,8 @@ One git repo, organized as an npm workspaces monorepo (decided in A0):
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
   the workout schema (`workout.ts`), the sign-up and login schemas (`auth.ts`) and the profile
-  schema (`profile.ts`), the ready-made plans (`ready-plans.ts`) and the coach's question (`coach.ts`).
+  schema (`profile.ts`), the ready-made plans (`ready-plans.ts`), the coach's question (`coach.ts`) and its
+  proposed plan changes (`proposal.ts`).
   The server validates requests with them and the plan editor reuses them for its form.
 - `package.json` at the root declares the three workspaces.
 

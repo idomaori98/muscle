@@ -50,11 +50,15 @@ function planned(slug: string, sets: number, weight: number | null, reps: number
 // was done, so an answer that mixes up the plan and the workouts is easy to see.
 const PLANS: NamedPlan[] = [
   {
+    id: "made-up-1",
+    updatedAt: new Date(),
     name: "Full body idea",
     lastWorkoutAt: null,
     days: [{ name: "Full body", exercises: [planned("barbell-bench-press", 2, 70, 10)] }],
   },
   {
+    id: "made-up-2",
+    updatedAt: new Date(),
     name: "My plan",
     lastWorkoutAt: HISTORY["pull-up"]!.at(-1)!.finishedAt,
     days: [
@@ -66,6 +70,8 @@ const PLANS: NamedPlan[] = [
 
 const data: CoachData = {
   getPlans: async () => PLANS,
+  // Nothing is saved. The request itself is printed with the tools.
+  saveProposal: async () => ({ replacedEarlier: false }),
   getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
   // The same history, as workouts with one exercise each.
   getRecentWorkouts: async (limit) =>

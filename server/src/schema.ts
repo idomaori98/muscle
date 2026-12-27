@@ -1,4 +1,4 @@
-import type { Equipment, Experience, Muscle } from "@training/shared";
+import type { Equipment, Experience, Muscle, PlanChange } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -233,7 +233,7 @@ export const planProposals = pgTable(
     planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }).notNull(),
     // JSON and not rows, unlike `planned_sets`: it is written once, always read whole, and each kind
     // of change has its own shape. The database cannot check it, so the server does.
-    changes: jsonb("changes").notNull(),
+    changes: jsonb("changes").$type<PlanChange[]>().notNull(),
     // Why, in the coach's words. Kept because the answer itself is not saved.
     reason: text("reason").notNull(),
     status: text("status").$type<ProposalStatus>().notNull().default("pending"),

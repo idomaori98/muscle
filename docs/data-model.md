@@ -119,8 +119,8 @@ not stored. Rows are deleted with their user.
 ## Plan proposals
 
 **`plan_proposals`** (`user_id`, `plan_id`, `plan_updated_at`, `changes`, `reason`, `status`,
-`created_at`, `decided_at`), migration 0011: plan changes that the coach proposed. No code reads or
-writes it yet (B2, step 5).
+`created_at`, `decided_at`), migration 0011: plan changes that the coach proposed.
+`server/src/proposal-store.ts` writes it. Nothing reads it yet (B2, step 5c).
 
 - A row changes nothing by itself. The plan is written only when the user approves.
 - `status` is `pending`, `approved`, `rejected` or `outdated` (the plan was edited since, or a newer
@@ -130,7 +130,7 @@ writes it yet (B2, step 5).
   and exercises new ids, so a proposal for a plan that was edited since must not be applied. Compare
   the two as JavaScript dates: Postgres keeps microseconds, which a JavaScript date loses.
 - `changes` is JSON, unlike `planned_sets`: it is written once and read whole, and each kind of change
-  has its own shape. The cost is that the server, and not the database, must check it.
+  has its own shape (`PlanChange` in `shared/src/proposal.ts`), with the sets before and after. The cost is that the server, and not the database, must check it.
 - `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
   deleted with their plan or user.
 

@@ -53,9 +53,12 @@ and approved on 2026-12-27. Sub-steps:
    with the two texts on the Coach screen (live 2026-12-27; the owner has not yet
    reported asking about their own plans).
 5. Plan-change proposals with approve and reject (see "Decisions for plan-change proposals"):
-   5a the `plan_proposals` table (done, and migration 0011 is applied, 2026-12-27); **next:** 5b the `propose_plan_change` tool, tried from the terminal; 5c the
+   5a the `plan_proposals` table (done, and migration 0011 is applied, 2026-12-27); 5b the `propose_plan_change` tool, tried
+   from the terminal (done, 2026-12-27); **next:** 5c the
    endpoints to read, approve and reject; 5d the card on the Coach screen; 5e replacing, adding and
-   removing exercises.
+   removing exercises. **Do not push before 5d:** a push deploys, and the live coach would save proposals
+   that the user cannot see. For the same reason, do not ask the coach for a change from the local dev
+   server, which uses the real database.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -65,7 +68,8 @@ it. With an empty `GEMINI_API_KEY` it answers `503` and
 still counts, which checks the limit without calling the model. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
-of the last two also in Hebrew. The free tier allows 15 model calls a minute, so ask at most about six
+of the last two also in Hebrew, and both "raise my bench press" (must propose) and "should I raise my
+bench press?" (must not). The free tier allows 15 model calls a minute, so ask at most about six
 at once and wait a minute between groups. Only `coach:ask` uses made-up data: a question from the
 app, also on the local dev server, sends the user's real plans and workouts to Google.
 
@@ -448,7 +452,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   and no proposal. The owner chose this over the recommendation to propose in both cases.
 - **An edited plan blocks the approval,** with a message to ask again. So `PUT /plans/:id` can keep giving
   new ids, and no update by id is needed.
-- **Chosen by Claude, told to the owner:** one pending proposal for a plan, where a newer one replaces it.
+- **Chosen by Claude, told to the owner:** one pending proposal for a plan, where a newer one replaces it;
+  a proposal keeps the sets before and after, so showing it does not need the plan.
 
 ## Open questions for B2
 

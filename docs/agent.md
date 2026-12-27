@@ -2,7 +2,8 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
-> with three tools that read the user's workouts and plans (B2). It cannot propose changes yet.
+> with three tools that read the user's workouts and plans (B2, live). A fourth tool proposes plan
+> changes, but is not deployed: the user cannot see or approve a proposal yet.
 
 ## Purpose
 
@@ -37,7 +38,7 @@ sending data to the model happen only when the user asks for something.
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
-`get_exercise_history`, `get_recent_workouts` and `get_plans` exist. The other tool and skill names are examples from planning.
+`get_exercise_history`, `get_recent_workouts`, `get_plans` and `propose_plan_change` exist. The other tool and skill names are examples from planning.
 
 ## Important design decisions
 
@@ -92,6 +93,15 @@ against a clock of ours, and starts no new call after the time is over.
 - **`get_recent_workouts`** returns the last 10 workouts in full.
 - **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
   each one comes with the date of its last workout. Without it the model guessed which plan is in use.
+- **`propose_plan_change`** proposes new sets for exercises that are already in one plan, and saves them
+  as a pending row in `plan_proposals` (`server/src/proposal-store.ts`). It never writes to the plan, and
+  its result says so in words, so that the model does not tell the user that the plan was changed.
+  - An exercise is named by its place in the plans (`"2.1.3"`: plan, day, exercise), which `get_plans`
+    returns, together with its name. A real id is long and easier to copy wrong, and the name catches a
+    wrong number.
+  - The server checks everything again, with the rules of the plan editor. One bad change refuses the
+    whole proposal, and the model gets the reason and can try again.
+  - A new proposal replaces the waiting one of the same plan.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.
