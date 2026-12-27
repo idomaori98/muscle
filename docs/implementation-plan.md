@@ -57,8 +57,9 @@ and approved on 2026-12-27. Sub-steps:
    from the terminal (done, 2026-12-27); 5c the
    endpoints to read, approve and reject (done, 2026-12-27, tested over HTTP on a temporary database);
    5d the card on the Coach screen (done, 2026-12-27, checked in a phone-sized browser with a temporary
-   database and the real model). 5a to 5d were pushed together on 2026-12-27; the owner has not yet tried a
-   proposal on the live site. **Next:** 5e replacing, adding and removing exercises.
+   database and the real model). 5a to 5d were pushed together on 2026-12-27; the owner's
+   first proposal was saved, but its card was missing, because the page was open since before the deploy.
+   So a notice about a new version was added (approved and built 2026-12-27). **Next:** 5e replacing, adding and removing exercises.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.

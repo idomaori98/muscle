@@ -212,6 +212,15 @@ features:
     related_docs: [docs/agent.md]
     dependencies: [agent-tools]
 
+  - id: update-notice
+    name: New Version Notice
+    description: Tells the user that a new version was deployed, with a Reload button.
+    status: implemented
+    phase: B2
+    related_docs: [docs/code-structure.md]
+    source_files: [client/src/lib/new-version.ts, client/src/components/UpdateNotice.tsx, client/src/components/UpdateNotice.module.css, client/src/App.tsx]
+    dependencies: [project-skeleton]
+
   - id: offline-support
     name: Offline Support
     description: Local storage and sync when the connection returns.

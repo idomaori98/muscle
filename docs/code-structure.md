@@ -184,6 +184,12 @@ API change would need two commits).
   PNG files in `client/public/icons/` are made from the drawing in `favicon.svg`; the maskable
   and Apple ones have square corners, because the phone cuts the shape itself. There is no
   service worker, so the app needs a connection to open (offline is C1).
+- `UpdateNotice`, above all the screens, says that a new version was deployed and offers a Reload button. The
+  page downloads its code once, so an app that stays open runs old code against the new server; this hid
+  the first proposal on the live site. `client/src/lib/new-version.ts` compares the hashed name of the
+  running script with the one in the current `index.html`. It checks on opening, on coming back to the
+  app and every 5 minutes, and only in a production build. There is no automatic reload, which could lose
+  an unsaved plan. A change of CSS alone is not noticed.
 - `client/vercel.json` rewrites every path except `/api/...` to `index.html` (the first rule
   that matches wins, so the API rule is first). Without it, opening or
   refreshing a URL such as `/plans` on Vercel would return 404, because only
