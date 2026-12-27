@@ -124,7 +124,7 @@ API change would need two commits).
   tap, because by the time of the answer they were already sent.
 - `Proposals`, under the answer, shows each plan change that waits for the user (query key `proposals`), set
   by set, before and after, with Reject and Approve. A replaced exercise is crossed out above the new one, with
-  only the new sets, and a warning when the weight is an estimate. It reads them from the server and not from the
+  only the new sets; an added one shows its place in the day; both have a warning when the weight is an estimate. It reads them from the server and not from the
   answer, so they are still there after leaving the screen. `CoachScreen` refreshes them after every
   question, also a failed one, because a proposal can be saved before the answer fails. After a decision
   the cached plans are dropped. A `409` or `404` is an expected answer, shown as "out of date".

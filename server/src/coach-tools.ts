@@ -3,6 +3,7 @@
 import {
   type Equipment,
   type ExerciseSession,
+  MAX_EXERCISES_PER_DAY,
   MAX_SETS_PER_PLANNED_EXERCISE,
   type PlanChange,
   type PlannedSetInput,
@@ -12,7 +13,7 @@ import {
 import { z } from "zod";
 import type { NamedPlan } from "./plan-store.js";
 import type { NewProposal } from "./proposal-store.js";
-import { exerciseSeeds } from "./seed/exercises.js";
+import { type ExerciseSeed, exerciseSeeds } from "./seed/exercises.js";
 import type { RecentWorkout } from "./workout-store.js";
 
 // Where the tools read from, and where a proposal is saved. The caller builds it for one user, so no tool takes a user id and
@@ -40,6 +41,26 @@ const MAX_CHANGES = 10;
 const MAX_REASON_LENGTH = 300;
 
 const slugs = exerciseSeeds.map((exercise) => exercise.slug);
+
+// The sets of one exercise in a proposal, as described to the model.
+const SETS_PARAMETER = {
+  type: "array",
+  minItems: 1,
+  maxItems: MAX_SETS_PER_PLANNED_EXERCISE,
+  description:
+    "All the sets of the exercise after the change, also those that stay the same. For a new exercise with no logged sets, estimate a careful weight from similar exercises.",
+  items: {
+    type: "object",
+    properties: {
+      weight: {
+        type: "number",
+        description: "In kg. For a bodyweight exercise only the added weight, or 0.",
+      },
+      reps: { type: "integer" },
+    },
+    required: ["weight", "reps"],
+  },
+};
 
 // What the model sees. It chooses a tool by its description, so the wording matters.
 export const COACH_TOOLS = [
@@ -83,14 +104,14 @@ export const COACH_TOOLS = [
     type: "function" as const,
     name: "propose_plan_change",
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to exercises that are already in one of the user's plans: new sets (other weights or reps, more sets or fewer sets), or another exercise instead (replaceWith). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" or "replace the bench press". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing an exercise, also call get_exercise_history for the new one, together with get_plans, and base its weight on what was logged. Put all the changes in one request. It cannot add or remove exercises or days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), or one more exercise in a day (additions). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press" or "add curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also call get_exercise_history for the new one, together with get_plans, and base its weight on what was logged. Put all the changes in one request. It cannot remove exercises, or add or remove days.`,
     parameters: {
       type: "object",
       properties: {
         changes: {
           type: "array",
-          minItems: 1,
           maxItems: MAX_CHANGES,
+          description: "Changes to exercises that are already in the plan.",
           items: {
             type: "object",
             properties: {
@@ -102,25 +123,37 @@ export const COACH_TOOLS = [
                 description:
                   "Only to replace the exercise: the new one, from the app's library. Leave it out to change only the sets.",
               },
-              sets: {
-                type: "array",
-                minItems: 1,
-                maxItems: MAX_SETS_PER_PLANNED_EXERCISE,
-                description: "All the sets of the exercise after the change, also those that stay the same. For a new exercise with no logged sets, estimate a careful weight from similar exercises.",
-                items: {
-                  type: "object",
-                  properties: {
-                    weight: {
-                      type: "number",
-                      description: "In kg. For a bodyweight exercise only the added weight, or 0.",
-                    },
-                    reps: { type: "integer" },
-                  },
-                  required: ["weight", "reps"],
-                },
-              },
+              sets: SETS_PARAMETER,
             },
             required: ["id", "name", "sets"],
+          },
+        },
+        additions: {
+          type: "array",
+          maxItems: MAX_CHANGES,
+          description: "Exercises to add to a day that is already in the plan.",
+          items: {
+            type: "object",
+            properties: {
+              dayId: {
+                type: "string",
+                description:
+                  'The id of the day in get_plans, such as "1.2". If the user did not name a day, the one that fits the exercise best.',
+              },
+              dayName: { type: "string", description: "The name of that day in get_plans." },
+              exercise: {
+                type: "string",
+                enum: slugs,
+                description: "The exercise to add, from the app's library.",
+              },
+              afterId: {
+                type: "string",
+                description:
+                  'Only if the user asked for a place: the id of the exercise it comes after, such as "1.2.3", or "first". Leave it out to add it at the end of the day.',
+              },
+              sets: SETS_PARAMETER,
+            },
+            required: ["dayId", "dayName", "exercise", "sets"],
           },
         },
         reason: {
@@ -128,7 +161,7 @@ export const COACH_TOOLS = [
           description: "Why, in one or two short sentences, in the language of the user's question.",
         },
       },
-      required: ["changes", "reason"],
+      required: ["reason"],
     },
   },
 ];
@@ -212,6 +245,7 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
     name: plan.name,
     lastWorkout: plan.lastWorkoutAt && describeDate(plan.lastWorkoutAt),
     days: plan.days.map((day, dayIndex) => ({
+      id: `${planIndex + 1}.${dayIndex + 1}`,
       name: day.name,
       exercises: day.exercises.map((exercise, exerciseIndex) => ({
         // The place in the plans, for propose_plan_change. Names can repeat, and a real id is long:
@@ -226,6 +260,9 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
   return success({ totalPlans: all.length, plans });
 }
 
+// The rules of the plan editor, so an approved proposal is always a plan that can be saved.
+const setsArg = z.array(plannedSetInputSchema).min(1).max(MAX_SETS_PER_PLANNED_EXERCISE);
+
 const proposalArgs = z.object({
   changes: z
     .array(
@@ -233,12 +270,21 @@ const proposalArgs = z.object({
         id: z.string().regex(/^\d+\.\d+\.\d+$/),
         name: z.string(),
         replaceWith: z.enum(slugs).optional(),
-        // The rules of the plan editor, so an approved proposal is always a plan that can be saved.
-        sets: z.array(plannedSetInputSchema).min(1).max(MAX_SETS_PER_PLANNED_EXERCISE),
+        sets: setsArg,
       }),
     )
-    .min(1)
-    .max(MAX_CHANGES),
+    .default([]),
+  additions: z
+    .array(
+      z.object({
+        dayId: z.string().regex(/^\d+\.\d+$/),
+        dayName: z.string(),
+        exercise: z.enum(slugs),
+        afterId: z.string().optional(),
+        sets: setsArg,
+      }),
+    )
+    .default([]),
   reason: z.string().trim().min(1).max(MAX_REASON_LENGTH),
 });
 
@@ -250,12 +296,18 @@ async function proposePlanChange(
 ): Promise<ToolResult> {
   const parsed = proposalArgs.safeParse(args);
   if (!parsed.success) return failure(`Invalid request. ${z.prettifyError(parsed.error)}`);
-  const { changes: requested, reason } = parsed.data;
+  const { changes: requested, additions, reason } = parsed.data;
+
+  const total = requested.length + additions.length;
+  if (total < 1 || total > MAX_CHANGES) {
+    return failure(`Give 1 to ${MAX_CHANGES} changes and additions together`);
+  }
 
   if (new Set(requested.map((change) => change.id)).size < requested.length) {
     return failure("Give each exercise only once");
   }
-  const planNumbers = new Set(requested.map((change) => change.id.split(".")[0]));
+  const ids = [...requested.map((change) => change.id), ...additions.map((added) => added.dayId)];
+  const planNumbers = new Set(ids.map((id) => id.split(".")[0]));
   if (planNumbers.size > 1) return failure("One request can change only one plan");
 
   // The same list that get_plans numbered.
@@ -279,11 +331,7 @@ async function proposePlanChange(
 
     // The new sets belong to the exercise that will be there.
     const { equipment } = replacement ?? exercise;
-    if (requiresWeight(equipment) && sets.some((set) => !set.weight)) {
-      return failure(`${replacement?.name ?? name} needs a weight above 0 in every set`);
-    }
-    // In a plan, no added weight is null.
-    const after = sets.map(({ weight, reps }) => ({ weight: weight || null, reps }));
+    if (lacksWeight(sets, equipment)) return failure(needsWeight(replacement?.name ?? name));
     const place = {
       dayIndex: dayNumber - 1,
       exerciseIndex: exerciseNumber - 1,
@@ -292,18 +340,11 @@ async function proposePlanChange(
     };
 
     if (replacement) {
-      const history = await data.getExerciseHistory(replacement.slug);
-      changes.push({
-        kind: "replace",
-        ...place,
-        newExerciseId: await data.getExerciseId(replacement.slug),
-        newExerciseName: replacement.name,
-        after,
-        // Checked here and not left to the model, which may not say that it guessed.
-        weightIsEstimate: history.length === 0 && after.some((set) => set.weight !== null),
-      });
+      changes.push({ kind: "replace", ...place, ...(await newExercise(replacement, sets, data)) });
       continue;
     }
+
+    const after = toPlannedSets(sets);
 
     const describe = (list: PlannedSetInput[]) => list.map((set) => describeSet(set, equipment));
     if (describe(after).join() === describe(exercise.sets).join()) {
@@ -312,11 +353,43 @@ async function proposePlanChange(
     changes.push({ kind: "sets", ...place, equipment, before: exercise.sets, after });
   }
 
+  for (const { dayId, dayName, exercise: slug, afterId, sets } of additions) {
+    const dayIndex = Number(dayId.split(".")[1]) - 1;
+    const day = plan?.days[dayIndex];
+    if (!day || day.name !== dayName) {
+      return failure(`No day "${dayName}" with the id ${dayId}. Take both from get_plans`);
+    }
+    const added = additions.filter((other) => other.dayId === dayId).length;
+    if (day.exercises.length + added > MAX_EXERCISES_PER_DAY) {
+      return failure(`${dayName} can have at most ${MAX_EXERCISES_PER_DAY} exercises`);
+    }
+
+    // The place, as the number of exercises before it.
+    let position = day.exercises.length;
+    if (afterId === "first") {
+      position = 0;
+    } else if (afterId !== undefined) {
+      position = day.exercises.findIndex((_, index) => `${dayId}.${index + 1}` === afterId) + 1;
+      if (position === 0) return failure(`No exercise with the id ${afterId} in ${dayName}`);
+    }
+
+    const seed = exerciseSeeds.find((candidate) => candidate.slug === slug)!;
+    if (lacksWeight(sets, seed.equipment)) return failure(needsWeight(seed.name));
+    changes.push({
+      kind: "add",
+      dayIndex,
+      dayName,
+      position,
+      afterExerciseName: day.exercises[position - 1]?.name ?? null,
+      ...(await newExercise(seed, sets, data)),
+    });
+  }
+
   const saved =
     plan && (await data.saveProposal({ planId: plan.id, planUpdatedAt: plan.updatedAt, changes, reason }));
   if (!saved) return failure("The plan does not exist any more");
   const estimated = changes.flatMap((change) =>
-    change.kind === "replace" && change.weightIsEstimate ? [change.newExerciseName] : [],
+    change.kind !== "sets" && change.weightIsEstimate ? [change.newExerciseName] : [],
   );
   return success({
     // Said in words, because a model that gets "ok" tells the user that the plan was changed.
@@ -326,6 +399,28 @@ async function proposePlanChange(
     // So that the answer can say it too. The model does not always do it, so the card does.
     ...(estimated.length > 0 && { neverLoggedSoWeightIsAnEstimate: estimated }),
   });
+}
+
+const lacksWeight = (sets: PlannedSetInput[], equipment: Equipment) =>
+  requiresWeight(equipment) && sets.some((set) => !set.weight);
+
+const needsWeight = (name: string) => `${name} needs a weight above 0 in every set`;
+
+// In a plan, no added weight is null.
+const toPlannedSets = (sets: PlannedSetInput[]) =>
+  sets.map(({ weight, reps }) => ({ weight: weight || null, reps }));
+
+// The part of a change that is the same for a replaced exercise and for an added one.
+async function newExercise(seed: ExerciseSeed, sets: PlannedSetInput[], data: CoachData) {
+  const history = await data.getExerciseHistory(seed.slug);
+  const after = toPlannedSets(sets);
+  return {
+    newExerciseId: await data.getExerciseId(seed.slug),
+    newExerciseName: seed.name,
+    after,
+    // Checked here and not left to the model, which may not say that it guessed.
+    weightIsEstimate: history.length === 0 && after.some((set) => set.weight !== null),
+  };
 }
 
 function success(result: object): ToolResult {

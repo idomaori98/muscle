@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PlannedSetInput, PlanProposal, ReplaceChange, SetsChange } from "@training/shared";
+import type {
+  AddChange,
+  PlannedSetInput,
+  PlanProposal,
+  ReplaceChange,
+  SetsChange,
+} from "@training/shared";
 import { decideProposal, fetchProposals } from "../api.ts";
 import { proposalsKey } from "../lib/proposals.ts";
 import styles from "./Proposals.module.css";
@@ -42,14 +48,14 @@ function Proposals() {
             <p dir="auto" className={screen.muted}>
               {proposal.reason}
             </p>
-            {proposal.changes.map((change) => {
-              const key = `${change.dayIndex}.${change.exerciseIndex}`;
-              return change.kind === "replace" ? (
-                <ReplacedExercise key={key} change={change} />
+            {/* The list never changes, so the index is a safe key. */}
+            {proposal.changes.map((change, index) =>
+              change.kind === "sets" ? (
+                <ChangedSets key={index} change={change} />
               ) : (
-                <ChangedSets key={key} change={change} />
-              );
-            })}
+                <NewExercise key={index} change={change} />
+              ),
+            )}
 
             {decide.isError && mine && (
               <p role="alert" className={styles.error}>
@@ -135,15 +141,22 @@ function ChangedSets({ change }: { change: SetsChange }) {
   );
 }
 
-// The old exercise crossed out, and the sets of the new one. The old sets are not shown, because
-// weights of two different exercises cannot be compared.
-function ReplacedExercise({ change }: { change: ReplaceChange }) {
+// An added exercise with its place in the day, or one that replaces another, which is crossed out.
+// The sets of the old one are not shown, because weights of two different exercises cannot be compared.
+function NewExercise({ change }: { change: ReplaceChange | AddChange }) {
   return (
     <>
       <table className={styles.sets}>
         <caption className={styles.exercise}>
-          <del className={styles.replaced}>{change.exerciseName}</del>
+          {change.kind === "replace" && (
+            <del className={styles.replaced}>{change.exerciseName}</del>
+          )}
           {change.newExerciseName} <span className={screen.muted}>· {change.dayName}</span>
+          {change.kind === "add" && (
+            <span className={styles.place}>
+              {change.afterExerciseName ? `Added after ${change.afterExerciseName}` : "Added first"}
+            </span>
+          )}
         </caption>
         <thead>
           <tr>

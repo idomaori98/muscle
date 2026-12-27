@@ -2,7 +2,7 @@
 import type { Equipment } from "./exercise.js";
 import type { PlannedSetInput } from "./plan.js";
 
-// What every change has. A change holds everything the user needs to see, so showing it does not
+// What a change to a planned exercise has. A change holds everything the user needs to see, so showing it does not
 // need the plan.
 interface PlannedExerciseChange {
   // The places in the plan, from 0. They are valid only while the plan is not edited.
@@ -21,9 +21,8 @@ export interface SetsChange extends PlannedExerciseChange {
   after: PlannedSetInput[];
 }
 
-// Another exercise from the library in the same place.
-export interface ReplaceChange extends PlannedExerciseChange {
-  kind: "replace";
+// An exercise from the library that the change puts in the plan.
+interface NewExercise {
   newExerciseId: string;
   newExerciseName: string;
   // All the sets of the new exercise.
@@ -32,7 +31,23 @@ export interface ReplaceChange extends PlannedExerciseChange {
   weightIsEstimate: boolean;
 }
 
-export type PlanChange = SetsChange | ReplaceChange;
+// Another exercise in the same place.
+export interface ReplaceChange extends PlannedExerciseChange, NewExercise {
+  kind: "replace";
+}
+
+// One more exercise in a day.
+export interface AddChange extends NewExercise {
+  kind: "add";
+  dayIndex: number;
+  dayName: string;
+  // How many of the exercises that are in the day now come before it. 0 puts it first.
+  position: number;
+  // The last of them, for the user to see the place. Null when it comes first.
+  afterExerciseName: string | null;
+}
+
+export type PlanChange = SetsChange | ReplaceChange | AddChange;
 
 // A proposal that waits for the user (GET /proposals).
 export interface PlanProposal {

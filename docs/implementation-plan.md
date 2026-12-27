@@ -40,8 +40,8 @@ daily limit. The owner asked from the live site and got an answer. The reasons a
 the agent" and "Decisions for the daily limit".
 
 **Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Now: 5e, proposals that replace,
-add and remove exercises** (see "Decisions for exercise changes"). Replacing is built and approved, not
-deployed. **Next: 5e-2, adding an exercise.** Sub-steps:
+add and remove exercises** (see "Decisions for exercise changes"). Replacing is
+live. Adding is built and approved. **Next: 5e-3, removing an exercise.** Sub-steps:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -57,9 +57,11 @@ deployed. **Next: 5e-2, adding an exercise.** Sub-steps:
      The owner asked for a change on the live site and the right proposal was saved and shown.
    - A notice about a new version, added in between (see "Decisions for the new version notice"). Done and
      live (2026-12-27).
-   - 5e-1 replacing an exercise, from the tool to the card. Built and approved (2026-12-27), not deployed. Checked with
+   - 5e-1 replacing an exercise, from the tool to the card. Done and live (2026-12-27); the owner
+     has not reported trying it on the live site. Checked with
      made-up data, a temporary database and a phone-sized browser.
-   - 5e-2 adding an exercise, then 5e-3 removing one. Not built.
+   - 5e-2 adding an exercise to a day. Built and approved (2026-12-27). Checked in the same way as 5e-1.
+   - 5e-3 removing an exercise. Not built. Until then the coach says that it cannot remove one.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -473,8 +475,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
   "New" table, where the weights of two different exercises look comparable.
 - **Removing the last exercise of a day is allowed, after a warning and a confirmation.** Chosen over
   refusing. Only that day is deleted, and the whole plan only when it was its last day.
-- **Chosen by Claude:** replacing is a field of the same tool and not a new tool, so one
-  proposal can hold both kinds of change.
+- **An added exercise goes to the end of the day,** unless the user asks for another place (proposed by
+  Claude, not objected to by the owner).
+- **Chosen by Claude:** replacing and adding are fields of the same tool and not new tools, so one
+  proposal can hold every kind of change. The cost: the library's list is in the tools' definitions three times,
+  so a proposal takes about 9,300 input tokens instead of 6,900 before adding was built.
 
 ## Decisions for the new version notice (the owner, 2026-12-27)
 

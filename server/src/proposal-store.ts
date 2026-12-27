@@ -139,10 +139,24 @@ function applyChanges(plan: PlanInput, changes: PlanChange[]): PlanInput | null 
     })),
   };
   for (const change of changes) {
+    if (change.kind === "add") continue;
     const exercise = result.days[change.dayIndex]?.exercises[change.exerciseIndex];
     if (!exercise) return null;
     if (change.kind === "replace") exercise.exerciseId = change.newExerciseId;
     exercise.sets = change.after;
+  }
+
+  // Added last, and from the last place to the first, because each place counts the exercises that
+  // were there before the proposal, and an added one moves those after it. Two that go to the same
+  // place are added in reverse, so they end up in the order they were proposed.
+  const additions = changes.filter((change) => change.kind === "add");
+  for (const change of additions.reverse().sort((a, b) => b.position - a.position)) {
+    const day = result.days[change.dayIndex];
+    if (!day || change.position > day.exercises.length) return null;
+    day.exercises.splice(change.position, 0, {
+      exerciseId: change.newExerciseId,
+      sets: change.after,
+    });
   }
   return result;
 }

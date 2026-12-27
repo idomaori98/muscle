@@ -13,8 +13,8 @@ sign-up and login, user data needs a login and each user sees only their own, an
 profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
 first call to the model, with a Coach screen and a daily limit on questions, done and live. B2 (tools) is in
-progress: the coach reads the user's workouts and plans, and proposes new sets, or another
-exercise in place of a planned one, that the user approves; adding and removing exercises is next. The next steps, the
+progress: the coach reads the user's workouts and plans, and proposes new sets, another
+exercise in place of a planned one, or one more exercise in a day, that the user approves; removing exercises is next. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
