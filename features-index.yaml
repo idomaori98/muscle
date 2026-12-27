@@ -157,9 +157,10 @@ features:
   - id: agent-tools
     name: Agent Tools and Proposals
     description: Agent loop with read tools and approvable plan-change proposals.
-    status: planned
+    status: in_progress
     phase: B2
-    related_docs: [docs/agent.md]
+    related_docs: [docs/agent.md, docs/implementation-plan.md]
+    source_files: [server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/ask-coach.ts]
     dependencies: [coach-question, workout-logging]
 
   - id: agent-chat

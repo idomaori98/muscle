@@ -1,7 +1,8 @@
 # Agent
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
-> is one call to the model, from the Coach screen and a terminal script (B1, live). No tools yet.
+> is the Coach screen, with one question and one answer (B1, live), and a first tool with the agent
+> loop, which so far runs only from the terminal script (B2, step 1).
 
 ## Purpose
 
@@ -56,11 +57,34 @@ The tool and skill names above are examples from planning, not final names.
 ## The model call
 
 `server/src/coach.ts` is the only file that talks to Gemini. It holds the model's name, the
-standing instructions and one call: a question in, a text answer and its token counts out. The
+standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
-`npm run coach:ask` runs it from the terminal and prints the instructions, the answer, the
+`npm run coach:ask` runs it from the terminal, on made-up workouts, and prints the instructions, the
+tools the model asked for, the answer, the
 tokens and the cost, to try out a change in the wording. The script does not count toward the daily
 limit, which is checked in the route (see `code-structure.md`).
+
+## Tools and the agent loop
+
+`server/src/coach-tools.ts` holds the tools: the description the model sees, and the code the server
+runs. The model never runs anything. It can only reply with a request, and the loop in `coach.ts`
+goes on from there:
+
+1. Send the question, the instructions and the tools.
+2. If the reply asks for tools, run each one and add its result to the exchange. Then call the model
+   again with the whole exchange, because Google keeps nothing (`store: false`). The model's own
+   steps are sent back unchanged, as Gemini requires.
+3. If the reply asks for no tool, it is the answer.
+
+One question makes at most 4 calls, and the last one forbids tools.
+
+- **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
+  to one user, and no tool has a user id. With no `CoachData` there are no tools, and the
+  instructions say that the coach cannot see workouts.
+- **The model's arguments are checked** like any input. A bad request returns an error to the model,
+  so it can correct itself.
+- **`get_exercise_history`** returns the last 20 workouts of one exercise, and today's date, which
+  the model does not know. Every result is paid for as input, so it is kept short.
 
 ## Constraints
 

@@ -39,9 +39,15 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Next: B2, tools.** Not started and not designed. The owner was asked whether to start planning it
-and has not answered yet. Before any code, decide together (see "Open questions for B2"): which tools
-come first, how the agent loop works, the model, and when Gemini moves to the paid tier.
+**Now: B2, tools.** Designed and approved (2026-12-27, see "Decisions for B2"). Sub-steps:
+
+1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
+   (2026-12-27).
+2. Connect it to `POST /coach/ask` with the logged-in user's workouts. Until then the live coach
+   works as in B1, because the route passes no data. Set the time limits for several calls.
+3. Update the note on the Coach screen, then deploy.
+4. More read tools: the last workouts and the plan.
+5. Plan-change proposals with approve and reject. Designed separately, after reading works well.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -83,7 +89,7 @@ Known and not yet done:
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
-| B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | not started |
+| B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | in progress |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
@@ -346,7 +352,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   doubles on 2027-01-01. In the first tests an answer cost about $0.0002 on the paid tier.
 - **Its answers can be wrong and still sound sure.** One described the start of a deadlift
   inaccurately. B5 adds sources; until then a stronger model is the option if it bothers.
-- **Free tier during development, paid before the link is shared.** On the free tier Google uses
+- **Free tier during development.** Moving to paid before the link is shared was the plan until
+  2026-12-27 (see "Decisions for B2"). On the free tier Google uses
   the content to improve its products, and sign-up is open to other people.
 - **Chosen by Claude, told to the owner:** the Interactions API, which Google recommends for new
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
@@ -375,21 +382,29 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **The user sees a message only when the limit is reached,** and the question stays in the box.
   The day changes at midnight UTC (2 or 3 at night in Israel).
 
+## Decisions for B2 (the owner, 2026-12-27)
+
+- **One read tool first,** the history of one exercise, to understand the mechanism before adding
+  more. Plan-change proposals come only after reading works well.
+- **The exercise list is inside the tool's definition,** so the model picks a real one. Chosen over a
+  search tool, which adds a model call and only pays off in a much larger library.
+- **At most 4 model calls for one question.** The last one forbids tools, so the model must answer.
+- **The model stays `gemini-3.5-flash-lite`.** In step 1 it chose the right tool in the fixed
+  questions, after one change to the instructions: a Hebrew question that can mean both "how am I
+  progressing" and "how does one progress" was answered in general, without reading.
+- **The daily limit still counts questions,** not model calls. The call limit caps the cost of each.
+- **Gemini stays on the free tier,** because this is a learning project. It replaces "paid before the
+  link is shared". Two consequences: Google may use the content, which from step 2 includes workout
+  data, to improve its products; and the free tier allows 15 model calls a minute for the whole app
+  (seen in a test on 2026-12-27), so a few questions at once can fail. A question with a tool takes
+  at least two calls.
+
 ## Open questions for B2
 
-Not decided. The proposals are Claude's, told to the owner on 2026-12-27, not answered yet.
-
-- **Which tools first (proposal):** one read tool, the history of one exercise, to understand the
-  mechanism before adding more.
-- **When to add plan-change proposals (proposal):** only after reading works well.
-- **The agent loop:** how many steps one question may take. Each step is another paid model call.
-- **The model:** whether `gemini-3.5-flash-lite` is good enough at choosing tools.
-- **When to move Gemini to the paid tier:** the decision is "before the link is shared". From B2 the
-  model also receives workout data, and the owner plans to let a few friends use the app, so Claude
-  suggested deciding this before B2.
-- **What B1 assumed and B2 changes:** the daily limit counts questions and not model calls; the time
-  limits (20 seconds in the server, 30 in the client) were set for one call; and the instructions and
-  the note on the screen both say that the coach does not see the user's workouts.
+- **Telling the other users (step 3):** whether the Coach screen says that questions and workouts are
+  sent to Google, which may use them. Claude suggests one line there.
+- **The time limits (step 2):** 20 seconds for each call in the server and 30 in the client were set
+  for one call. When the free tier's limit was reached, some answers took about 28 seconds.
 
 ## Open questions
 

@@ -1,11 +1,46 @@
 // Asks the coach one question from the terminal and shows everything about the call: what was
-// sent, what came back, how many tokens and what they cost. For trying out the instructions.
+// sent, which tools the model asked for, what came back, how many tokens and what they cost. For
+// trying out the instructions and the tools. The workouts are made up: Gemini's free tier may use
+// what it is sent, and this way the answers can be compared between runs.
 // Usage: npm run coach:ask -w @training/server -- "your question"
-import { askCoach, COACH_INSTRUCTIONS, COACH_MODEL, explainCoachError } from "../coach.js";
+import type { ExerciseSession } from "@training/shared";
+import { askCoach, COACH_MODEL, coachInstructions, explainCoachError } from "../coach.js";
+import type { CoachData } from "../coach-tools.js";
 
 // Dollars per million tokens on the paid tier, checked on 2026-12-26. The free tier costs
 // nothing. Thinking is billed as output. Update these together with COACH_MODEL.
 const PRICE = { input: 0.3, output: 2.5 };
+
+// A workout this many days ago, with sets of [weight, reps].
+function session(daysAgo: number, ...sets: [number, number][]): ExerciseSession {
+  return {
+    workoutId: `made-up-${daysAgo}`,
+    finishedAt: new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString(),
+    sets: sets.map(([weight, reps]) => ({ weight, reps })),
+  };
+}
+
+// A bench press that improved and then got stuck at 90 kg, pull-ups that improve, and nothing
+// logged for any other exercise.
+const HISTORY: Record<string, ExerciseSession[]> = {
+  "barbell-bench-press": [
+    session(42, [80, 8], [80, 8], [80, 7]),
+    session(35, [82.5, 8], [82.5, 7], [82.5, 7]),
+    session(28, [87.5, 6], [87.5, 6], [87.5, 5]),
+    session(21, [90, 5], [90, 5], [90, 4]),
+    session(14, [90, 5], [90, 4], [90, 4]),
+    session(7, [90, 5], [90, 4], [90, 3]),
+  ],
+  "pull-up": [
+    session(20, [0, 10], [0, 8], [0, 7]),
+    session(10, [5, 8], [5, 7], [5, 6]),
+    session(3, [10, 7], [10, 6], [10, 5]),
+  ],
+};
+
+const data: CoachData = {
+  getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
+};
 
 const question = process.argv.slice(2).join(" ").trim();
 
@@ -14,18 +49,22 @@ if (!question) {
   process.exitCode = 1;
 } else {
   console.log(`--- Model\n${COACH_MODEL}\n`);
-  console.log(`--- Instructions\n${COACH_INSTRUCTIONS}\n`);
+  console.log(`--- Instructions\n${coachInstructions(true)}\n`);
   console.log(`--- Question\n${question}\n`);
 
   const start = performance.now();
   try {
-    const { text, cut, usage } = await askCoach(question);
+    const { text, cut, toolCalls, modelCalls, usage } = await askCoach(question, data);
     const seconds = ((performance.now() - start) / 1000).toFixed(1);
     const cost =
       (usage.input * PRICE.input + (usage.output + usage.thinking) * PRICE.output) / 1_000_000;
 
+    for (const { name, args, result } of toolCalls) {
+      console.log(`--- Tool\n${name}(${JSON.stringify(args)})\n-> ${result}\n`);
+    }
     console.log(`--- Answer${cut ? " (cut off by the length limit)" : ""}\n${text}\n`);
     console.log("--- Cost");
+    console.log(`Calls to the model: ${modelCalls}`);
     console.log(`Tokens: ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
     console.log(`Paid tier: $${cost.toFixed(6)}, or $${(cost * 1000).toFixed(2)} for 1,000 like it`);
     console.log(`Time: ${seconds} s`);

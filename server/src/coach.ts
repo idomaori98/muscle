@@ -1,17 +1,30 @@
-// The only file that talks to Gemini: which model, what it is told, and one call to it.
-import { GoogleGenAI } from "@google/genai";
+// The only file that talks to Gemini: which model, what it is told, and the agent loop.
+import { GoogleGenAI, type Interactions } from "@google/genai";
+import { COACH_TOOLS, type CoachData, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
 export const COACH_MODEL = "gemini-3.5-flash-lite";
 
-// The standing instructions. They are sent again with every question, because the model
+// How many times one question may call the model. Every tool request needs another call, which
+// costs money and time, so a model that keeps asking for tools must be stopped.
+const MAX_MODEL_CALLS = 4;
+
+const WITHOUT_DATA =
+  "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
+
+const WITH_DATA =
+  "You can read the user's logged workouts with your tools, and only with them. When the user asks about themselves and names an exercise, in any language, read its history before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing logged, say so. Never invent data. You cannot see their plans or profile, and you cannot change anything in the app.";
+
+// The standing instructions. They are sent again with every call, because the model
 // remembers nothing between calls, so every word here costs a little each time.
-export const COACH_INSTRUCTIONS = `You are the coach in Muscle, a strength-training app for experienced lifters.
+export const coachInstructions = (
+  hasData: boolean,
+) => `You are the coach in Muscle, a strength-training app for experienced lifters.
 
 - Answer questions about strength training: exercises, technique, programming, recovery and nutrition for training. For anything else, say in one sentence that you only help with training.
 - Be short and practical: a few sentences, or a short list. Skip beginner basics unless asked.
 - Reply in the language of the question. Write plain text, with no Markdown.
-- You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.
+- ${hasData ? WITH_DATA : WITHOUT_DATA}
 - You see only this one question, not earlier ones, and the user cannot reply to you. Do not ask questions back. If the answer depends on missing details, give a general answer and name the details to include when asking again.
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.`;
@@ -20,46 +33,84 @@ export interface CoachAnswer {
   text: string;
   // The answer was cut off by the length limit.
   cut: boolean;
+  // What the model asked for on the way to the answer, in order.
+  toolCalls: { name: string; args: Record<string, unknown>; result: string }[];
+  modelCalls: number;
+  // The total of all the calls.
   usage: { input: number; output: number; thinking: number };
 }
 
-// One question, one answer. It throws when there is no answer (no key, no connection, over
+// One question, one answer. With `data` the model may read it with tools before it answers;
+// without it there are no tools. It throws when there is no answer (no key, no connection, over
 // the limit, refused), and the caller decides what the user sees.
-export async function askCoach(question: string): Promise<CoachAnswer> {
+export async function askCoach(question: string, data?: CoachData): Promise<CoachAnswer> {
   // Read here and not when the file loads, so a missing key fails only the coach. The rest of
   // the server must work without AI.
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not set. Set it in server/.env (see docs/deployment.md).");
   }
+  const client = new GoogleGenAI({ apiKey });
 
-  const interaction = await new GoogleGenAI({ apiKey }).interactions.create(
-    {
-      model: COACH_MODEL,
-      system_instruction: COACH_INSTRUCTIONS,
-      input: question,
-      // By default Google keeps the question and answer so a later call can continue them.
-      // Nothing continues here, so they are not kept for that.
-      store: false,
-      // The limit is a cap on the cost of one answer. It includes the thinking.
-      generation_config: { max_output_tokens: 1024, thinking_level: "minimal" },
-    },
-    { timeout_ms: 20_000 },
-  );
+  // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
+  const steps: Interactions.Step[] = [
+    { type: "user_input", content: [{ type: "text", text: question }] },
+  ];
+  const toolCalls: CoachAnswer["toolCalls"] = [];
+  const usage = { input: 0, output: 0, thinking: 0 };
 
-  const text = interaction.output_text?.trim();
-  if (!text) {
-    throw new Error(`The model returned no text (status: ${interaction.status}).`);
+  for (let modelCalls = 1; modelCalls <= MAX_MODEL_CALLS; modelCalls++) {
+    const interaction = await client.interactions.create(
+      {
+        model: COACH_MODEL,
+        system_instruction: coachInstructions(data !== undefined),
+        input: steps,
+        // By default Google keeps the question and answer so a later call can continue them.
+        // We send the whole exchange ourselves, so they are not kept for that.
+        store: false,
+        ...(data && { tools: COACH_TOOLS }),
+        generation_config: {
+          // The limit is a cap on the cost of one call. It includes the thinking.
+          max_output_tokens: 1024,
+          thinking_level: "minimal",
+          // In the last call tools are forbidden, so the model has to answer with what it has.
+          ...(data && { tool_choice: modelCalls === MAX_MODEL_CALLS ? "none" : "auto" }),
+        },
+      },
+      { timeout_ms: 20_000 },
+    );
+    usage.input += interaction.usage?.total_input_tokens ?? 0;
+    usage.output += interaction.usage?.total_output_tokens ?? 0;
+    usage.thinking += interaction.usage?.total_thought_tokens ?? 0;
+
+    const newSteps = interaction.steps ?? [];
+    const requests = newSteps.filter((step) => step.type === "function_call");
+
+    // No tool requested: this is the answer.
+    if (!data || requests.length === 0) {
+      const text = interaction.output_text?.trim();
+      if (!text) {
+        throw new Error(`The model returned no text (status: ${interaction.status}).`);
+      }
+      return { text, cut: interaction.status === "incomplete", toolCalls, modelCalls, usage };
+    }
+
+    // The model's own steps go back exactly as they came: Gemini requires it, also for its
+    // thinking. Then one result for each request, matched by the request's id.
+    steps.push(...newSteps);
+    for (const { id, name, arguments: args } of requests) {
+      const result = await runCoachTool(name, args, data);
+      toolCalls.push({ name, args, result: result.text });
+      steps.push({
+        type: "function_result",
+        call_id: id,
+        name,
+        result: [{ type: "text", text: result.text }],
+        is_error: result.isError,
+      });
+    }
   }
-  return {
-    text,
-    cut: interaction.status === "incomplete",
-    usage: {
-      input: interaction.usage?.total_input_tokens ?? 0,
-      output: interaction.usage?.total_output_tokens ?? 0,
-      thinking: interaction.usage?.total_thought_tokens ?? 0,
-    },
-  };
+  throw new Error(`The model gave no answer in ${MAX_MODEL_CALLS} calls.`);
 }
 
 // Why there was no answer, for the server's log. The SDK's error also holds the whole request
