@@ -17,7 +17,7 @@ const WITHOUT_DATA =
   "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
 
 const WITH_DATA =
-  "You can read the user's plans and logged workouts with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. You cannot see their profile. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
+  "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. Read the profile only when the answer depends on body weight, height or training experience. If the field you need is missing, say that it is missing and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
 
 // Added in the last call. Gemini sometimes asks for a tool even when `tool_choice` forbids it, and
 // then the user would get no answer.

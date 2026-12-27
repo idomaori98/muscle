@@ -2,7 +2,7 @@
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
 > (A1), logging a workout (A2), history with charts (A3), accounts with a
-> profile (A5), guest mode, and a coach that answers one question, also from the user's plans and logged workouts (B1, B2). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. The other flows below are still plans.
+> profile (A5), guest mode, and a coach that answers one question, also from the user's plans, logged workouts and profile (B1, B2). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. The other flows below are still plans.
 
 ## Purpose
 

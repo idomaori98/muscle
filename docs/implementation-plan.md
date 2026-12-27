@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-27: A0 to A3, A5 and B1 are done and live. B2 is in progress.
+> Status as of 2026-12-27: A0 to A3, A5, B1 and B2 are done and live. B3 is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -39,10 +39,8 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-**Now: B2, tools.** Steps 1 to 4 and 5a to 5d are live (2026-12-27). **Now: 5e, proposals that replace,
-add and remove exercises** (see "Decisions for exercise changes"). Replacing is
-live. Adding is live.
-Removing is built and approved. **Next: step 6, the coach reads the profile.** Sub-steps:
+B2, tools, is built and live (2026-12-27). **Next: B3, chat.** It starts with a design discussion, not with
+code. The sub-steps of B2 were:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -62,9 +60,9 @@ Removing is built and approved. **Next: step 6, the coach reads the profile.** S
      has not reported trying it on the live site. Checked with
      made-up data, a temporary database and a phone-sized browser.
    - 5e-2 adding an exercise to a day. Done and live (2026-12-27). Checked in the same way as 5e-1.
-   - 5e-3 removing an exercise. Built and approved (2026-12-27). Checked in the same way as 5e-1.
-6. The coach reads the user's profile, the last step of B2 (the owner, 2026-12-27). Not built; it starts
-   only after 5e-3 is approved. See "Decisions for the coach and the profile".
+   - 5e-3 removing an exercise. Done and live (2026-12-27). Checked in the same way as 5e-1.
+6. The coach reads the user's profile, the last step of B2 (the owner, 2026-12-27). Done and live
+   (2026-12-27). See "Decisions for the coach and the profile".
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -124,7 +122,7 @@ Known and not yet done:
 | A4 | Progression engine | dropped (2026-12-25), see "Decisions for planned sets" |
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
-| B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | in progress |
+| B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
@@ -488,8 +486,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Decisions for the coach and the profile (B2 step 6, the owner, 2026-12-27)
 
-Agreed, not built.
-
 - **Why:** the profile was built for the agent, but no step included reading it. It is needed before
   B3, where the coach builds a whole plan.
 - **A read tool, `get_profile`,** like the other read tools: body weight, height and training experience (a range of
@@ -501,9 +497,10 @@ Agreed, not built.
   nutrition.
 - **Texts to update:** the coach's instructions, which say that it cannot see the profile, and two
   texts on the Coach screen: what is sent to Google, and the note under the answer.
-- **To check:** a made-up profile in `coach:ask`, with questions in Hebrew and in English, also with an empty
+- **Checked with:** a made-up profile in `coach:ask`, with questions in Hebrew and in English, also with an empty
   profile. Also that a proposal to replace or add an exercise still fits in the 4 model calls when the
-  coach reads the profile too.
+  coach reads the profile too: it does, in 3 calls, because the model asks for the history and
+  the profile in one request.
 
 ## Decisions for the new version notice (the owner, 2026-12-27)
 

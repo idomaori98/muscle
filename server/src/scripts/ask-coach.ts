@@ -3,7 +3,8 @@
 // trying out the instructions and the tools. The plans and workouts are made up: Gemini's free tier may use
 // what it is sent, and this way the answers can be compared between runs.
 // Usage: npm run coach:ask -w @training/server -- "your question"
-import type { ExerciseSession } from "@training/shared";
+// With --empty-profile before the question, the user did not fill in the profile.
+import type { ExerciseSession, Profile } from "@training/shared";
 import { askCoach, COACH_MODEL, coachInstructions, explainCoachError } from "../coach.js";
 import type { CoachData } from "../coach-tools.js";
 import type { NamedPlan } from "../plan-store.js";
@@ -68,7 +69,14 @@ const PLANS: NamedPlan[] = [
   },
 ];
 
+const words = process.argv.slice(2);
+const emptyProfile = words[0] === "--empty-profile";
+const PROFILE: Profile = emptyProfile
+  ? { bodyWeight: null, heightCm: null, experience: null }
+  : { bodyWeight: 82, heightCm: 178, experience: "3_to_5_years" };
+
 const data: CoachData = {
+  getProfile: async () => PROFILE,
   getPlans: async () => PLANS,
   // Nothing is saved. The request itself is printed with the tools.
   saveProposal: async () => ({ replacedEarlier: false }),
@@ -90,7 +98,7 @@ const data: CoachData = {
       .slice(-limit),
 };
 
-const question = process.argv.slice(2).join(" ").trim();
+const question = words.slice(emptyProfile ? 1 : 0).join(" ").trim();
 
 if (!question) {
   console.error('Write a question: npm run coach:ask -w @training/server -- "your question"');

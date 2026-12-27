@@ -1,4 +1,4 @@
-// The user's profile. Nothing in the app depends on it: it is for the agent (phase B), and
+// The user's profile. Only the coach reads it (get_profile in the server), and
 // every field may stay empty. The same schema validates PUT /profile and the form.
 import { z } from "zod";
 import { weightSchema } from "./plan.js";

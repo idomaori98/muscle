@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
 import { getNamedPlans } from "./plan-store.js";
+import { getProfile } from "./profile-store.js";
 import { createProposal } from "./proposal-store.js";
 import { exercises } from "./schema.js";
 import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
@@ -16,6 +17,11 @@ export function coachDataFor(userId: string): CoachData {
     getExerciseHistory: async (slug) => getExerciseHistory(userId, await getExerciseId(slug)),
     getRecentWorkouts: (limit) => getRecentWorkouts(userId, limit),
     getPlans: () => getNamedPlans(userId),
+    async getProfile() {
+      const profile = await getProfile(userId);
+      if (!profile) throw new Error("The user does not exist any more");
+      return profile;
+    },
     saveProposal: (proposal) => createProposal(userId, proposal),
   };
 }

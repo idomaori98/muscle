@@ -64,8 +64,8 @@ function CoachScreen() {
         </button>
         {/* Before the tap and not with the answer, because by then it was already sent. */}
         <p className={styles.note}>
-          Your question and the plans and workouts it needs are sent to Google, which may use them to
-          improve its products.
+          Your question and what it needs from your plans, workouts and profile are sent to Google,
+          which may use them to improve its products.
         </p>
       </form>
 
@@ -96,8 +96,7 @@ function CoachScreen() {
               <p className={screen.muted}>The answer was too long and stops in the middle.</p>
             )}
             <p className={styles.note}>
-              The coach can be wrong. It sees your plans and logged workouts, but not your
-              profile.
+              The coach can be wrong. It can see your plans, logged workouts and profile.
             </p>
           </section>
         )}

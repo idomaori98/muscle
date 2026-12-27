@@ -8,6 +8,7 @@ import {
   type PlanChange,
   type PlannedSetInput,
   plannedSetInputSchema,
+  type Profile,
   requiresWeight,
 } from "@training/shared";
 import { z } from "zod";
@@ -27,6 +28,8 @@ export interface CoachData {
   getRecentWorkouts(limit: number): Promise<RecentWorkout[]>;
   // Every plan in full, newest first.
   getPlans(): Promise<NamedPlan[]>;
+  // What the user said about themselves. A field they did not fill in is null.
+  getProfile(): Promise<Profile>;
   // Saves changes that wait for the user's approval. It never changes the plan. Null means that the
   // plan is gone.
   saveProposal(proposal: NewProposal): Promise<{ replacedEarlier: boolean } | null>;
@@ -102,9 +105,17 @@ export const COACH_TOOLS = [
   },
   {
     type: "function" as const,
+    name: "get_profile",
+    // "In the same request": a proposal needs up to four calls already, so a call of its own for the
+    // profile would leave none for the proposal.
+    description: `Reads the user's profile: body weight, height and years of strength training. Use it only when the answer depends on one of them, such as nutrition, strength relative to body weight, or estimating the weight of an exercise they never logged. Ask for it in the same request as the other tools you need, not after them. It cannot be changed here: the user edits it on the Account screen.`,
+    parameters: { type: "object", properties: {} },
+  },
+  {
+    type: "function" as const,
     name: "propose_plan_change",
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also call get_exercise_history for the new one, together with get_plans, and base its weight on what was logged. Put all the changes in one request. It cannot add days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
     parameters: {
       type: "object",
       properties: {
@@ -200,6 +211,8 @@ export async function runCoachTool(
       return readRecentWorkouts(data);
     case "get_plans":
       return readPlans(data);
+    case "get_profile":
+      return readProfile(data);
     case "propose_plan_change":
       return proposePlanChange(args, data);
     default:
@@ -272,6 +285,21 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
   }));
   // The total tells the model when some plans were cut.
   return success({ totalPlans: all.length, plans });
+}
+
+async function readProfile(data: CoachData): Promise<ToolResult> {
+  const { bodyWeight, heightCm, experience } = await data.getProfile();
+  // In words, because a model may skip a null or fill it in by itself.
+  const missing = "missing, the user did not fill it in";
+  return success({
+    bodyWeight: bodyWeight === null ? missing : `${bodyWeight} kg`,
+    height: heightCm === null ? missing : `${heightCm} cm`,
+    // "3_to_5_years" -> "3 to 5 years"
+    strengthTraining: experience === null ? missing : experience.replaceAll("_", " "),
+    ...((bodyWeight === null || heightCm === null || experience === null) && {
+      note: "If a missing field would have helped, also with estimating a weight, tell the user which one, and that they can fill it in on the Account screen.",
+    }),
+  });
 }
 
 // The rules of the plan editor, so an approved proposal is always a plan that can be saved.

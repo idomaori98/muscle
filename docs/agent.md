@@ -2,7 +2,7 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
-> with three tools that read the user's workouts and plans, and one that proposes plan
+> with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, replace it with another one
 > or add one to a day, and remove one.
@@ -43,7 +43,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
-`get_exercise_history`, `get_recent_workouts`, `get_plans` and `propose_plan_change` exist. The other tool and skill names are examples from planning.
+`get_exercise_history`, `get_recent_workouts`, `get_plans`, `get_profile` and `propose_plan_change` exist. The other tool and skill names are examples from planning.
 
 ## Important design decisions
 
@@ -98,6 +98,10 @@ against a clock of ours, and starts no new call after the time is over.
 - **`get_recent_workouts`** returns the last 10 workouts in full.
 - **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
   each one comes with the date of its last workout. Without it the model guessed which plan is in use.
+- **`get_profile`** returns body weight, height and years of training, only for a question that depends on them.
+  It is read only: the user edits the profile on the Account screen. A field that was not filled in comes back as the
+  word "missing" and not as null, with a note to tell the user, so that the model does not guess. Its
+  description asks to call it in the same request as the other tools, because a proposal has only 4 calls.
 - **`propose_plan_change`** proposes new sets for exercises that are already in one plan, another
   exercise in their place (`replaceWith`), one more exercise in a day (`additions`) or taking one out (`removals`), and saves the changes
   as a pending row in `plan_proposals` (`server/src/proposal-store.ts`). It never writes to the plan, and
@@ -113,7 +117,7 @@ against a clock of ours, and starts no new call after the time is over.
     out and writes it in the proposal as a change of its own, so the user approves exactly what is
     deleted. The result tells the model to warn the user.
   - The weight of a new exercise comes from the user's history of it. With no history the model estimates
-    it. The server, and not the model, checks whether there is a history, and marks the change
+    it from similar exercises and the profile. The server, and not the model, checks whether there is a history, and marks the change
     (`weightIsEstimate`), so the user is always warned.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.

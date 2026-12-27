@@ -120,7 +120,7 @@ API change would need two commits).
   letter decides the direction. The answer is shown as plain text, never as HTML.
   A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
   are used up. Any other failure is thrown and gets the general message.
-  A line under the button says that the question, plans and workouts go to Google. It is there before the
+  A line under the button says that the question, and what it needs from the plans, workouts and profile, go to Google. It is there before the
   tap, because by the time of the answer they were already sent.
 - `Proposals`, under the answer, shows each plan change that waits for the user (query key `proposals`), set
   by set, before and after, with Reject and Approve. A replaced exercise is crossed out above the new one, with
@@ -248,7 +248,7 @@ API change would need two commits).
   the answer are not saved.
   Any failure of the model is `503` with one message, and the reason is only in the server's
   log. The log has the number of model calls and tokens of each answer but never the question, the
-  plans or the workouts. The model can read the logged-in user's plans and workouts through `server/src/coach-data.ts`. The call itself is
+  plans or the workouts. The model can read the logged-in user's plans, workouts and profile through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
 - `GET /proposals` returns the coach's plan changes that wait for the user, and
   `POST /proposals/:id/approve` or `/reject` decides on one (`204`). The client sends only the id, never

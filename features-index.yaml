@@ -110,7 +110,7 @@ features:
 
   - id: user-profile
     name: Onboarding Profile
-    description: Body weight, height and experience, optional, for the agent to use later.
+    description: Body weight, height and experience, optional, read by the coach.
     status: implemented
     phase: A5
     related_docs: [docs/product.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
@@ -157,7 +157,7 @@ features:
   - id: agent-tools
     name: Agent Tools and Proposals
     description: Agent loop with read tools and approvable plan-change proposals (new sets, and replacing, adding or removing exercises).
-    status: in_progress
+    status: implemented
     phase: B2
     related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
     source_files: [server/src/schema.ts, server/drizzle/0011_plan_proposals.sql, shared/src/proposal.ts, server/src/proposal-store.ts, server/src/routes/proposals.ts, server/src/index.ts, server/src/coach-tools.ts, server/src/coach-data.ts, server/src/workout-store.ts, server/src/plan-store.ts, server/src/coach.ts, server/src/routes/coach.ts, server/src/scripts/ask-coach.ts, client/src/api.ts, client/src/lib/proposals.ts, client/src/components/Proposals.tsx, client/src/components/Proposals.module.css, client/src/screens/CoachScreen.tsx]
@@ -166,10 +166,11 @@ features:
 
   - id: coach-profile
     name: Coach Reads the Profile
-    description: A read-only get_profile tool with body weight, height and experience, used only when the question needs it. The last step of B2, before agent-chat.
-    status: planned
+    description: A read-only get_profile tool with body weight, height and experience, used only when the question needs it.
+    status: implemented
     phase: B2
     related_docs: [docs/implementation-plan.md, docs/agent.md]
+    source_files: [server/src/coach-tools.ts, server/src/coach-data.ts, server/src/coach.ts, server/src/profile-store.ts, server/src/scripts/ask-coach.ts, client/src/screens/CoachScreen.tsx]
     dependencies: [agent-tools, user-profile]
 
   - id: agent-chat
