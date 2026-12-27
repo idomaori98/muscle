@@ -7,6 +7,7 @@ import type {
   LoginInput,
   Plan,
   PlanInput,
+  PlanProposal,
   PlanSummary,
   Profile,
   SignupInput,
@@ -242,4 +243,32 @@ export async function askCoach(question: string): Promise<CoachResult> {
     throw requestError(res);
   }
   return await res.json();
+}
+
+// The coach's plan changes that wait for the user, newest first.
+export async function fetchProposals(): Promise<PlanProposal[]> {
+  const res = await fetch(`${apiUrl}/proposals`);
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  const data: { proposals: PlanProposal[] } = await res.json();
+  return data.proposals;
+}
+
+// Approves or rejects a proposal. Only its id is sent: the server has the changes. One that no
+// longer fits (409: the plan was edited, or it was decided on another device) or is gone (404) is an
+// expected answer that the screen explains.
+export async function decideProposal(
+  id: string,
+  decision: "approve" | "reject",
+): Promise<"done" | "out-of-date"> {
+  const res = await fetch(`${apiUrl}/proposals/${id}/${decision}`, {
+    method: "POST",
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 409 || res.status === 404) return "out-of-date";
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  return "done";
 }

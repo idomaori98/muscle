@@ -2,8 +2,8 @@
 
 > Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
-> with three tools that read the user's workouts and plans (B2, live). A fourth tool proposes plan
-> changes, but is not deployed: there is no screen to see and approve a proposal yet.
+> with three tools that read the user's workouts and plans, and one that proposes plan
+> changes, which the user approves on the Coach screen (B2).
 
 ## Purpose
 

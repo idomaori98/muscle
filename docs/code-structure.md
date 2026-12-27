@@ -122,6 +122,11 @@ API change would need two commits).
   are used up. Any other failure is thrown and gets the general message.
   A line under the button says that the question, plans and workouts go to Google. It is there before the
   tap, because by the time of the answer they were already sent.
+- `Proposals`, under the answer, shows each plan change that waits for the user (query key `proposals`), set
+  by set, before and after, with Reject and Approve. It reads them from the server and not from the
+  answer, so they are still there after leaving the screen. `CoachScreen` refreshes them after every
+  question, also a failed one, because a proposal can be saved before the answer fails. After a decision
+  the cached plans are dropped. A `409` or `404` is an expected answer, shown as "out of date".
 - `/login` and `/signup` are two thin screens around one form, `AuthForm`, which checks the
   fields with the schemas the server uses. `/account` (`AccountScreen`), opened by the icon on
   the Plans screen, shows who is logged in, the profile and the logout button.

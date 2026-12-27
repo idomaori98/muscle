@@ -56,10 +56,9 @@ and approved on 2026-12-27. Sub-steps:
    5a the `plan_proposals` table (done, and migration 0011 is applied, 2026-12-27); 5b the `propose_plan_change` tool, tried
    from the terminal (done, 2026-12-27); 5c the
    endpoints to read, approve and reject (done, 2026-12-27, tested over HTTP on a temporary database);
-   **next:** 5d the card on the Coach screen; 5e replacing, adding and
-   removing exercises. **Do not push before 5d:** a push deploys, and the live coach would save proposals
-   that the user cannot see. For the same reason, do not ask the coach for a change from the local dev
-   server, which uses the real database.
+   5d the card on the Coach screen (done, 2026-12-27, checked in a phone-sized browser with a temporary
+   database and the real model). 5a to 5d were pushed together on 2026-12-27; the owner has not yet tried a
+   proposal on the live site. **Next:** 5e replacing, adding and removing exercises.
 
 To check the coach's endpoint without real data: run the compiled server on its own port with a
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
@@ -90,6 +89,8 @@ Known and not yet done:
   advice and hardly describes the progress; one Hebrew answer had a garbled word; it once counted a
   workout from exactly 7 days ago as in the last 7 days (seen again on
   2026-12-27, although the tool gives the right count).
+- Two approvals at the same moment were tested only on a database with one connection, so the row locks
+  were never really tested.
 - An expired login while asking the coach moves to the login screen, and the question is lost.
 - Continuing a workout with an expired login or with no server was checked in a browser with a
   mocked reply and a stopped server, never on a real phone with no signal.

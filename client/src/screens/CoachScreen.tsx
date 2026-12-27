@@ -1,14 +1,18 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { coachQuestionSchema, DAILY_QUESTION_LIMIT, MAX_QUESTION_LENGTH } from "@training/shared";
 import { type FormEvent, useState } from "react";
 import { askCoach } from "../api.ts";
 import form from "../components/AuthForm.module.css";
+import Proposals from "../components/Proposals.tsx";
 import screen from "../components/Screen.module.css";
+import { proposalsKey } from "../lib/proposals.ts";
 import styles from "./CoachScreen.module.css";
 
-// /coach: one question and one answer. Nothing is saved, so leaving the screen clears both.
+// /coach: one question and one answer. Nothing of them is saved, so leaving the screen clears both.
+// Only a plan change that the coach proposed stays, until the user decides.
 function CoachScreen() {
   const [question, setQuestion] = useState("");
+  const queryClient = useQueryClient();
 
   // A mutation and not a query: every call costs money, so it runs only on a tap, and never
   // again by itself (a query refetches and retries on its own).
@@ -16,6 +20,9 @@ function CoachScreen() {
     // By default a mutation waits silently while offline. Here the user should see an error.
     networkMode: "always",
     mutationFn: askCoach,
+    // The coach may have proposed a change. Also after an error, because the answer can fail after the
+    // proposal was already saved.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: proposalsKey }),
   });
 
   // The same schema the server uses, so both agree on what is valid.
@@ -95,6 +102,9 @@ function CoachScreen() {
           </section>
         )}
       </div>
+
+      {/* The key starts it afresh with each question, so the result of an earlier decision goes away. */}
+      <Proposals key={ask.submittedAt} />
     </main>
   );
 }

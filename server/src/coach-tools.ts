@@ -81,7 +81,7 @@ export const COACH_TOOLS = [
     type: "function" as const,
     name: "propose_plan_change",
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes new sets for exercises that are already in one of the user's plans. It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Put all the changes in one request. It cannot add, remove or replace exercises or days.`,
+    description: `Proposes new sets for exercises that are already in one of the user's plans: other weights or reps, more sets or fewer sets. It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. Put all the changes in one request. It cannot add, remove or replace exercises or days.`,
     parameters: {
       type: "object",
       properties: {
