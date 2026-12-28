@@ -271,7 +271,7 @@ API change would need two commits).
   and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses,
   or `insertPlan` for a new plan, which `POST /plans` also uses.
   A proposal that removes everything deletes the plan with `deletePlan`, and the proposal goes with it.
-  Repeating the same decision is `204` again and writes nothing (`404` if the plan was deleted). `409` means that the plan was edited after
+  Repeating the same decision gets the same answer again and writes nothing (`404` if the plan was deleted). `409` means that the plan was edited after
   the proposal (which then becomes `outdated`) or that the proposal was already decided otherwise. The plan
   row is locked first, so an approval and a save in the editor cannot mix.
 - Before calling the model, `POST /coach/ask` counts the question with `countQuestion`

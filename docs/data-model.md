@@ -140,7 +140,7 @@ not stored. Rows are deleted with their user.
   deleted because of it. The cost is that the server, and not the database, must check it.
 - `new_plan` is JSON for the same reason (`ProposedPlan` in `shared/src/proposal.ts`). It also holds what the user must see
   before deciding, such as the warnings about weights, which are not copied to the plan.
-- `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
+- `reason` is the coach's explanation, shown on the card. Decided proposals stay as history, and are
   deleted with their plan or user.
 
 ## Coach conversations

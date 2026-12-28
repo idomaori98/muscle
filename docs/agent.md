@@ -3,9 +3,9 @@
 > Status: agreed design (2026-12-21, updated 2026-12-28). Built in phase B. So far there
 > is the Coach screen (B1, live), and the agent loop
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
-> changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
+> changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with proposing a whole new plan, except for questions from guests. Everything after B3 is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. Questions from guests are not built yet. Everything after B3 is not built.
 
 ## Purpose
 
@@ -37,7 +37,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 
 | Concept | Role in the app | Examples |
 |---|---|---|
-| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change` |
+| Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change`, `propose_new_plan` |
 | Memory | Personal facts the agent saves between conversations. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells", "rejected machines twice" |
 | RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |

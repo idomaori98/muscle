@@ -1,7 +1,7 @@
 # Implementation Plan
 
-> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is in progress: the chat is live.
-> Update the progress column as milestones finish.
+> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is in progress: the chat and proposing a whole new plan are
+> live, and questions from guests are left. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -60,7 +60,8 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
      after the approval, and connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-28).
      Checked in a phone-sized browser with Gemini and a temporary database: a new plan, a correction, approving,
      rejecting, and a change to a plan waiting at the same time. Not checked: the live site and a real phone.
-6. (next) Questions from guests, after the open question is decided.
+6. (next, not started) Questions from guests. First give the owner options for limiting them, with pros, cons and a
+   recommendation (see "Open questions for B3"), and write no code before the decision. It is the last step of B3.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -130,10 +131,12 @@ Known and not yet done:
 - A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
-- The owner has not reported trying the chat on the live site or on a phone.
+- The owner has not reported trying the chat, or asking for a whole new plan, on the live site or on a phone.
 - A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
   the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
   the fixed English sentence instead of the coach's answer. The limit was not changed.
+- A comment on `reason` in `server/src/schema.ts` says that the answer is not saved. That was true before the conversation was
+  kept, so fix it with the next code change there.
 - In one test the coach wrote the reason of an English question in Hebrew, after a conversation in Hebrew.
 - The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
   also get it.
@@ -171,7 +174,7 @@ Known and not yet done:
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
-| B3 | Chat: conversation history, free requests, building a plan in conversation | in progress: the chat is live |
+| B3 | Chat: conversation history, free requests, building a plan in conversation | in progress: the chat and building a plan are live, questions from guests are left |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
@@ -620,7 +623,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 Not decided yet:
 
 - **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
-
+  The difficulty: a guest has no account to count questions by, and every question costs money or uses the free tier's quota.
+- **The 30 seconds for a question** may be too short for a new plan when Gemini is slow (see "Known and not yet done"). The
+  owner was told, and nothing was proposed yet. The client's own limit (40 seconds) must stay longer than the server's.
 - **Old conversations** are kept for ever, and the user cannot see or delete them. Not yet raised with the owner.
 
 Also look again at the rules that exist only because the user could not reply: choosing an exercise without asking, and

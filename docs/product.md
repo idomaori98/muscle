@@ -45,7 +45,7 @@ explain in depth in an interview.
    A workout never changes the plan itself.
 4. History (built): a list of past workouts, the sets of each one, deleting one, and a chart
    per exercise over time.
-5. Chat with the agent (built, except for building a whole plan). There is one current conversation, and "New chat" starts
+5. Chat with the agent (built). There is one current conversation, and "New chat" starts
    another. It acts only when the user writes to it, for example "my shoulder hurts, swap the exercise". The agent
    can also review the current plan against the user's history and data and suggest
    changes, or build a whole plan from the library's exercises. Both are proposals: the
