@@ -1,0 +1,74 @@
+import type { CoachTurn } from "@training/shared";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { db } from "./db.js";
+import { coachConversations, coachTurns } from "./schema.js";
+
+const currentOf = (userId: string) =>
+  and(eq(coachConversations.userId, userId), isNull(coachConversations.endedAt));
+
+// The id of the user's current conversation, or null when the next question starts a new one.
+export async function getCurrentConversationId(userId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ id: coachConversations.id })
+    .from(coachConversations)
+    .where(currentOf(userId));
+  return row?.id ?? null;
+}
+
+const turnColumns = {
+  id: coachTurns.id,
+  question: coachTurns.question,
+  answer: coachTurns.answer,
+  cut: coachTurns.cut,
+};
+
+// All the turns of the current conversation, oldest first, for the screen.
+export async function getCurrentTurns(userId: string): Promise<CoachTurn[]> {
+  return db
+    .select(turnColumns)
+    .from(coachTurns)
+    .innerJoin(coachConversations, eq(coachTurns.conversationId, coachConversations.id))
+    .where(currentOf(userId))
+    .orderBy(asc(coachTurns.createdAt));
+}
+
+// The last turns of one conversation, oldest first, for the model.
+export async function getLastTurns(conversationId: string, limit: number): Promise<CoachTurn[]> {
+  const newestFirst = await db
+    .select(turnColumns)
+    .from(coachTurns)
+    .where(eq(coachTurns.conversationId, conversationId))
+    .orderBy(desc(coachTurns.createdAt))
+    .limit(limit);
+  return newestFirst.reverse();
+}
+
+// Saves a question with its answer. `conversationId` is the conversation that was current when the question
+// was asked. An answer takes seconds, and if the user started a new chat in between, it still belongs to
+// the old one. Null means that there was none, so this creates it.
+export async function saveTurn(
+  userId: string,
+  conversationId: string | null,
+  turn: Omit<CoachTurn, "id">,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    let id = conversationId;
+    if (!id) {
+      // Two first questions sent at once: the unique index lets only one of them create the conversation. The
+      // other one waits for it, inserts nothing, and finds it in the next query.
+      await tx.insert(coachConversations).values({ userId }).onConflictDoNothing();
+      const [current] = await tx
+        .select({ id: coachConversations.id })
+        .from(coachConversations)
+        .where(currentOf(userId));
+      if (!current) throw new Error("The conversation ended while its first turn was being saved");
+      id = current.id;
+    }
+    await tx.insert(coachTurns).values({ userId, conversationId: id, ...turn });
+  });
+}
+
+// Ends the current conversation. With none it does nothing, so a second tap is harmless.
+export async function endConversation(userId: string): Promise<void> {
+  await db.update(coachConversations).set({ endedAt: new Date() }).where(currentOf(userId));
+}

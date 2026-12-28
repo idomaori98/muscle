@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> Of the conversation (B3), only the model side exists, and only the terminal script uses it. Everything after B3 is not built.
+> Of the conversation (B3), the server side is built, and the chat on the screen is not. Everything after B3 is not built.
 
 ## Purpose
 
@@ -68,8 +68,8 @@ standing instructions and the agent loop: a question in, a text answer and its t
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
 In a conversation, the last 10 questions with their answers are sent before the new one, as text only, without the
 results of their tools. This caps the cost, and the coach reads the plans and workouts again instead of relying on old
-numbers. The instructions then let it ask a question back when a detail is missing. Without a conversation, as on the live
-site until the rest of B3 is built, they say that the user cannot reply.
+numbers. The instructions then let it ask a question back when a detail is missing. Without a conversation, as in one question from the
+terminal, they say that the user cannot reply.
 
 `npm run coach:ask` runs it from the terminal, on made-up plans and workouts, and prints the instructions, the
 tools the model asked for, the answer, the tokens and the cost, to try out a change in the wording. The script does not count toward the daily

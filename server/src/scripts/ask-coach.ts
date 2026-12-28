@@ -10,8 +10,8 @@ import type { ExerciseSession, Profile } from "@training/shared";
 import {
   askCoach,
   COACH_MODEL,
-  type CoachTurn,
   coachInstructions,
+  type EarlierTurn,
   explainCoachError,
 } from "../coach.js";
 import type { CoachData } from "../coach-tools.js";
@@ -109,7 +109,7 @@ const data: CoachData = {
 };
 
 // Asks one question and prints everything about it. Returns the answer, or null if there was none.
-async function ask(question: string, earlier?: CoachTurn[]): Promise<string | null> {
+async function ask(question: string, earlier?: EarlierTurn[]): Promise<string | null> {
   const start = performance.now();
   try {
     const { text, cut, toolCalls, modelCalls, usage } = await askCoach(question, data, earlier);
@@ -136,7 +136,7 @@ async function ask(question: string, earlier?: CoachTurn[]): Promise<string | nu
 
 // A conversation: every line is a message, until an empty line or Ctrl+D. It is kept only in memory.
 async function chat() {
-  const earlier: CoachTurn[] = [];
+  const earlier: EarlierTurn[] = [];
   const lines = createInterface({ input: process.stdin, output: process.stdout, prompt: "\nYou: " });
   lines.prompt();
   for await (const line of lines) {

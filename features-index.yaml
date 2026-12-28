@@ -179,7 +179,8 @@ features:
     status: in_progress
     phase: B3
     related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts, server/src/schema.ts, server/drizzle/0012_coach_conversations.sql]
+    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts, server/src/schema.ts, server/drizzle/0012_coach_conversations.sql, shared/src/coach.ts, server/src/conversation-store.ts, server/src/routes/coach.ts]
+    api_endpoints: ["GET /coach/conversation", "POST /coach/conversation/end", "POST /coach/ask"]
     dependencies: [agent-tools, coach-profile]
 
   - id: agent-memory

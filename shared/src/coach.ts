@@ -21,3 +21,18 @@ export interface CoachReply {
   // The answer reached the length limit and stops in the middle.
   cut: boolean;
 }
+
+// One question in a conversation and the coach's answer to it.
+export interface CoachTurn {
+  id: string;
+  question: string;
+  answer: string;
+  // As in CoachReply.
+  cut: boolean;
+}
+
+// The answer of GET /coach/conversation: the current conversation, oldest first. Empty when the next
+// question starts a new one.
+export interface CoachConversation {
+  turns: CoachTurn[];
+}

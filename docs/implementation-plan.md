@@ -43,10 +43,12 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
 **Now: B3, chat.** See "Decisions for the conversation" and "Open questions for B3". The steps:
 
 1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Built (2026-12-28). The live
-   endpoint does not use it yet, so there the coach is still told that the user cannot reply.
+   endpoint uses it since step 3.
 2. The tables `coach_conversations` and `coach_turns` (migration 0012). Done (2026-12-28):
-   checked on a temporary database, then applied to the real one. No code uses them yet.
-3. The endpoints: ask inside a conversation, read the current one, start a new one.
+   checked on a temporary database, then applied to the real one.
+3. The endpoints: ask inside a conversation, read the current one, start a new one. Built (2026-12-28), and checked with
+   Gemini and a temporary database. Push it only together with step 4: the old screen shows one answer, while the coach
+   would already remember and ask back.
 4. The chat on the Coach screen. Then remove the single-question instruction (`ONE_QUESTION` in `server/src/coach.ts`).
 5. Proposing a whole new plan, and questions from guests, after the open questions are decided.
 
@@ -554,6 +556,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Only the text is sent,** without the old results of the tools, so the coach reads the plans and workouts again and does
   not rely on old data. The cost is sometimes another model call.
 
+- **Chosen by Claude:** if saving fails, the user still gets the answer, which was already paid for; and an answer that arrives
+  after "New chat" goes to the old conversation.
 - **Chosen by Claude:** a question and its answer are one row and not two messages, because they are saved
   together, and a question with no answer is not part of the conversation.
 

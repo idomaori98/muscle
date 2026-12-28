@@ -116,7 +116,7 @@ API change would need two commits).
   rest of the app. If that download fails, the screen still lists the numbers.
 - The Coach tab (`/coach`, `CoachScreen`) sends one question to `POST /coach/ask` and shows the
   answer. It is a mutation and not a query, because each call costs money and must run only on a
-  tap. Nothing is cached or saved. The question and the answer use `dir="auto"`, so their first
+  tap. The server saves the question and the answer, but the screen does not show earlier ones yet. The question and the answer use `dir="auto"`, so their first
   letter decides the direction. The answer is shown as plain text, never as HTML.
   A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
   are used up. Any other failure is thrown and gets the general message.
@@ -244,12 +244,19 @@ API change would need two commits).
   The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
   reads the password hash.
 - `POST /coach/ask` takes `{ question }` (at most 1,000 characters, `coachQuestionSchema`) and
-  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question and
-  the answer are not saved.
+  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question belongs to the user's current
+  conversation: the last 10 turns are sent to the model with it, and it is saved with its answer
+  (`server/src/conversation-store.ts`). The first question creates the conversation. A question with no answer is not
+  saved. If saving fails, the user still gets the answer, and the log has only the database's message, because
+  Drizzle's error holds the text.
   Any failure of the model is `503` with one message, and the reason is only in the server's
   log. The log has the number of model calls and tokens of each answer but never the question, the
   plans or the workouts. The model can read the logged-in user's plans, workouts and profile through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
+- `GET /coach/conversation` returns `{ turns }`, the whole current conversation, oldest first, or an empty list.
+  `POST /coach/conversation/end` ("New chat") ends it (`204`, also when there is none). There is no conversation id in the
+  API: it is always the current one of the logged-in user. If a new chat starts while an answer is on its way, that
+  answer is saved in the old conversation.
 - `GET /proposals` returns the coach's plan changes that wait for the user, and
   `POST /proposals/:id/approve` or `/reject` decides on one (`204`). The client sends only the id, never
   the changes, so what is written is exactly what the server checked and saved. Approving writes the plan

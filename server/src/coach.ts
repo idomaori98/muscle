@@ -1,5 +1,6 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
+import type { CoachTurn } from "@training/shared";
 import { COACH_TOOLS, type CoachData, PROPOSAL_TOOL, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
@@ -21,7 +22,7 @@ const WITH_DATA =
 
 // How many earlier questions, with their answers, are sent along with a new one. Every call sends them
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.
-const MAX_EARLIER_TURNS = 10;
+export const MAX_EARLIER_TURNS = 10;
 
 const ONE_QUESTION =
   "You see only this one question, not earlier ones, and the user cannot reply to you. Do not ask questions back. If the answer depends on missing details, give a general answer and name the details to include when asking again.";
@@ -51,11 +52,8 @@ export const coachInstructions = (
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.`;
 
-// One earlier question in the conversation and the coach's answer to it.
-export interface CoachTurn {
-  question: string;
-  answer: string;
-}
+// What the model gets from an earlier turn.
+export type EarlierTurn = Pick<CoachTurn, "question" | "answer">;
 
 export interface CoachAnswer {
   text: string;
@@ -75,7 +73,7 @@ export interface CoachAnswer {
 export async function askCoach(
   question: string,
   data?: CoachData,
-  earlier?: CoachTurn[],
+  earlier?: EarlierTurn[],
 ): Promise<CoachAnswer> {
   // Read here and not when the file loads, so a missing key fails only the coach. The rest of
   // the server must work without AI.
@@ -110,7 +108,7 @@ async function runLoop(
   client: GoogleGenAI,
   question: string,
   data: CoachData | undefined,
-  earlier: CoachTurn[] | undefined,
+  earlier: EarlierTurn[] | undefined,
   deadline: number,
 ): Promise<CoachAnswer> {
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.

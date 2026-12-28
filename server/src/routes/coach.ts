@@ -1,14 +1,43 @@
-import { type CoachReply, coachQuestionSchema } from "@training/shared";
+import { type CoachConversation, type CoachReply, coachQuestionSchema } from "@training/shared";
 import { Router } from "express";
-import { askCoach, explainCoachError } from "../coach.js";
+import { askCoach, explainCoachError, MAX_EARLIER_TURNS } from "../coach.js";
 import { coachDataFor } from "../coach-data.js";
 import { countQuestion, giveBackQuestion } from "../coach-usage-store.js";
+import {
+  endConversation,
+  getCurrentConversationId,
+  getCurrentTurns,
+  getLastTurns,
+  saveTurn,
+} from "../conversation-store.js";
 import { getCurrentUserId } from "../current-user.js";
 
 export const coachRouter = Router();
 
-// POST /coach/ask: one question, one answer, for which the model may read the plans and
-// workouts of the logged-in user. Only the number of questions is saved.
+// GET /coach/conversation: the current conversation, so it is still there after leaving the screen.
+coachRouter.get("/conversation", async (req, res) => {
+  try {
+    const conversation: CoachConversation = { turns: await getCurrentTurns(getCurrentUserId(req)) };
+    res.json(conversation);
+  } catch (error) {
+    console.error("Reading the coach conversation failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// POST /coach/conversation/end: "New chat". The next question starts another conversation.
+coachRouter.post("/conversation/end", async (req, res) => {
+  try {
+    await endConversation(getCurrentUserId(req));
+    res.status(204).end();
+  } catch (error) {
+    console.error("Ending the coach conversation failed:", error);
+    res.status(500).json({ error: "Internal error" });
+  }
+});
+
+// POST /coach/ask: the next question in the current conversation, for which the model may read the plans
+// and workouts of the logged-in user. The question is saved together with its answer.
 coachRouter.post("/ask", async (req, res) => {
   const parsed = coachQuestionSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -35,13 +64,22 @@ coachRouter.post("/ask", async (req, res) => {
   }
 
   try {
-    const { text, cut, modelCalls, usage } = await askCoach(
-      parsed.data.question,
-      coachDataFor(userId),
-    );
+    const { question } = parsed.data;
+    const conversationId = await getCurrentConversationId(userId);
+    const earlier = conversationId ? await getLastTurns(conversationId, MAX_EARLIER_TURNS) : [];
+    const { text, cut, modelCalls, usage } = await askCoach(question, coachDataFor(userId), earlier);
     // The size of the calls, to follow the cost. The question, the plans and the workouts are
     // private and not logged.
     console.log(`Coach: ${modelCalls} calls, ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
+    try {
+      await saveTurn(userId, conversationId, { question, answer: text, cut });
+    } catch (error) {
+      // The answer is already here and paid for, so the user still gets it. The coach will not remember it.
+      // Drizzle's error holds the question and the answer, which are private, so only the database's own
+      // message is logged.
+      const cause = error instanceof Error ? error.cause : undefined;
+      console.error("Saving a coach turn failed:", cause instanceof Error ? cause.message : "unknown reason");
+    }
     const reply: CoachReply = { answer: text, cut };
     res.json(reply);
   } catch (error) {
