@@ -44,7 +44,8 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
 
 1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Built (2026-12-28). The live
    endpoint does not use it yet, so there the coach is still told that the user cannot reply.
-2. The tables for conversations and messages.
+2. The tables `coach_conversations` and `coach_turns` (migration 0012). Done (2026-12-28):
+   checked on a temporary database, then applied to the real one. No code uses them yet.
 3. The endpoints: ask inside a conversation, read the current one, start a new one.
 4. The chat on the Coach screen. Then remove the single-question instruction (`ONE_QUESTION` in `server/src/coach.ts`).
 5. Proposing a whole new plan, and questions from guests, after the open questions are decided.
@@ -552,6 +553,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
   everything, and over a summary, which costs more calls and can be wrong. The coach forgets the start of a long conversation.
 - **Only the text is sent,** without the old results of the tools, so the coach reads the plans and workouts again and does
   not rely on old data. The cost is sometimes another model call.
+
+- **Chosen by Claude:** a question and its answer are one row and not two messages, because they are saved
+  together, and a question with no answer is not part of the conversation.
 
 ## Open questions for B2
 

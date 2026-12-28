@@ -178,8 +178,8 @@ features:
     description: Free chat with conversation history, including building a plan, reviewing the current plan against the user's history and proposing a whole plan from the library (created on approval).
     status: in_progress
     phase: B3
-    related_docs: [docs/agent.md, docs/implementation-plan.md]
-    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts]
+    related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
+    source_files: [server/src/coach.ts, server/src/scripts/ask-coach.ts, server/src/schema.ts, server/drizzle/0012_coach_conversations.sql]
     dependencies: [agent-tools, coach-profile]
 
   - id: agent-memory

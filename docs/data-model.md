@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). The other entities below are still
+> exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). The coach's conversation tables (B3) are in the schema, and no code uses them yet. The other entities below are still
 > conceptual. The code is the source of truth: `server/src/schema.ts`.
 
 ## Purpose
@@ -136,6 +136,19 @@ not stored. Rows are deleted with their user.
   deleted because of it. The cost is that the server, and not the database, must check it.
 - `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
   deleted with their plan or user.
+
+## Coach conversations
+
+**`coach_conversations`** (`user_id`, `created_at`, `ended_at`) → **`coach_turns`** (`user_id`, `conversation_id`,
+`question`, `answer`, `cut`, `created_at`), migration 0012: the chat with the coach.
+
+- The current conversation is the one with no `ended_at`. A unique index that covers only those rows allows
+  one for each user. "New chat" only sets `ended_at`, and the next question creates a conversation, so
+  none is ever empty. Ended ones are kept and not shown.
+- A turn is one question with its answer, in one row, because they are saved together. A question that got no
+  answer is not saved.
+- `cut` means that the answer reached the length limit. The results of the tools are not saved (see `agent.md`).
+- Turns are deleted with their conversation, and both with their user.
 
 ## Exercise photos
 

@@ -255,3 +255,45 @@ export const planProposals = pgTable(
     uniqueIndex("plan_proposals_one_pending").on(t.planId).where(sql`${t.status} = 'pending'`),
   ],
 );
+
+// A conversation with the coach. The current one has no `ended_at`. "New chat" only ends it, and the
+// next question starts another, so there are no empty conversations.
+export const coachConversations = pgTable(
+  "coach_conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+  },
+  (t) => [
+    // At most one current conversation for a user, also when two questions are sent at once.
+    uniqueIndex("coach_conversations_one_current").on(t.userId).where(sql`${t.endedAt} is null`),
+  ],
+);
+
+// One question and the coach's answer to it. They are one row because they are saved together: a question
+// that got no answer is not part of the conversation.
+export const coachTurns = pgTable(
+  "coach_turns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => coachConversations.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    // The answer reached the length limit and stops in the middle.
+    cut: boolean("cut").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // For "the last turns of this conversation".
+    index("coach_turns_conversation").on(t.conversationId, t.createdAt),
+  ],
+);
