@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-27: A0 to A3, A5, B1 and B2 are done and live. B3 is next.
+> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is next.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -39,8 +39,16 @@ B1, the first model call, is built and live (2026-12-27): the Coach screen, `POS
 daily limit. The owner asked from the live site and got an answer. The reasons are in "Decisions for
 the agent" and "Decisions for the daily limit".
 
-B2, tools, is built and live (2026-12-27). **Next: B3, chat.** It starts with a design discussion, not with
-code. The sub-steps of B2 were:
+B2, tools, is built and live (2026-12-27), with fixes after the owner's first tries (2026-12-28, live).
+Nothing is half built. **Next, the owner chooses** (asked on 2026-12-28, not answered yet):
+
+- **Compare models first (Claude's recommendation):** the same questions, mostly in Hebrew and on made-up data, on
+  `gemini-3.5-flash-lite` and on a stronger model. Compare the Hebrew, the choice of tools, the time, the price and the
+  free tier's limits. Then the owner decides whether to switch. Recommended before B3, because in a chat the user reads much
+  more of the model's text and it has to build a whole plan.
+- **Or start B3, chat,** with a design discussion and not with code: see "Open questions for B3".
+
+The sub-steps of B2 were:
 
 1. The first tool and the agent loop, run from the terminal on made-up workouts. Done
    (2026-12-27).
@@ -56,8 +64,7 @@ code. The sub-steps of B2 were:
      The owner asked for a change on the live site and the right proposal was saved and shown.
    - A notice about a new version, added in between (see "Decisions for the new version notice"). Done and
      live (2026-12-27).
-   - 5e-1 replacing an exercise, from the tool to the card. Done and live (2026-12-27); the owner
-     has not reported trying it on the live site. Checked with
+   - 5e-1 replacing an exercise, from the tool to the card. Done and live (2026-12-27). Checked with
      made-up data, a temporary database and a phone-sized browser.
    - 5e-2 adding an exercise to a day. Done and live (2026-12-27). Checked in the same way as 5e-1.
    - 5e-3 removing an exercise. Done and live (2026-12-27). Checked in the same way as 5e-1.
@@ -68,13 +75,15 @@ To check the coach's endpoint without real data: run the compiled server on its 
 made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that secret.
 The route counts the question in the database first, so it needs PGlite (see "Testing writes")
 with a user row whose id is in the cookie; `@electric-sql/pglite-socket` lets the server connect to
-it. With an empty `GEMINI_API_KEY` it answers `503` and
+it. It takes one connection, so a script that also calls the server's modules must import the server into its own process. With an empty `GEMINI_API_KEY` it answers `503` and
 gives the question back, so to check the limit set the counter to 20 in that database first. For a check in the browser, run Vite on
 another port with `/api` forwarded to that server, sign up there and add a made-up plan. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
 of the last two also in Hebrew, and both "raise my bench press" (must propose) and "should I raise my
-bench press?" (must not). The free tier allows 15 model calls a minute, so ask at most about six
+bench press?" (must not). Also "how much protein do I need?" with `--empty-profile`, and "let's replace the first exercise" with no
+other exercise named. Ask each in several wordings and more than once: the first check of the profile used one Hebrew wording,
+and another one failed on the live site. The free tier allows 15 model calls a minute, so ask at most about six
 at once and wait a minute between groups. Only `coach:ask` uses made-up data: a question from the
 app, also on the local dev server, sends the user's real plans and workouts to Google.
 
@@ -86,21 +95,24 @@ Known and not yet done:
 - The profile form (6c) was checked in a phone-sized browser against a mock API, not with a real
   login on the live site.
 - Copying a ready-made plan was checked against a mock API, not saved with a real login.
-- The daily limit's message was checked against a temporary database, never by really using up the
-  questions on the live site. Truly parallel questions were not tested on several connections.
-- The owner has not reported approving or rejecting a proposal on the live site. Both were checked in a
-  browser with a temporary database.
-- The owner's first tries on the live site after B2 (2026-12-27) found three things. "How much protein do I need?"
-  was answered without reading the profile: fixed in the instructions. "Let's replace the first exercise", with no
-  other exercise named, got no answer. The live error was not seen, but the same failure was reproduced later: the
-  model asked for a tool in the last call too. The coach now chooses the exercise itself, and a proposal that
-  was saved is never hidden by an error. The next day it replaced an ab exercise with a chest press: fixed by checking
-  the muscle in the server (2026-12-28). And the daily limit was really reached, because failed questions counted too (they are given back since 2026-12-28).
+- The daily limit was really reached on the live site (2026-12-27). Truly parallel questions were not tested on several connections.
+- The owner approved a proposal with new sets on the live site (2026-12-27, seen in the database). Rejecting, and approving
+  a replaced, added or removed exercise, were checked only with a temporary database. The second question of
+  `window.confirm` was checked with a simulated answer.
+- The owner has not reported trying the fixes of 2026-12-28 on the live site: the coach reads the profile for
+  nutrition, chooses a replacement for the same muscle, and gives back a question with no answer.
+- The error that the owner got on the live site ("The coach could not answer") was never seen in Vercel's logs. The likely
+  cause was reproduced and fixed: the model asked for a tool in its last call too. If it happens again, look for
+  "Asking the coach failed" in the logs of the `muscle` project.
+- Only a replacement that the coach chose is checked for the same muscle, and only by what the model reports in `userNamedIt`.
+  An exercise that it adds is not checked.
+- When approving deletes a whole plan and the reply is lost, a second tap says "out of date", although the plan was deleted.
 - An approved proposal cannot be undone, only fixed by hand in the plan editor.
-- A proposal takes 3 model calls, 5 to 8 seconds. When the free tier's limit was reached, one took 24. Whether Vercel cuts off a
+- A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
+  failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
 - Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
-  advice and hardly describes the progress; one Hebrew answer had a garbled word; it once counted a
+  advice and hardly describes the progress; some Hebrew answers have garbled words, also on the live site; it once counted a
   workout from exactly 7 days ago as in the last 7 days (seen again on
   2026-12-27, although the tool gives the right count).
 - Two approvals at the same moment were tested only on a database with one connection, so the row locks
@@ -429,7 +441,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   more. Plan-change proposals come only after reading works well.
 - **The exercise list is inside the tool's definition,** so the model picks a real one. Chosen over a
   search tool, which adds a model call and only pays off in a much larger library.
-- **At most 4 model calls for one question.** The last one forbids tools, so the model must answer.
+- **At most 4 model calls for one question.** The last one has no tools. The model may still ask for one:
+  see `agent.md`.
 - **The model stays `gemini-3.5-flash-lite`.** In step 1 it chose the right tool in the fixed
   questions, after one change to the instructions: a Hebrew question that can mean both "how am I
   progressing" and "how does one progress" was answered in general, without reading.
@@ -454,8 +467,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   SDK waits and tries again, and in tests answers arrived this way after about 28 seconds.
 - **The Coach screen tells the user about Google (approved 2026-12-27):** a line under the button,
   always visible, says that the question and the data it needs are sent to Google, which may use
-  them. The note under the answer says what the coach sees. Since 4b both name the plans too, and only
-  the profile is not seen.
+  them. The note under the answer says what the coach sees. Since 4b both name the plans too, and since
+  step 6 the profile.
 
 ## Decisions for plan-change proposals (B2 step 5, the owner, 2026-12-27)
 
@@ -489,7 +502,13 @@ editor was never checked; `PUT` itself was checked with `curl`.
   Claude, not objected to by the owner).
 - **Chosen by Claude:** replacing and adding are fields of the same tool and not new tools, so one
   proposal can hold every kind of change. The cost: the library's list is in the tools' definitions three times,
-  so a proposal takes about 9,300 input tokens instead of 6,900 before adding was built.
+  so a proposal takes about 9,300 input tokens instead of 6,900 before adding was built. `get_plans` has
+  returned the library by muscle since 2026-12-28, which adds more (not measured).
+- **A replacement that the coach chooses must train the same main muscle** (2026-12-28, approved by the owner, who
+  reported that an ab exercise was replaced with a chest press). The server checks it and does not trust the model. When
+  the user names the exercise, any is allowed.
+- **When the user names no exercise, the coach chooses one** and says which (approved with the fixes of 2026-12-27), because until
+  B3 the user cannot answer a question. The user can reject it.
 
 ## Decisions for the coach and the profile (B2 step 6, the owner, 2026-12-27)
 
@@ -502,7 +521,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A field that was not filled in comes back as missing,** and the coach says that it is missing and does not guess.
 - **Read only when the question needs it,** such as estimating the weight of an exercise that was never done, or
   nutrition.
-- **Texts to update:** the coach's instructions, which say that it cannot see the profile, and two
+- **Texts that were updated:** the coach's instructions, which said that it cannot see the profile, and two
   texts on the Coach screen: what is sent to Google, and the note under the answer.
 - **Checked with:** a made-up profile in `coach:ask`, with questions in Hebrew and in English, also with an empty
   profile. Also that a proposal to replace or add an exercise still fits in the 4 model calls when the
@@ -520,10 +539,25 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B2
 
-- **Better answers:** Claude offered to improve the wording of the instructions, and a stronger model
-  if that is not enough. The owner did not answer.
+- **A stronger model:** proposed by Claude, because the Hebrew is sometimes garbled. Whether to compare models, and then whether to
+  switch, is the owner's choice (see "Next steps").
+- **Failed questions have no limit:** they are given back, but they also call the model. Revisit it if Gemini moves to the paid
+  tier.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
   Not yet raised with the owner.
+
+## Open questions for B3
+
+Named to the owner on 2026-12-27, with no options given yet:
+
+- **Where the conversation is kept:** in the database or only on the phone, and one continuous conversation or several.
+- **How much history is sent to the model:** every call sends it all again, so a long conversation makes each question
+  cost more.
+- **Proposing a whole new plan:** how the card shows it and how it is approved.
+- **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
+
+In B3, also remove from the instructions that the coach must not ask questions back, and look again at the rules that exist
+only because the user cannot reply: choosing an exercise without asking, and the confirmation on the card.
 
 ## Open questions
 

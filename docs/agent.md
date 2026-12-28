@@ -1,11 +1,11 @@
 # Agent
 
-> Status: agreed design (2026-12-21, updated 2026-12-27). Built in phase B. So far there
+> Status: agreed design (2026-12-21, updated 2026-12-28). Built in phase B. So far there
 > is the Coach screen, with one question and one answer (B1, live), and the agent loop
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
-> an exercise that is already in the plan, replace it with another one
-> or add one to a day, and remove one.
+> an exercise that is already in the plan, and replace, add or remove an exercise.
+> A conversation (B3) and everything after it are not built.
 
 ## Purpose
 
@@ -98,7 +98,7 @@ against a clock of ours, and starts no new call after the time is over.
 - **`get_exercise_history`** returns the last 20 workouts of up to 6 exercises. Several in one
   request, because every request costs a model call.
 - **`get_recent_workouts`** returns the last 10 workouts in full.
-- **`get_plans`** returns the plans in full, newest first, at most 10. The app has no active plan, so
+- **`get_plans`** returns the plans in full, newest first, at most 10, with the library by muscle, for choosing a similar exercise. The app has no active plan, so
   each one comes with the date of its last workout. Without it the model guessed which plan is in use.
 - **`get_profile`** returns body weight, height and years of training, only for a question that depends on them.
   It is read only: the user edits the profile on the Account screen. A field that was not filled in comes back as the
