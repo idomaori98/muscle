@@ -1,6 +1,6 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
-import { COACH_TOOLS, type CoachData, runCoachTool } from "./coach-tools.js";
+import { COACH_TOOLS, type CoachData, PROPOSAL_TOOL, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
 export const COACH_MODEL = "gemini-3.5-flash-lite";
@@ -23,6 +23,9 @@ const WITH_DATA =
 const LAST_CALL =
   "\n- You have no tool calls left. Answer now, in text, with the data you already have. If you could not finish what the user asked for, say what is missing.";
 
+// The answer when the model saved a proposal but wrote nothing about it.
+const PROPOSAL_ONLY = "I proposed a change to your plan. Check it below, and approve or reject it.";
+
 // The standing instructions. They are sent again with every call, because the model
 // remembers nothing between calls, so every word here costs a little each time.
 export const coachInstructions = (
@@ -42,7 +45,7 @@ export interface CoachAnswer {
   // The answer was cut off by the length limit.
   cut: boolean;
   // What the model asked for on the way to the answer, in order.
-  toolCalls: { name: string; args: Record<string, unknown>; result: string }[];
+  toolCalls: { name: string; args: Record<string, unknown>; result: string; isError: boolean }[];
   modelCalls: number;
   // The total of all the calls.
   usage: { input: number; output: number; thinking: number };
@@ -106,7 +109,7 @@ async function runLoop(
         // We send the whole exchange ourselves, so they are not kept for that.
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
-        // `tool_choice` was not enough: Gemini sometimes asked for one anyway, and the user got no answer.
+        // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
         ...(data && !lastCall && { tools: COACH_TOOLS }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking.
@@ -137,7 +140,7 @@ async function runLoop(
     steps.push(...newSteps);
     for (const { id, name, arguments: args } of requests) {
       const result = await runCoachTool(name, args, data);
-      toolCalls.push({ name, args, result: result.text });
+      toolCalls.push({ name, args, result: result.text, isError: result.isError });
       steps.push({
         type: "function_result",
         call_id: id,
@@ -147,7 +150,13 @@ async function runLoop(
       });
     }
   }
-  throw new Error(`The model gave no answer in ${MAX_MODEL_CALLS} calls.`);
+  // Gemini sometimes asks for a tool even in the last call, which has none. If a proposal was saved, now or
+  // before, the user has something to decide on, so say that and do not show an error.
+  if (toolCalls.some((call) => call.name === PROPOSAL_TOOL && !call.isError)) {
+    return { text: PROPOSAL_ONLY, cut: false, toolCalls, modelCalls: MAX_MODEL_CALLS, usage };
+  }
+  const asked = toolCalls.map((call) => call.name + (call.isError ? " (refused)" : "")).join(", ");
+  throw new Error(`The model gave no answer in ${MAX_MODEL_CALLS} calls. It asked for: ${asked}`);
 }
 
 // Why there was no answer, for the server's log. The SDK's error also holds the whole request

@@ -5,6 +5,7 @@ import {
   type ExerciseSession,
   MAX_EXERCISES_PER_DAY,
   MAX_SETS_PER_PLANNED_EXERCISE,
+  type Muscle,
   type PlanChange,
   type PlannedSetInput,
   plannedSetInputSchema,
@@ -45,6 +46,13 @@ const MAX_REASON_LENGTH = 300;
 
 const slugs = exerciseSeeds.map((exercise) => exercise.slug);
 
+// The library by main muscle, for choosing a similar exercise. A name alone is not enough: the model
+// once replaced an ab exercise with a chest press.
+const libraryByMuscle: Partial<Record<Muscle, string[]>> = {};
+for (const { slug, primaryMuscle, equipment } of exerciseSeeds) {
+  (libraryByMuscle[primaryMuscle] ??= []).push(`${slug} (${equipment})`);
+}
+
 // The sets of one exercise in a proposal, as described to the model.
 const SETS_PARAMETER = {
   type: "array",
@@ -64,6 +72,8 @@ const SETS_PARAMETER = {
     required: ["weight", "reps"],
   },
 };
+
+export const PROPOSAL_TOOL = "propose_plan_change";
 
 // What the model sees. It chooses a tool by its description, so the wording matters.
 export const COACH_TOOLS = [
@@ -113,9 +123,9 @@ export const COACH_TOOLS = [
   },
   {
     type: "function" as const,
-    name: "propose_plan_change",
+    name: PROPOSAL_TOOL,
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose a similar exercise for the same muscles yourself, and say in the answer what you chose. The user can reject it. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose one yourself, and say in the answer what you chose. The user can reject it. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
     parameters: {
       type: "object",
       properties: {
@@ -132,7 +142,12 @@ export const COACH_TOOLS = [
                 type: "string",
                 enum: slugs,
                 description:
-                  "Only to replace the exercise: the new one, from the app's library. Leave it out to change only the sets.",
+                  "Only to replace the exercise: the new one, from the app's library. Leave it out to change only the sets. If the user did not name it, choose it from the same muscle in libraryByMuscle of get_plans.",
+              },
+              userNamedIt: {
+                type: "boolean",
+                description:
+                  "With replaceWith: true only if the user named the new exercise in the question, false if you chose it.",
               },
               sets: SETS_PARAMETER,
             },
@@ -213,7 +228,7 @@ export async function runCoachTool(
       return readPlans(data);
     case "get_profile":
       return readProfile(data);
-    case "propose_plan_change":
+    case PROPOSAL_TOOL:
       return proposePlanChange(args, data);
     default:
       return failure(`Unknown tool: ${name}`);
@@ -266,6 +281,8 @@ async function readRecentWorkouts(data: CoachData): Promise<ToolResult> {
   return success({ workoutsInLast7Days: last7Days, workouts });
 }
 
+const seedByName = new Map(exerciseSeeds.map((seed) => [seed.name, seed]));
+
 async function readPlans(data: CoachData): Promise<ToolResult> {
   const all = await data.getPlans();
   const plans = all.slice(0, MAX_PLANS).map((plan, planIndex) => ({
@@ -279,12 +296,20 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
         // more to pay for, and easier for the model to copy wrong.
         id: `${planIndex + 1}.${dayIndex + 1}.${exerciseIndex + 1}`,
         name: exercise.name,
+        muscle: seedByName.get(exercise.name)?.primaryMuscle,
         targetSets: exercise.sets.map((set) => describeSet(set, exercise.equipment)),
       })),
     })),
   }));
   // The total tells the model when some plans were cut.
-  return success({ totalPlans: all.length, plans });
+  return success({
+    totalPlans: all.length,
+    plans,
+    libraryByMuscle,
+    // Here and not only in the tool's description, because the model skipped it with all this in hand.
+    beforeProposingANewExercise:
+      "Call get_exercise_history for the exercise you chose, and get_profile, both in one request. Its weight must come from them.",
+  });
 }
 
 async function readProfile(data: CoachData): Promise<ToolResult> {
@@ -313,6 +338,7 @@ const proposalArgs = z.object({
     .array(
       plannedArg.extend({
         replaceWith: z.enum(slugs).optional(),
+        userNamedIt: z.boolean().default(false),
         sets: setsArg,
       }),
     )
@@ -382,7 +408,7 @@ async function proposePlanChange(
   const namesAfter: (string | null)[][] =
     plan?.days.map((day) => day.exercises.map((exercise) => exercise.name)) ?? [];
 
-  for (const { id, name, replaceWith, sets } of requested) {
+  for (const { id, name, replaceWith, userNamedIt, sets } of requested) {
     const found = find(id, name);
     if (!found) return notFound(id, name);
     const { exercise, place } = found;
@@ -390,6 +416,16 @@ async function proposePlanChange(
     const replacement = exerciseSeeds.find((seed) => seed.slug === replaceWith);
     if (replacement?.name === name) {
       return failure(`${name} cannot replace itself. Leave out replaceWith to change only its sets`);
+    }
+
+    // The user may ask for any exercise, but one that the model chose must train the same muscle.
+    const muscle = seedByName.get(name)?.primaryMuscle;
+    if (replacement && muscle && !userNamedIt && replacement.primaryMuscle !== muscle) {
+      const others = libraryByMuscle[muscle]!.filter((other) => !other.startsWith(`${seedByName.get(name)!.slug} `));
+      // A muscle with no other exercise has nothing better to offer.
+      if (others.length > 0) {
+        return failure(`${replacement.name} does not train the same muscle as ${name} (${muscle}). Choose one of: ${others.join(", ")}`);
+      }
     }
 
     // The new sets belong to the exercise that will be there.

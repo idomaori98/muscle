@@ -83,7 +83,9 @@ goes on from there:
 3. If the reply asks for no tool, it is the answer.
 
 One question makes at most 4 calls. The last one is sent with no tools, and says so in the instructions.
-Forbidding them with `tool_choice` was not enough, because Gemini sometimes asked for one anyway, and the user got no answer. It also has one time limit for
+Forbidding them with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
+even with no tools. Then, if a proposal was already saved, the server answers with a fixed sentence that points to the card; if not,
+the user gets an error, and the log says which tools were asked for. It also has one time limit for
 everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
 against a clock of ours, and starts no new call after the time is over.
 
@@ -121,6 +123,9 @@ against a clock of ours, and starts no new call after the time is over.
     (`weightIsEstimate`), so the user is always warned.
   - If the user does not say which exercise to replace or add, or in which day, the coach chooses and says what it chose,
     because until B3 the user cannot answer a question.
+  - An exercise that the coach chose as a replacement must have the same main muscle as the old one. The server checks it, because the
+    model once replaced an ab exercise with a chest press. `get_plans` returns the muscle of each exercise and the library
+    by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and

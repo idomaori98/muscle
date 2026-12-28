@@ -92,9 +92,10 @@ Known and not yet done:
   browser with a temporary database.
 - The owner's first tries on the live site after B2 (2026-12-27) found three things. "How much protein do I need?"
   was answered without reading the profile: fixed in the instructions. "Let's replace the first exercise", with no
-  other exercise named, got no answer: the exact error is only in Vercel's logs and was not seen. In tests this
-  question used all 4 calls, so the last call now has no tools and the coach chooses the exercise itself. And the
-  daily limit was really reached, because failed questions count too.
+  other exercise named, got no answer. The live error was not seen, but the same failure was reproduced later: the
+  model asked for a tool in the last call too. The coach now chooses the exercise itself, and a proposal that
+  was saved is never hidden by an error. The next day it replaced an ab exercise with a chest press: fixed by checking
+  the muscle in the server (2026-12-28). And the daily limit was really reached, because failed questions count too.
 - An approved proposal cannot be undone, only fixed by hand in the plan editor.
 - A proposal takes 3 model calls, 5 to 8 seconds. When the free tier's limit was reached, one took 24. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
