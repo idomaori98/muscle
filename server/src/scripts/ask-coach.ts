@@ -6,7 +6,7 @@
 // With --chat and no question, it is a conversation: write a message, read the answer and reply.
 // With --empty-profile, the user did not fill in the profile.
 import { createInterface } from "node:readline/promises";
-import type { ExerciseSession, Profile } from "@training/shared";
+import type { ExerciseSession, Profile, ProposedPlan } from "@training/shared";
 import {
   askCoach,
   COACH_MODEL,
@@ -85,11 +85,22 @@ const PROFILE: Profile = emptyProfile
   ? { bodyWeight: null, heightCm: null, experience: null }
   : { bodyWeight: 82, heightCm: 178, experience: "3_to_5_years" };
 
+// The new plan that waits, kept only while the script runs, so that a conversation can correct it.
+let waitingPlan: ProposedPlan | null = null;
+
 const data: CoachData = {
   getProfile: async () => PROFILE,
   getPlans: async () => PLANS,
   // Nothing is saved. The request itself is printed with the tools.
   saveProposal: async () => ({ replacedEarlier: false }),
+  newPlans: {
+    save: async (plan) => {
+      const replacedEarlier = waitingPlan !== null;
+      waitingPlan = plan;
+      return { replacedEarlier };
+    },
+    getWaiting: async () => waitingPlan,
+  },
   getExerciseId: async (slug) => `made-up-${slug}`,
   getExerciseHistory: async (slug) => HISTORY[slug] ?? [],
   // The same history, as workouts with one exercise each.

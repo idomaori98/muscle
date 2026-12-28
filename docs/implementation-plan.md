@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is next.
+> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is in progress: the chat is live.
 > Update the progress column as milestones finish.
 
 ## Purpose
@@ -42,16 +42,20 @@ the agent" and "Decisions for the daily limit".
 B2, tools, is built and live (2026-12-27), with fixes after the owner's first tries (2026-12-28, live).
 **Now: B3, chat.** See "Decisions for the conversation" and "Open questions for B3". The steps:
 
-1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Built (2026-12-28). The live
-   endpoint uses it since step 3.
+1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Done
+   (2026-12-28).
 2. The tables `coach_conversations` and `coach_turns` (migration 0012). Done (2026-12-28):
    checked on a temporary database, then applied to the real one.
-3. The endpoints: ask inside a conversation, read the current one, start a new one. Built (2026-12-28), and checked with
-   Gemini and a temporary database. Push it only together with step 4: the old screen shows one answer, while the coach
-   would already remember and ask back.
-4. The chat on the Coach screen, and no more single-question instruction. Built (2026-12-28), and checked in a phone-sized
-   browser with Gemini and a temporary database. Not checked: a real phone, above all how the box moves with the keyboard.
-5. Proposing a whole new plan, and questions from guests, after the open questions are decided.
+3. The endpoints: ask inside a conversation, read the current one, start a new one. Done and live (2026-12-28),
+   checked with Gemini and a temporary database.
+4. The chat on the Coach screen, and no more single-question instruction. Done and live (2026-12-28), checked in a phone-sized
+   browser with Gemini and a temporary database. Not checked: a question on the
+   live site, and a real phone, above all how the box moves with the keyboard.
+5. Proposing a whole new plan (see "Decisions for a whole new plan"):
+   - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English. Not pushed.
+     The owner paused here.
+   - Next: 5b saving it in `plan_proposals`, with approve and reject. 5c the card on the Coach screen.
+6. Questions from guests, after the open question is decided.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -119,6 +123,8 @@ Known and not yet done:
 - A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
+- Asked to "raise my bench press" in a test on 2026-12-28, the coach once proposed less than the plan had (90 kg instead of 92.5).
+  The card shows both numbers. Not tried again.
 - Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
   advice and hardly describes the progress; some Hebrew answers have garbled words, also on the live site; it once counted a
   workout from exactly 7 days ago as in the last 7 days (seen again on
@@ -149,7 +155,7 @@ Known and not yet done:
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
-| B3 | Chat: conversation history, free requests, building a plan in conversation | not started |
+| B3 | Chat: conversation history, free requests, building a plan in conversation | in progress: the chat is live |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
@@ -417,7 +423,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   the content to improve its products, and sign-up is open to other people.
 - **Chosen by Claude, told to the owner:** the Interactions API, which Google recommends for new
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
-  1,024 output tokens; minimal thinking; a 20-second timeout (replaced in B2); questions of at most 1,000
+  1,024 output tokens (2,048 since B3); minimal thinking; a 20-second timeout (replaced in B2); questions of at most 1,000
   characters. The coach is told not to ask questions back, because the user cannot reply in B1.
   Removed in B3.
 - **The Coach screen (approved 2026-12-26):** a fourth tab with a question box and an "Ask" button,
@@ -564,6 +570,22 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude:** a question and its answer are one row and not two messages, because they are saved
   together, and a question with no answer is not part of the conversation.
 
+## Decisions for a whole new plan (B3 step 5, the owner, 2026-12-28)
+
+- **Approve saves the plan at once,** and then the screen links to it. Chosen over opening the plan editor filled in, which would be
+  a second way to approve and loses changes when the user leaves without saving.
+- **The card shows the whole plan open,** one line for each exercise. Chosen over days that open on a tap, which make it easy to
+  approve without looking.
+- **It is corrected in the conversation, before the approval.** The coach sends a whole corrected plan, which replaces the
+  waiting one. Chosen over correcting only after the approval. The cost: it may change something else too.
+- **It is saved in `plan_proposals`,** with an empty `plan_id` and a column for the plan. Chosen over a table of its own, which would
+  double the code of approving and rejecting.
+- **A weight that is too heavy gets a warning on the card.** In all the first tests the coach planned a bench press of 90 kg for 3 sets of
+  5 or 6, while the made-up user last did 5, 4 and 3 reps with it, and another wording did not help. Chosen over refusing the
+  plan, which costs one of the 4 model calls and can end with no plan at all.
+- **The tool first, from the terminal,** to see what plans the model builds before the table and the card.
+- **Chosen by Claude:** at most 2,048 output tokens for a model call instead of 1,024, because a plan is one long request.
+
 ## Open questions for B2
 
 - **Failed questions have no limit:** they are given back, but they also call the model. Revisit it if Gemini moves to the paid
@@ -573,9 +595,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B3
 
-Named to the owner, with no options given yet:
+Not decided yet:
 
-- **Proposing a whole new plan:** how the card shows it and how it is approved.
 - **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
 
 Also look again at the rules that exist only because the user could not reply: choosing an exercise without asking, and

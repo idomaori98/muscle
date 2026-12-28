@@ -87,7 +87,8 @@ goes on from there:
 3. If the reply asks for no tool, it is the answer.
 
 One question makes at most 4 calls. The last one is sent with no tools, and says so in the instructions.
-Forbidding them with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
+If nothing was proposed, the instructions of that call also say so, because the model once ran out of calls and still
+answered that it had changed the plan. Forbidding them with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
 even with no tools. Then, if a proposal was already saved, the server answers with a fixed sentence that points to the card; if not,
 the user gets an error, and the log says which tools were asked for. It also has one time limit for
 everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
@@ -132,6 +133,17 @@ against a clock of ours, and starts no new call after the time is over.
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
+- **`propose_new_plan`** proposes a whole new plan. So far only the terminal script offers it (`newPlans` in `CoachData`).
+  - The coach first asks, in one message, for what is missing: days a week, goal and equipment. It reads the rest itself.
+  - Each exercise has one weight and one number of reps for all its sets, because a list of sets would almost double the
+    request. The server turns it into sets.
+  - The server refuses an exercise that needs equipment the user does not have, or that is twice in a day, and names every
+    problem at once. The model did put a cable exercise in a plan for a home gym.
+  - The server compares each exercise with its last 5 workouts, by the estimated 1RM of the weakest set. If the plan is more than
+    2% harder, it keeps the sets of the best of those workouts (`heavierThan`), for a warning on the card, and tells the model
+    to say so. A bodyweight exercise is skipped when the body weight is missing.
+  - To correct a plan that waits for approval, the model gets it from `get_plans` (`waitingNewPlan`) and sends all of it again. The
+    server compares the two and returns the differences, because the model may change more than it was asked to.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.

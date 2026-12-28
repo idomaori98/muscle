@@ -1,15 +1,18 @@
 // The tools the coach may ask for: how each one is described to the model, and what the server
 // does when the model asks for it. The model never runs anything; it only names a tool.
 import {
+  EQUIPMENT,
   type Equipment,
   type ExerciseSession,
   MAX_EXERCISES_PER_DAY,
+  MAX_PLAN_DAYS,
   MAX_SETS_PER_PLANNED_EXERCISE,
   type Muscle,
   type PlanChange,
   type PlannedSetInput,
   plannedSetInputSchema,
   type Profile,
+  type ProposedPlan,
   requiresWeight,
 } from "@training/shared";
 import { z } from "zod";
@@ -34,6 +37,13 @@ export interface CoachData {
   // Saves changes that wait for the user's approval. It never changes the plan. Null means that the
   // plan is gone.
   saveProposal(proposal: NewProposal): Promise<{ replacedEarlier: boolean } | null>;
+  // Whole new plans. Without it the coach has no tool to propose one.
+  newPlans?: {
+    // Saves a new plan that waits for the user's approval, instead of an earlier one that still waits.
+    save(plan: ProposedPlan): Promise<{ replacedEarlier: boolean }>;
+    // The one that waits now, so that the coach can correct it.
+    getWaiting(): Promise<ProposedPlan | null>;
+  };
 }
 
 // Everything returned to the model is paid for as input, so a long result is cut.
@@ -73,10 +83,13 @@ const SETS_PARAMETER = {
   },
 };
 
-export const PROPOSAL_TOOL = "propose_plan_change";
+const CHANGE_TOOL = "propose_plan_change";
+const NEW_PLAN_TOOL = "propose_new_plan";
+// The tools that leave something for the user to decide on.
+export const PROPOSAL_TOOLS = [CHANGE_TOOL, NEW_PLAN_TOOL];
 
 // What the model sees. It chooses a tool by its description, so the wording matters.
-export const COACH_TOOLS = [
+const TOOLS = [
   {
     type: "function" as const,
     name: "get_exercise_history",
@@ -123,7 +136,7 @@ export const COACH_TOOLS = [
   },
   {
     type: "function" as const,
-    name: PROPOSAL_TOOL,
+    name: CHANGE_TOOL,
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
     description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose one yourself, and say in the answer what you chose. The user can reject it. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
     parameters: {
@@ -206,6 +219,65 @@ export const COACH_TOOLS = [
   },
 ];
 
+const newPlanTool = {
+  type: "function" as const,
+  name: NEW_PLAN_TOOL,
+  description: `Proposes a whole new training plan. It creates nothing: the user sees the plan and approves or rejects it. Use it only when the user asks you to build a plan or program, or to correct the new plan that is waiting for approval. To change a plan that already exists use ${CHANGE_TOOL}. You must know three things from the user: how many days a week, the goal (such as strength or muscle size), and the equipment they have. If any is missing in the conversation, do not call this tool yet: ask for all the missing ones in one short message. Do not ask about experience, body weight or working weights, which you read yourself. Before proposing, call get_plans, get_recent_workouts and get_profile, all three in one request. Then write a complete plan: usually 4 to 7 exercises a day, the big lifts first, and every main muscle trained over the week unless the user wants otherwise. To correct the waiting plan, take it from waitingNewPlan in get_plans and send all of it again, with only what the user asked for changed.`,
+  parameters: {
+    type: "object",
+    properties: {
+      name: { type: "string", description: 'A short name for the plan, such as "Upper / Lower".' },
+      days: {
+        type: "array",
+        minItems: 1,
+        maxItems: MAX_PLAN_DAYS,
+        items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: 'A short name, such as "Upper A".' },
+            exercises: {
+              type: "array",
+              minItems: 1,
+              maxItems: MAX_EXERCISES_PER_DAY,
+              items: {
+                type: "object",
+                properties: {
+                  exercise: { type: "string", enum: slugs },
+                  // One weight and one number of reps for all the sets. A list of sets, as in a change, would
+                  // almost double the length of the request.
+                  sets: { type: "integer", description: "How many sets." },
+                  reps: { type: "integer", description: "In every set." },
+                  weight: {
+                    type: "number",
+                    description:
+                      "In kg, in every set. If the user logged the exercise, not more than what they recently lifted for this many reps in every set. If they never logged it, a careful estimate from similar ones and the profile. For a dumbbell exercise, the weight of one dumbbell. For a bodyweight exercise only the added weight, or 0.",
+                  },
+                },
+                required: ["exercise", "sets", "reps", "weight"],
+              },
+            },
+          },
+          required: ["name", "exercises"],
+        },
+      },
+      equipment: {
+        type: "array",
+        items: { type: "string", enum: EQUIPMENT },
+        description:
+          "All the kinds of equipment the user has, by what they said. A full gym has all of them. The plan can use only these.",
+      },
+      reason: {
+        type: "string",
+        description: "Why this plan fits the user, in one or two short sentences, in the language of the user's question.",
+      },
+    },
+    required: ["equipment", "name", "days", "reason"],
+  },
+};
+
+// The tools that fit what the caller can do.
+export const coachTools = (data: CoachData) => (data.newPlans ? [...TOOLS, newPlanTool] : TOOLS);
+
 export interface ToolResult {
   // JSON text, for the model to read.
   text: string;
@@ -228,8 +300,10 @@ export async function runCoachTool(
       return readPlans(data);
     case "get_profile":
       return readProfile(data);
-    case PROPOSAL_TOOL:
+    case CHANGE_TOOL:
       return proposePlanChange(args, data);
+    case NEW_PLAN_TOOL:
+      return proposeNewPlan(args, data);
     default:
       return failure(`Unknown tool: ${name}`);
   }
@@ -282,6 +356,7 @@ async function readRecentWorkouts(data: CoachData): Promise<ToolResult> {
 }
 
 const seedByName = new Map(exerciseSeeds.map((seed) => [seed.name, seed]));
+const seedBySlug = new Map(exerciseSeeds.map((seed) => [seed.slug, seed]));
 
 async function readPlans(data: CoachData): Promise<ToolResult> {
   const all = await data.getPlans();
@@ -301,10 +376,16 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
       })),
     })),
   }));
+  const waiting = await data.newPlans?.getWaiting();
   // The total tells the model when some plans were cut.
   return success({
     totalPlans: all.length,
     plans,
+    ...(waiting && {
+      waitingNewPlan: describeNewPlan(waiting),
+      // Reading the history and then the profile left no call for the correction itself.
+      toCorrectWaitingNewPlan: `Call ${NEW_PLAN_TOOL} right away. Only if you add an exercise, first call get_exercise_history for it, and nothing else.`,
+    }),
     libraryByMuscle,
     // Here and not only in the tool's description, because the model skipped it with all this in hand.
     beforeProposingANewExercise:
@@ -520,6 +601,136 @@ async function proposePlanChange(
   });
 }
 
+// The rules of the plan editor again (planInputSchema), for the shorter form that the model writes.
+const newPlanArgs = z.object({
+  equipment: z.array(z.enum(EQUIPMENT)).min(1),
+  name: z.string().trim().min(1).max(80),
+  days: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(50),
+        exercises: z
+          .array(
+            z.object({
+              exercise: z.enum(slugs),
+              sets: z.number().int().min(1).max(MAX_SETS_PER_PLANNED_EXERCISE),
+              reps: plannedSetInputSchema.shape.reps,
+              weight: plannedSetInputSchema.shape.weight,
+            }),
+          )
+          .min(1)
+          .max(MAX_EXERCISES_PER_DAY),
+      }),
+    )
+    .min(1)
+    .max(MAX_PLAN_DAYS),
+  reason: z.string().trim().max(MAX_REASON_LENGTH).default(""),
+});
+
+// Checks a whole new plan and saves it for the user to decide.
+async function proposeNewPlan(args: Record<string, unknown>, data: CoachData): Promise<ToolResult> {
+  if (!data.newPlans) return failure(`Unknown tool: ${NEW_PLAN_TOOL}`);
+  const parsed = newPlanArgs.safeParse(args);
+  if (!parsed.success) return failure(`Invalid request. ${z.prettifyError(parsed.error)}`);
+  const { equipment, name, days, reason } = parsed.data;
+
+  // Everything wrong in one reply, because every new try costs a model call.
+  const problems = days.flatMap((day) =>
+    day.exercises.flatMap(({ exercise: slug, weight }, index) => {
+      const seed = seedBySlug.get(slug)!;
+      return [
+        ...(requiresWeight(seed.equipment) && !weight ? [needsWeight(seed.name)] : []),
+        // The model once put a cable exercise in a plan for a home gym.
+        ...(equipment.includes(seed.equipment)
+          ? []
+          : [`${seed.name} needs ${seed.equipment}, which the user does not have`]),
+        ...(day.exercises.findIndex((other) => other.exercise === slug) < index
+          ? [`${seed.name} is twice in ${day.name}`]
+          : []),
+      ];
+    }),
+  );
+  if (problems.length > 0) return failure(problems.join(". "));
+
+  const { bodyWeight } = await data.getProfile();
+  const plan: ProposedPlan = {
+    name,
+    reason,
+    days: await Promise.all(
+      days.map(async (day) => ({
+        name: day.name,
+        exercises: await Promise.all(
+          day.exercises.map(async ({ exercise: slug, sets, reps, weight }) => {
+            const seed = seedBySlug.get(slug)!;
+            const planned = toPlannedSets(Array.from({ length: sets }, () => ({ weight, reps })));
+            const history = await data.getExerciseHistory(slug);
+            return {
+              exerciseId: await data.getExerciseId(slug),
+              exerciseName: seed.name,
+              equipment: seed.equipment,
+              sets: planned,
+              weightIsEstimate: isEstimate(planned, history),
+              heavierThan: findHeavierThan(planned, history, seed.equipment, bodyWeight),
+            };
+          }),
+        ),
+      })),
+    ),
+  };
+  const earlier = await data.newPlans.getWaiting();
+  const { replacedEarlier } = await data.newPlans.save(plan);
+  const all = plan.days.flatMap((day) => day.exercises);
+  const estimates = all.filter((exercise) => exercise.weightIsEstimate);
+  const heavy = new Set(all.flatMap((exercise) => (exercise.heavierThan ? [exercise.exerciseName] : [])));
+  return success({
+    status: "Waiting for the user's approval. The plan was not created yet.",
+    replacedAnEarlierNewPlan: replacedEarlier,
+    // A correction writes the whole plan again, and the model may change more than it was asked to. Compared
+    // here, because it does not say so by itself.
+    ...(earlier && {
+      differencesFromTheEarlierOne: comparePlans(earlier, plan),
+      ifYouChangedMoreThanTheUserAsked: "Say in the answer what else is different.",
+    }),
+    // The card shows them all, so the answer should not repeat a long list.
+    tellTheUser: `The whole plan is shown below your answer, so do not list its exercises.${estimates.length > 0 ? ` ${estimates.length} weights are estimates, because those exercises were never logged: say that they should be checked.` : ""}`,
+    // Not refused: another try costs a model call, and the user decides (the card warns too).
+    ...(heavy.size > 0 && {
+      harderThanTheUserDidLately: [...heavy],
+      sayAboutThem: "Name these exercises, say that the weight may be too heavy, and that you can lower it.",
+    }),
+  });
+}
+
+// A new plan in the form the model writes it, so that it can send it again with a correction.
+const describeNewPlan = ({ name, days }: ProposedPlan) => ({
+  name,
+  days: days.map((day) => ({
+    name: day.name,
+    exercises: day.exercises.map(({ exerciseName, sets }) => ({
+      exercise: seedByName.get(exerciseName)?.slug,
+      sets: sets.length,
+      reps: sets[0]?.reps,
+      weight: sets[0]?.weight ?? 0,
+    })),
+  })),
+});
+
+// What is only in one of two new plans, such as "Lower A: Leg Press, 3 sets of 160 kg x 10".
+function comparePlans(before: ProposedPlan, after: ProposedPlan) {
+  const lines = (plan: ProposedPlan) =>
+    plan.days.flatMap((day) =>
+      day.exercises.map(
+        ({ exerciseName, equipment, sets }) =>
+          `${day.name}: ${exerciseName}, ${sets.length} sets of ${sets[0] ? describeSet(sets[0], equipment) : ""}`,
+      ),
+    );
+  const [old, now] = [lines(before), lines(after)];
+  return {
+    removed: old.filter((line) => !now.includes(line)),
+    added: now.filter((line) => !old.includes(line)),
+  };
+}
+
 const lacksWeight = (sets: PlannedSetInput[], equipment: Equipment) =>
   requiresWeight(equipment) && sets.some((set) => !set.weight);
 
@@ -538,8 +749,45 @@ async function newExercise(seed: ExerciseSeed, sets: PlannedSetInput[], data: Co
     newExerciseName: seed.name,
     after,
     // Checked here and not left to the model, which may not say that it guessed.
-    weightIsEstimate: history.length === 0 && after.some((set) => set.weight !== null),
+    weightIsEstimate: isEstimate(after, history),
   };
+}
+
+const isEstimate = (sets: PlannedSetInput[], history: ExerciseSession[]) =>
+  history.length === 0 && sets.some((set) => set.weight !== null);
+
+// How many of the last workouts of an exercise show what the user can do now.
+const RECENT_SESSIONS = 5;
+// An estimated 1RM is rough, so a tiny difference is not a warning.
+const HEAVY_MARGIN = 1.02;
+
+// The sets of the best recent workout, if the planned ones are harder than it, or null. Weights with
+// different reps are compared by the estimated 1RM (Epley), as on the progress chart. A workout counts by the
+// weakest of its best sets, as many as planned: 90 kg x 5, 4, 3 does not show that 3 sets of 5 are possible.
+// Only the best ones, so that a logged warm-up does not count against the user.
+export function findHeavierThan(
+  planned: PlannedSetInput[],
+  history: ExerciseSession[],
+  equipment: Equipment,
+  bodyWeight: number | null,
+): PlannedSetInput[] | null {
+  // Without the body weight, the load of a bodyweight exercise is unknown.
+  if (equipment === "bodyweight" && bodyWeight === null) return null;
+  const body = equipment === "bodyweight" ? bodyWeight! : 0;
+  const oneRepMax = ({ weight, reps }: PlannedSetInput) => (body + (weight ?? 0)) * (1 + reps / 30);
+  const weakest = (sets: PlannedSetInput[]) => Math.min(...sets.map(oneRepMax));
+
+  const recent = history
+    .slice(-RECENT_SESSIONS)
+    .map(({ sets }) =>
+      sets.toSorted((a, b) => oneRepMax(b) - oneRepMax(a)).slice(0, planned.length),
+    )
+    .filter((sets) => sets.length > 0);
+  if (recent.length === 0) return null;
+  const best = recent.reduce((a, b) => (weakest(b) >= weakest(a) ? b : a));
+  return weakest(planned) > weakest(best) * HEAVY_MARGIN
+    ? best.map(({ weight, reps }) => ({ weight: weight || null, reps }))
+    : null;
 }
 
 function success(result: object): ToolResult {

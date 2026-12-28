@@ -1,7 +1,7 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import type { CoachTurn } from "@training/shared";
-import { COACH_TOOLS, type CoachData, PROPOSAL_TOOL, runCoachTool } from "./coach-tools.js";
+import { type CoachData, coachTools, PROPOSAL_TOOLS, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
 export const COACH_MODEL = "gemini-3.5-flash-lite";
@@ -18,7 +18,7 @@ const WITHOUT_DATA =
   "You cannot see the user's plans, workouts or profile, and you cannot change anything in the app. Never invent them.";
 
 const WITH_DATA =
-  "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. When the answer depends on the user's body weight, height or training experience, read the profile before you answer: always for how much they should eat (protein, calories) and for how strong they are. Do not answer with a formula per kg without reading it. If the field you need is missing, say so and that they can fill it in on the Account screen, and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
+  "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. When the answer depends on the user's body weight, height or training experience, read the profile before you answer: always for how much they should eat (protein, calories) and for how strong they are. Do not answer with a formula per kg without reading it. If the field you need is missing, say so and that they can fill it in on the Account screen, and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan or to build one, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
 
 // How many earlier questions, with their answers, are sent along with a new one. Every call sends them
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.
@@ -31,8 +31,13 @@ const CONVERSATION =
 const LAST_CALL =
   "\n- You have no tool calls left. Answer now, in text, with the data you already have. If you could not finish what the user asked for, say what is missing.";
 
+// Added to it when nothing was proposed, because the model once ran out of calls and still answered that it
+// had changed the plan.
+const NOTHING_PROPOSED =
+  "\n- Nothing in the user's plans was changed or proposed for this message. Never claim that it was. If the user asked for a change, apologize in your own words and suggest asking again.";
+
 // The answer when the model saved a proposal but wrote nothing about it.
-const PROPOSAL_ONLY = "I proposed a change to your plan. Check it below, and approve or reject it.";
+const PROPOSAL_ONLY = "I prepared a proposal for you. Check it below, and approve or reject it.";
 
 // The standing instructions. They are sent again with every call, because the model
 // remembers nothing between calls, so every word here costs a little each time.
@@ -124,20 +129,23 @@ async function runLoop(
     if (timeLeft <= 0) throw new Error("The time for the question is over.");
 
     const lastCall = data !== undefined && modelCalls === MAX_MODEL_CALLS;
+    const proposed = toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError);
+    const lastCallNote = lastCall ? LAST_CALL + (proposed ? "" : NOTHING_PROPOSED) : "";
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction: coachInstructions(data !== undefined) + (lastCall ? LAST_CALL : ""),
+        system_instruction: coachInstructions(data !== undefined) + lastCallNote,
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
         // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
-        ...(data && !lastCall && { tools: COACH_TOOLS }),
+        ...(data && !lastCall && { tools: coachTools(data) }),
         generation_config: {
-          // The limit is a cap on the cost of one call. It includes the thinking.
-          max_output_tokens: 1024,
+          // The limit is a cap on the cost of one call. It includes the thinking. An answer is much shorter,
+          // but a whole new plan is one long tool request.
+          max_output_tokens: 2048,
           thinking_level: "minimal",
         },
       },
@@ -176,7 +184,7 @@ async function runLoop(
   }
   // Gemini sometimes asks for a tool even in the last call, which has none. If a proposal was saved, now or
   // before, the user has something to decide on, so say that and do not show an error.
-  if (toolCalls.some((call) => call.name === PROPOSAL_TOOL && !call.isError)) {
+  if (toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError)) {
     return { text: PROPOSAL_ONLY, cut: false, toolCalls, modelCalls: MAX_MODEL_CALLS, usage };
   }
   const asked = toolCalls.map((call) => call.name + (call.isError ? " (refused)" : "")).join(", ");

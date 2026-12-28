@@ -81,3 +81,24 @@ export interface PlanProposal {
   reason: string;
   createdAt: string;
 }
+
+// An exercise in a whole new plan that the coach proposes.
+export interface ProposedExercise {
+  exerciseId: string;
+  exerciseName: string;
+  equipment: Equipment;
+  sets: PlannedSetInput[];
+  // As in NewExercise.
+  weightIsEstimate: boolean;
+  // Only when the planned sets are harder than what the user did lately: the sets of the best recent
+  // workout, so that the card can warn and show them. Otherwise null.
+  heavierThan: PlannedSetInput[] | null;
+}
+
+// A whole new plan that the coach proposes. It becomes a plan only when the user approves it.
+export interface ProposedPlan {
+  name: string;
+  days: { name: string; exercises: ProposedExercise[] }[];
+  // The coach's explanation.
+  reason: string;
+}
