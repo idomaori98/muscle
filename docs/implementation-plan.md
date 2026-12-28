@@ -52,9 +52,15 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
    browser with Gemini and a temporary database. Not checked: a question on the
    live site, and a real phone, above all how the box moves with the keyboard.
 5. Proposing a whole new plan (see "Decisions for a whole new plan"):
-   - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English. Not pushed.
-     The owner paused here.
-   - Next: 5b saving it in `plan_proposals`, with approve and reject. 5c the card on the Coach screen.
+   - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English. The code is
+     pushed, but the live site does not offer the tool, because `server/src/coach-data.ts` has no `newPlans`. **The owner paused
+     here;** wait for a go-ahead before 5b.
+   - 5b (next) saving it in `plan_proposals`, with approve and reject. Test the migration on a temporary database and show it to the
+     owner, who approves running it on the real one separately. Proposed by Claude, not
+     agreed yet: at most one waiting new plan for a user. The live code joins `plans`, so it does not see a row with
+     no `plan_id`, and the migration can run before the deploy.
+   - 5c the card on the Coach screen, with both warnings (an estimated weight, and one that is too heavy, with the sets in
+     `heavierThan`) and a link to the plan after the approval.
 6. Questions from guests, after the open question is decided.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -95,7 +101,9 @@ again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain
 of the last two also in Hebrew, and both "raise my bench press" (must propose) and "should I raise my
 bench press?" (must not). Also "how much protein do I need?" with `--empty-profile`, and "let's replace the first exercise" with no
 other exercise named. Ask each in several wordings and more than once: the first check of the profile used one Hebrew wording,
-and another one failed on the live site. The free tier allows 15 model calls a minute, so ask at most about six
+and another one failed on the live site. For a conversation, use `coach:ask -- --chat`: a short follow-up ("and pull-ups?"), a proposal and then a
+correction of it, and a new plan with details missing, then "replace the squat with the leg press" and "remove the face pull".
+The free tier allows 15 model calls a minute, so ask at most about six
 at once and wait a minute between groups. Only `coach:ask` uses made-up data: a question from the
 app, also on the local dev server, sends the user's real plans and workouts to Google.
 
@@ -123,10 +131,17 @@ Known and not yet done:
 - A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
+- The owner has not reported trying the chat on the live site or on a phone.
+- Asked on the live site to build a whole plan, the coach says that it cannot. In a test it named its internal tool in that
+  answer. It ends when 5b connects the tool.
+- The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
+  also get it.
+- The coach does not always say what else it changed when it corrects a new plan.
 - Asked to "raise my bench press" in a test on 2026-12-28, the coach once proposed less than the plan had (90 kg instead of 92.5).
   The card shows both numbers. Not tried again.
 - Weak points of the coach's answers, seen in tests: asked "how am I progressing?" it mostly gives
-  advice and hardly describes the progress; some Hebrew answers have garbled words, also on the live site; it once counted a
+  advice and hardly describes the progress; some Hebrew answers have garbled words, also on the live site, and once Arabic letters
+  inside a word; it sometimes reads data that the question does not need, which costs a call; it once counted a
   workout from exactly 7 days ago as in the last 7 days (seen again on
   2026-12-27, although the tool gives the right count).
 - Two approvals at the same moment were tested only on a database with one connection, so the row locks
@@ -562,7 +577,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
   everything, and over a summary, which costs more calls and can be wrong. The coach forgets the start of a long conversation.
 - **Only the text is sent,** without the old results of the tools, so the coach reads the plans and workouts again and does
   not rely on old data. The cost is sometimes another model call.
-
 - **The screen (approved 2026-12-28):** bubbles, a box fixed above the navigation, "New chat" at the top, the proposal card under
   the last answer, and the note about Google by the box. Chosen by Claude: "New chat" asks for a confirmation.
 - **Chosen by Claude:** if saving fails, the user still gets the answer, which was already paid for; and an answer that arrives
@@ -578,7 +592,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   approve without looking.
 - **It is corrected in the conversation, before the approval.** The coach sends a whole corrected plan, which replaces the
   waiting one. Chosen over correcting only after the approval. The cost: it may change something else too.
-- **It is saved in `plan_proposals`,** with an empty `plan_id` and a column for the plan. Chosen over a table of its own, which would
+- **It is saved in `plan_proposals`,** with an empty `plan_id`, a column for the plan, and a check that a row is of one kind only. Chosen over a table of its own, which would
   double the code of approving and rejecting.
 - **A weight that is too heavy gets a warning on the card.** In all the first tests the coach planned a bench press of 90 kg for 3 sets of
   5 or 6, while the made-up user last did 5, 4 and 3 reps with it, and another wording did not help. Chosen over refusing the
@@ -598,6 +612,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 Not decided yet:
 
 - **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
+
+- **Old conversations** are kept for ever, and the user cannot see or delete them. Not yet raised with the owner.
 
 Also look again at the rules that exist only because the user could not reply: choosing an exercise without asking, and
 the confirmation on the card. Both are unchanged so far.
@@ -636,6 +652,9 @@ before any code.
 - **Separate test database:** there is one database for development and production, so
   migrations must be backward compatible (see `data-model.md`). Whether to add a second
   one is not decided.
+- **Supabase's public roles (proposal):** `anon` and `authenticated` cannot read or write rows in any table (checked on
+  2026-12-28), so the Data API exposes nothing. They still have `TRUNCATE`, which the Data API does not offer. Removing it
+  is an extra protection, not urgent.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
 - **Phase B:** the Gemini embedding model (B5),

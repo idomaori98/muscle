@@ -2,7 +2,7 @@
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
 > (A1), logging a workout (A2), history with charts (A3), accounts with a
-> profile (A5), guest mode, and a coach that answers one question, also from the user's plans, logged workouts and profile (B1, B2). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. The other flows below are still plans.
+> profile (A5), guest mode, and a chat with a coach that answers also from the user's plans, logged workouts and profile (B1 to B3). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. The other flows below are still plans.
 
 ## Purpose
 
@@ -45,7 +45,8 @@ explain in depth in an interview.
    A workout never changes the plan itself.
 4. History (built): a list of past workouts, the sets of each one, deleting one, and a chart
    per exercise over time.
-5. Chat with the agent. It acts only when the user writes to it, for example "my shoulder hurts, swap the exercise". The agent
+5. Chat with the agent (built, except for building a whole plan). There is one current conversation, and "New chat" starts
+   another. It acts only when the user writes to it, for example "my shoulder hurts, swap the exercise". The agent
    can also review the current plan against the user's history and data and suggest
    changes, or build a whole plan from the library's exercises. Both are proposals: the
    plan changes only after the user approves.

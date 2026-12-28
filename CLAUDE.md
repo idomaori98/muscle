@@ -14,7 +14,7 @@ profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
 first call to the model, with a Coach screen and a daily limit on questions, done and live. B2 (tools) is
 done too: the coach reads the user's workouts, plans and profile, and proposes new sets, and
-replacing, adding and removing exercises, that the user approves. B3 (chat) is in progress, on the same model: the conversation is built, and proposing a whole new plan and questions from guests are next. The next steps, the
+replacing, adding and removing exercises, that the user approves. B3 (chat) is in progress, on the same model: the conversation is live, a tool that proposes a whole new plan works only from the terminal, and saving that plan, its card and questions from guests are next. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 

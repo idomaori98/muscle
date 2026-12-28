@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built, except for proposing a whole new plan and questions from guests. Everything after B3 is not built.
+> The conversation (B3) is built and live, except for proposing a whole new plan (only from the terminal so far) and questions from guests. Everything after B3 is not built.
 
 ## Purpose
 
@@ -88,7 +88,7 @@ goes on from there:
 
 One question makes at most 4 calls. The last one is sent with no tools, and says so in the instructions.
 If nothing was proposed, the instructions of that call also say so, because the model once ran out of calls and still
-answered that it had changed the plan. Forbidding them with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
+answered that it had changed the plan. Forbidding tools with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
 even with no tools. Then, if a proposal was already saved, the server answers with a fixed sentence that points to the card; if not,
 the user gets an error, and the log says which tools were asked for. It also has one time limit for
 everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
