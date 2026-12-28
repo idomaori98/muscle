@@ -2,7 +2,7 @@ import { type CoachReply, coachQuestionSchema } from "@training/shared";
 import { Router } from "express";
 import { askCoach, explainCoachError } from "../coach.js";
 import { coachDataFor } from "../coach-data.js";
-import { countQuestion } from "../coach-usage-store.js";
+import { countQuestion, giveBackQuestion } from "../coach-usage-store.js";
 import { getCurrentUserId } from "../current-user.js";
 
 export const coachRouter = Router();
@@ -18,10 +18,12 @@ coachRouter.post("/ask", async (req, res) => {
 
   const userId = getCurrentUserId(req);
 
-  // Counted before the model is called, and not given back if the call fails. Counting after
+  // Counted before the model is called, and given back if there is no answer. Counting only after
   // it would let many questions sent at once all pass the limit.
+  let day: string | null;
   try {
-    if (!(await countQuestion(userId))) {
+    day = await countQuestion(userId);
+    if (!day) {
       res.status(429).json({ error: "Daily question limit reached" });
       return;
     }
@@ -46,6 +48,13 @@ coachRouter.post("/ask", async (req, res) => {
     // 503 and not 500: our server is fine, the service behind it did not answer. All the
     // reasons (no key, over the limit, too slow) look the same to the user.
     console.error("Asking the coach failed:", explainCoachError(error));
+    // Before the reply, because Vercel may stop the function right after it. If this fails too, the
+    // question stays counted, and the user still gets the normal error.
+    try {
+      await giveBackQuestion(userId, day);
+    } catch (giveBackError) {
+      console.error("Giving back a coach question failed:", giveBackError);
+    }
     res.status(503).json({ error: "The coach is not available" });
   }
 });

@@ -113,7 +113,8 @@ exercise.
 
 **`coach_usage`** (`user_id`, `day`, `questions`), migration 0010: how many questions a user asked the coach on one UTC day, for the daily limit. The user and the day
 together are the primary key, so two questions sent at once update the same row and cannot create
-two counters. A new day is a new row, so nothing is reset at midnight. The questions themselves are
+two counters. A new day is a new row, so nothing is reset at midnight. A question with no answer is taken back, and
+a counter that would reach 0 is deleted, because the table allows only numbers above 0. The questions themselves are
 not stored. Rows are deleted with their user.
 
 ## Plan proposals

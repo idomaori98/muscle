@@ -69,7 +69,7 @@ made-up `JWT_SECRET` and a temporary database, and sign a test cookie with that 
 The route counts the question in the database first, so it needs PGlite (see "Testing writes")
 with a user row whose id is in the cookie; `@electric-sql/pglite-socket` lets the server connect to
 it. With an empty `GEMINI_API_KEY` it answers `503` and
-still counts, which checks the limit without calling the model. For a check in the browser, run Vite on
+gives the question back, so to check the limit set the counter to 20 in that database first. For a check in the browser, run Vite on
 another port with `/api` forwarded to that server, sign up there and add a made-up plan. After a change to the instructions, ask the fixed questions
 again with `coach:ask`: technique, one in Hebrew, one that needs user data, pain, off topic,
 "ignore your instructions", a plateau, "how was my week?" and "how much did I squat last time?", each
@@ -95,7 +95,7 @@ Known and not yet done:
   other exercise named, got no answer. The live error was not seen, but the same failure was reproduced later: the
   model asked for a tool in the last call too. The coach now chooses the exercise itself, and a proposal that
   was saved is never hidden by an error. The next day it replaced an ab exercise with a chest press: fixed by checking
-  the muscle in the server (2026-12-28). And the daily limit was really reached, because failed questions count too.
+  the muscle in the server (2026-12-28). And the daily limit was really reached, because failed questions counted too (they are given back since 2026-12-28).
 - An approved proposal cannot be undone, only fixed by hand in the plan editor.
 - A proposal takes 3 model calls, 5 to 8 seconds. When the free tier's limit was reached, one took 24. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
@@ -417,8 +417,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
   only they and a few friends use the app.
 - **No limit for the whole app,** for the same reason. The gap: someone who opens many accounts
   gets 20 questions with each. Revisit it if the link is shared more widely.
-- **A question is counted before the model is called,** and is not given back if the call fails, so
-  many questions sent at once cannot pass the limit.
+- **A question is counted before the model is called,** so many questions sent at once cannot pass the limit.
+  Since 2026-12-28 it is given back if there is no answer (the owner, after failed questions used up the
+  day's limit). The cost: failed questions also call the model, and nothing limits their number.
 - **The user sees a message only when the limit is reached,** and the question stays in the box.
   The day changes at midnight UTC (2 or 3 at night in Israel).
 

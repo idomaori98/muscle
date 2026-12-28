@@ -262,7 +262,8 @@ API change would need two commits).
   (`server/src/coach-usage-store.ts`). After `DAILY_QUESTION_LIMIT` (in `shared/src/coach.ts`)
   questions in one UTC day it answers `429` and does not call the model. The check and the count are
   one SQL statement, so questions sent at once cannot pass the limit. If counting fails the answer
-  is `500`, also without calling the model.
+  is `500`, also without calling the model. If the coach gives no answer (`503`), `giveBackQuestion` takes the
+  question back before the reply is sent, because Vercel may stop the function after it.
 - Weights are converted between `numeric` strings and numbers only in `server/src/weights.ts`.
 - `requireUser` (`server/src/current-user.ts`) runs before every router except `/health`,
   `/auth` and `/exercises` (a shared catalog with no user data), and answers `401` without a valid login cookie. It is placed once in `index.ts`, so a
