@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-28: A0 to A3, A5 and B1 to B3 are done and live. B4 is next. Update the progress column as milestones finish.
+> Status as of 2026-12-28: A0 to A3, A5 and B1 to B3 are done and live. B4 is in progress. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -62,7 +62,14 @@ B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" a
 6. Questions from guests: dropped (the owner, 2026-12-28, see "Decisions for guest mode"). The coach needs a login, and the
    login screen says so to a guest who taps the Coach tab.
 
-B3 is done. Next is B4, memory (not started). First give the owner options, and write no code before the decisions.
+B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
+
+1. The `remember` tool with the server's checks, only in the terminal, measured with `coach:memory`. Done (2026-12-28).
+   The last run on all the messages got 33 of 34 right, and two had no answer. After a fix, those three
+   were right too, but the full list was not run again. A new plan still fits in the 4 calls when there are also facts to save.
+2. (next) A table for the facts, and saving them for real.
+3. "Saved to memory" under the answer, with Undo, and the note on the Coach screen about what is sent to Google.
+4. The memory screen, with delete. Where it goes is not decided: Account or Coach.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -176,7 +183,7 @@ Known and not yet done:
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
-| B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
+| B4 | Memory: the agent saves facts, and a memory screen with delete | in progress: the tool works in the terminal only |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
@@ -611,6 +618,25 @@ editor was never checked; `PUT` itself was checked with `curl`.
   points to the card and not an error. Before that, the question went back to the box next to a saved plan, and sending it
   again would pay for the same plan twice. The question is counted in the daily limit.
 - **Chosen by Claude:** at most 2,048 output tokens for a model call instead of 1,024, because a plan is one long request.
+
+## Decisions for the memory (B4, the owner, 2026-12-28)
+
+- **The coach saves facts by itself.** Chosen over a card to approve each fact, and over saving only when asked. It is the one
+  exception to the rule that the agent never changes data. Plans still need an approval.
+- **What is saved:** what the user said about themselves, that will still be true in a month, and that would change a later
+  answer. Five kinds: injury, equipment, schedule, goal, preference.
+- **What is not:** how the user is today, what the app already has (workouts, plans, profile), general questions, other
+  people, and the coach's own guesses. So "rejected machines twice", an example from planning, is not saved.
+- **The model quotes the user, and the server looks for the quote in the new message.** It stops made-up facts, and
+  a deleted fact from coming back out of an earlier message. It does not prove that the model understood.
+- **A changed fact replaces the old one,** and one that is over is deleted, also by the coach itself.
+- **The user sees every change under the answer, with Undo.** This is what makes saving with no approval acceptable.
+- **At most 30 facts.** When it is full a new one is refused, and nothing old is deleted silently.
+- **A tool in the conversation,** and not a separate call after every answer. It costs a call only when there is something to
+  save, and the free tier allows 15 a minute. The cost: the model may miss a fact. A separate call is the next option if it
+  misses too many.
+- **All the facts are sent with every question,** because the model must see them to avoid saving one twice.
+- **Privacy:** injuries are saved too, and sent to Google with every question. The free tier may use them to improve its products.
 
 ## Open questions for B2
 

@@ -16,6 +16,7 @@ import {
   requiresWeight,
 } from "@training/shared";
 import { z } from "zod";
+import { checkMemoryRequest, type Memory, MEMORY_TOOL, type MemoryKind, type MemoryStore, memoryTool } from "./coach-memory.js";
 import type { NamedPlan } from "./plan-store.js";
 import type { NewProposal } from "./proposal-store.js";
 import { type ExerciseSeed, exerciseSeeds } from "./seed/exercises.js";
@@ -44,6 +45,9 @@ export interface CoachData {
     // The one that waits now, so that the coach can correct it.
     getWaiting(): Promise<ProposedPlan | null>;
   };
+  // What the coach remembers about the user. Without it the coach has no memory. Only the terminal scripts
+  // have one so far.
+  memory?: MemoryStore;
 }
 
 // Everything returned to the model is paid for as input, so a long result is cut.
@@ -276,7 +280,21 @@ const newPlanTool = {
 };
 
 // Everything the model is offered.
-export const coachTools = [...TOOLS, newPlanTool];
+export const coachTools = (hasMemory: boolean) => [
+  ...TOOLS,
+  newPlanTool,
+  ...(hasMemory ? [memoryTool] : []),
+];
+
+// What a tool may need to know about the question itself.
+export interface QuestionContext {
+  // The user's new message.
+  question: string;
+  // The memory as the model was shown it, in the same order.
+  memories: Memory[];
+  // See checkMemoryRequest.
+  refusedKinds: Set<MemoryKind>;
+}
 
 export interface ToolResult {
   // JSON text, for the model to read.
@@ -290,6 +308,7 @@ export async function runCoachTool(
   name: string,
   args: Record<string, unknown>,
   data: CoachData,
+  context: QuestionContext,
 ): Promise<ToolResult> {
   switch (name) {
     case "get_exercise_history":
@@ -304,6 +323,8 @@ export async function runCoachTool(
       return proposePlanChange(args, data);
     case NEW_PLAN_TOOL:
       return proposeNewPlan(args, data);
+    case MEMORY_TOOL:
+      return remember(args, data, context);
     default:
       return failure(`Unknown tool: ${name}`);
   }
@@ -405,6 +426,26 @@ async function readProfile(data: CoachData): Promise<ToolResult> {
     ...((bodyWeight === null || heightCm === null || experience === null) && {
       note: "If a missing field would have helped, also with estimating a weight, tell the user which one, and that they can fill it in on the Account screen.",
     }),
+  });
+}
+
+async function remember(
+  args: Record<string, unknown>,
+  data: CoachData,
+  { question, memories, refusedKinds }: QuestionContext,
+): Promise<ToolResult> {
+  if (!data.memory) return failure(`Unknown tool: ${MEMORY_TOOL}`);
+  const checked = checkMemoryRequest(args, question, memories, refusedKinds);
+  if ("error" in checked) return failure(checked.error);
+  const { changes, refused } = checked;
+  if (changes.saved.length + changes.forgottenIds.length === 0) {
+    return failure(refused.map(({ fact, reason }) => `"${fact}": ${reason}`).join(". "));
+  }
+  await data.memory.apply(changes);
+  return success({
+    saved: changes.saved.map(({ fact }) => fact),
+    forgotten: changes.forgottenIds.length,
+    ...(refused.length > 0 && { refused }),
   });
 }
 

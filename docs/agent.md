@@ -5,13 +5,13 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. Everything after B3 is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. Memory (B4) works only in the terminal so far. Everything after B4 is not built.
 
 ## Purpose
 
 The AI coach helps the user progress when asked. It answers questions about workouts, proposes
 plan changes, builds plans in conversation and handles cases that need judgment. It never
-changes data on its own.
+changes data on its own, except for its own memory.
 
 ## When the agent acts
 
@@ -38,7 +38,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 | Concept | Role in the app | Examples |
 |---|---|---|
 | Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change`, `propose_new_plan` |
-| Memory | Personal facts the agent saves between conversations. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells", "rejected machines twice" |
+| Memory | Lasting personal facts that the user said and the agent saves by itself. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells" |
 | RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
@@ -145,9 +145,28 @@ against a clock of ours, and starts no new call after the time is over.
     to say so. A bodyweight exercise is skipped when the body weight is missing.
   - To correct a plan that waits for approval, the model gets it from `get_plans` (`waitingNewPlan`) and sends all of it again. The
     server compares the two and returns the differences, because the model may change more than it was asked to.
+- **`remember`** saves, replaces and deletes facts in the coach's memory (`server/src/coach-memory.ts`). See "Memory" below.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.
+
+## Memory
+
+So far only the terminal scripts have a memory, kept while they run. On the live site `CoachData` has none, so the model is not
+offered the tool.
+
+- **Reading:** all the facts are in the instructions of every call, numbered and with the date they were said, next to today's
+  date. There is no tool for reading them, because the model must see them to know what is new.
+- **Writing:** the model calls `remember` in the same loop as the other tools. What is worth saving is the model's
+  judgment, by the rules in the tool's description. The server checks what code can check: the kind is one of five, the quoted
+  words are in the user's new message, the fact is not there already, the number of a replaced fact exists, and there are at most 30.
+- **After a refused quote,** no fact of the same kind is saved in that question. The model once sent a refused fact again, with
+  other words that were in the message.
+- **A reminder right after the message:** the model saved facts when asked to, but missed those that came inside a
+  question: 7 of the 11 messages that should change the memory. A note from the app, sent next to the user's message, fixed it. The same note in the instructions, far from the
+  message, worked about half the time.
+- **Measuring:** `npm run coach:memory` sends fixed messages in Hebrew and English, about half of which should save nothing,
+  and compares what was saved. Some of them (`new-…`) were not used to improve the wording.
 
 ## Constraints
 

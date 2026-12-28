@@ -185,10 +185,11 @@ features:
 
   - id: agent-memory
     name: Agent Memory
-    description: Personal facts saved by the agent, with a screen to delete them.
-    status: planned
+    description: Lasting personal facts that the coach saves by itself, with undo and a screen to delete them. So far only in the terminal.
+    status: in_progress
     phase: B4
-    related_docs: [docs/agent.md]
+    related_docs: [docs/agent.md, docs/implementation-plan.md]
+    source_files: [server/src/coach-memory.ts, server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/check-coach-memory.ts, server/src/scripts/made-up-user.ts, server/src/scripts/ask-coach.ts]
     dependencies: [agent-chat]
 
   - id: rag-knowledge-docs

@@ -1,7 +1,8 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import type { CoachTurn } from "@training/shared";
-import { type CoachData, coachTools, PROPOSAL_TOOLS, runCoachTool } from "./coach-tools.js";
+import { describeMemories, type Memory, MEMORY_REMINDER } from "./coach-memory.js";
+import { type CoachData, coachTools, PROPOSAL_TOOLS, type QuestionContext, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
 export const COACH_MODEL = "gemini-3.5-flash-lite";
@@ -43,6 +44,8 @@ const PROPOSAL_ONLY = "I prepared a proposal for you. Check it below, and approv
 // remembers nothing between calls, so every word here costs a little each time.
 export const coachInstructions = (
   hasData: boolean,
+  // What the coach remembers, or nothing when it has no memory.
+  memories?: Memory[],
 ) => `You are the coach in Muscle, a strength-training app for experienced lifters.
 
 - Answer questions about strength training: exercises, technique, programming, recovery and nutrition for training. For anything else, say in one sentence that you only help with training.
@@ -51,7 +54,7 @@ export const coachInstructions = (
 - ${hasData ? WITH_DATA : WITHOUT_DATA}
 - ${CONVERSATION}
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
-- If you are not sure, say so.`;
+- If you are not sure, say so.${memories ? `\n- ${describeMemories(memories)}` : ""}`;
 
 // What the model gets from an earlier turn.
 export type EarlierTurn = Pick<CoachTurn, "question" | "answer">;
@@ -125,6 +128,9 @@ async function runLoop(
   deadline: number,
   progress: Progress,
 ): Promise<CoachAnswer> {
+  // Read once, so the numbers of the facts stay the same through the whole question.
+  const memories = await data?.memory?.list();
+  const context: QuestionContext = { question, memories: memories ?? [], refusedKinds: new Set() };
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
   // From earlier turns only the text: the results of their tools are long, and may be out of date.
   const steps: Interactions.Step[] = [
@@ -132,7 +138,13 @@ async function runLoop(
       { type: "user_input", content: [{ type: "text", text: turn.question }] },
       { type: "model_output", content: [{ type: "text", text: turn.answer }] },
     ]),
-    { type: "user_input", content: [{ type: "text", text: question }] },
+    {
+      type: "user_input",
+      content: [
+        { type: "text", text: question },
+        ...(memories ? [{ type: "text" as const, text: MEMORY_REMINDER }] : []),
+      ],
+    },
   ];
   const { toolCalls, usage } = progress;
 
@@ -147,14 +159,14 @@ async function runLoop(
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction: coachInstructions(data !== undefined) + lastCallNote,
+        system_instruction: coachInstructions(data !== undefined, memories) + lastCallNote,
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
         // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
-        ...(data && !lastCall && { tools: coachTools }),
+        ...(data && !lastCall && { tools: coachTools(memories !== undefined) }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking. An answer is much shorter,
           // but a whole new plan is one long tool request.
@@ -184,7 +196,7 @@ async function runLoop(
     // thinking. Then one result for each request, matched by the request's id.
     steps.push(...newSteps);
     for (const { id, name, arguments: args } of requests) {
-      const result = await runCoachTool(name, args, data);
+      const result = await runCoachTool(name, args, data, context);
       toolCalls.push({ name, args, result: result.text, isError: result.isError });
       steps.push({
         type: "function_result",
