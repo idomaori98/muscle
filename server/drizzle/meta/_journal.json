@@ -92,6 +92,13 @@
       "when": 1798477398548,
       "tag": "0012_coach_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798480610191,
+      "tag": "0013_new_plan_proposals",
+      "breakpoints": true
     }
   ]
 }

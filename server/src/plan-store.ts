@@ -78,17 +78,21 @@ async function insertDays(tx: Tx, userId: string, planId: string, input: PlanInp
 
 // Saves a plan with all its days and exercises, or nothing: one transaction.
 export async function createPlan(userId: string, input: PlanInput): Promise<Plan> {
-  const planId = randomUUID();
-
-  await db.transaction(async (tx) => {
-    await tx.insert(plans).values({ id: planId, userId, name: input.name });
-    await insertDays(tx, userId, planId, input);
-  });
+  const planId = await db.transaction((tx) => insertPlan(tx, userId, input));
 
   // Read it back so the response is exactly what GET returns (with the new ids).
   const created = await getPlan(userId, planId);
   if (!created) throw new Error("Plan vanished right after it was created");
   return created;
+}
+
+// The writing itself, inside a transaction the caller opened, so that approving a new plan can create it
+// and close the proposal together. Returns the new plan's id.
+export async function insertPlan(tx: Tx, userId: string, input: PlanInput): Promise<string> {
+  const planId = randomUUID();
+  await tx.insert(plans).values({ id: planId, userId, name: input.name });
+  await insertDays(tx, userId, planId, input);
+  return planId;
 }
 
 // Replaces a plan's name, days and exercises with `input`, in one transaction: if any

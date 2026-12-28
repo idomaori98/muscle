@@ -71,7 +71,7 @@ export type PlanChange =
   | RemoveDayChange
   | RemovePlanChange;
 
-// A proposal that waits for the user (GET /proposals).
+// A proposal to change a plan, that waits for the user (GET /proposals).
 export interface PlanProposal {
   id: string;
   planId: string;
@@ -101,4 +101,11 @@ export interface ProposedPlan {
   days: { name: string; exercises: ProposedExercise[] }[];
   // The coach's explanation.
   reason: string;
+}
+
+// A new plan that waits for the user (GET /proposals). There is at most one.
+export interface NewPlanProposal {
+  id: string;
+  plan: ProposedPlan;
+  createdAt: string;
 }

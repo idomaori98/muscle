@@ -1,4 +1,4 @@
-import type { Equipment, Experience, Muscle, PlanChange } from "@training/shared";
+import type { Equipment, Experience, Muscle, PlanChange, ProposedPlan } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
   boolean,
@@ -215,8 +215,8 @@ export const coachUsage = pgTable(
 // `outdated`: the plan was edited after the proposal was made, or a newer proposal replaced it.
 export type ProposalStatus = "pending" | "approved" | "rejected" | "outdated";
 
-// A change to a plan that the coach proposed. A row here changes nothing by itself: the plan is
-// written only when the user approves. Decided proposals stay, as a history of what was refused.
+// What the coach proposed: changes to a plan, or a whole new plan. A row here changes nothing by itself: the
+// plan is written only when the user approves. Decided proposals stay, as a history of what was refused.
 export const planProposals = pgTable(
   "plan_proposals",
   {
@@ -224,16 +224,18 @@ export const planProposals = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    // A proposal means nothing without its plan, so it is deleted with it.
-    planId: uuid("plan_id")
-      .notNull()
-      .references(() => plans.id, { onDelete: "cascade" }),
+    // A proposal means nothing without its plan, so it is deleted with it. For a new plan it is empty until
+    // the approval, and then it is the plan that was created.
+    planId: uuid("plan_id").references(() => plans.id, { onDelete: "cascade" }),
     // The plan's `updated_at` when the proposal was made. If the plan has another one by the time of
     // the approval, it was edited since, and the proposal may point to a day or exercise that moved.
-    planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }).notNull(),
+    // Empty for a new plan.
+    planUpdatedAt: timestamp("plan_updated_at", { withTimezone: true }),
     // JSON and not rows, unlike `planned_sets`: it is written once, always read whole, and each kind
     // of change has its own shape. The database cannot check it, so the server does.
-    changes: jsonb("changes").$type<PlanChange[]>().notNull(),
+    changes: jsonb("changes").$type<PlanChange[]>(),
+    // The whole new plan, instead of changes. JSON for the same reasons.
+    newPlan: jsonb("new_plan").$type<Omit<ProposedPlan, "reason">>(),
     // Why, in the coach's words. Kept because the answer itself is not saved.
     reason: text("reason").notNull(),
     status: text("status").$type<ProposalStatus>().notNull().default("pending"),
@@ -250,9 +252,20 @@ export const planProposals = pgTable(
       "plan_proposals_decided_at_matches_status",
       sql`(${t.status} = 'pending') = (${t.decidedAt} is null)`,
     ),
+    // A row is of one kind only: changes to a plan that exists, or a new plan.
+    check(
+      "plan_proposals_one_kind",
+      sql`(${t.changes} is not null and ${t.planId} is not null and ${t.planUpdatedAt} is not null and ${t.newPlan} is null)
+        or (${t.newPlan} is not null and ${t.changes} is null and ${t.planUpdatedAt} is null and (${t.planId} is not null) = (${t.status} = 'approved'))`,
+    ),
     // At most one waiting proposal for a plan. The index covers only the pending rows, so any
     // number of decided ones can stay.
     uniqueIndex("plan_proposals_one_pending").on(t.planId).where(sql`${t.status} = 'pending'`),
+    // At most one waiting new plan for a user. The index above does not cover it, because its plan_id is
+    // empty, and empty values are never equal.
+    uniqueIndex("plan_proposals_one_pending_new_plan")
+      .on(t.userId)
+      .where(sql`${t.status} = 'pending' and ${t.newPlan} is not null`),
   ],
 );
 

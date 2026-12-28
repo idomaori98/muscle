@@ -53,13 +53,12 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
    live site, and a real phone, above all how the box moves with the keyboard.
 5. Proposing a whole new plan (see "Decisions for a whole new plan"):
    - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English. The code is
-     pushed, but the live site does not offer the tool, because `server/src/coach-data.ts` has no `newPlans`. **The owner paused
-     here;** wait for a go-ahead before 5b.
-   - 5b (next) saving it in `plan_proposals`, with approve and reject. Test the migration on a temporary database and show it to the
-     owner, who approves running it on the real one separately. Proposed by Claude, not
-     agreed yet: at most one waiting new plan for a user. The live code joins `plans`, so it does not see a row with
-     no `plan_id`, and the migration can run before the deploy.
-   - 5c the card on the Coach screen, with both warnings (an estimated weight, and one that is too heavy, with the sets in
+     pushed, but the live site does not offer the tool, because `server/src/coach-data.ts` has no `newPlans`.
+   - 5b saving it in `plan_proposals` (migration 0013), with approve and reject. Done (2026-12-28): checked on a
+     temporary database, then the migration was applied to the real one. The code is not pushed yet. The code that is live
+     was checked on a migrated database too, and ignores a waiting new plan.
+   - 5c (next) connecting the tool in `server/src/coach-data.ts`, together with the card, so the coach never points to a card that
+     does not exist. The card is on the Coach screen, with both warnings (an estimated weight, and one that is too heavy, with the sets in
      `heavierThan`) and a link to the plan after the approval.
 6. Questions from guests, after the open question is decided.
 
@@ -133,7 +132,7 @@ Known and not yet done:
   question that takes close to 30 seconds was never tested.
 - The owner has not reported trying the chat on the live site or on a phone.
 - Asked on the live site to build a whole plan, the coach says that it cannot. In a test it named its internal tool in that
-  answer. It ends when 5b connects the tool.
+  answer. It ends when 5c connects the tool.
 - The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
   also get it.
 - The coach does not always say what else it changed when it corrects a new plan.
@@ -145,7 +144,7 @@ Known and not yet done:
   workout from exactly 7 days ago as in the last 7 days (seen again on
   2026-12-27, although the tool gives the right count).
 - Two approvals at the same moment were tested only on a database with one connection, so the row locks
-  were never really tested.
+  were never really tested. The same is true for two new plans saved at once.
 - The notice about a new version was checked with two local builds. On the live site it can first appear
   at the next deploy, and never on a real phone yet.
 - An expired login while asking the coach moves to the login screen, and the question is lost.
@@ -594,6 +593,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
   waiting one. Chosen over correcting only after the approval. The cost: it may change something else too.
 - **It is saved in `plan_proposals`,** with an empty `plan_id`, a column for the plan, and a check that a row is of one kind only. Chosen over a table of its own, which would
   double the code of approving and rejecting.
+- **At most one waiting new plan for a user** (proposed by Claude, approved with 5b). It follows from the
+  correction above: a corrected plan replaces the waiting one. A unique index enforces it.
+- **Chosen by Claude:** after the approval, the row's `plan_id` is the plan that was created. So a repeated approval, such as after a
+  lost reply, returns the same plan and does not create another.
 - **A weight that is too heavy gets a warning on the card.** In all the first tests the coach planned a bench press of 90 kg for 3 sets of
   5 or 6, while the made-up user last did 5, 4 and 3 reps with it, and another wording did not help. Chosen over refusing the
   plan, which costs one of the 4 model calls and can end with no plan at all.

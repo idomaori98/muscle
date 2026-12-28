@@ -262,10 +262,12 @@ API change would need two commits).
   `POST /coach/conversation/end` ("New chat") ends it (`204`, also when there is none). There is no conversation id in the
   API: it is always the current one of the logged-in user. If a new chat starts while an answer is on its way, that
   answer is saved in the old conversation.
-- `GET /proposals` returns the coach's plan changes that wait for the user, and
-  `POST /proposals/:id/approve` or `/reject` decides on one (`204`). The client sends only the id, never
+- `GET /proposals` returns `{ proposals, newPlan }`: the coach's plan changes that wait for the user, and the whole new plan
+  that waits, or null (the client does not show it yet).
+  `POST /proposals/:id/approve` or `/reject` decides on one (`204`, or `200` with `{ planId }` when a new plan was created). The client sends only the id, never
   the changes, so what is written is exactly what the server checked and saved. Approving writes the plan
-  and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses.
+  and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses,
+  or `insertPlan` for a new plan, which `POST /plans` also uses.
   A proposal that removes everything deletes the plan with `deletePlan`, and the proposal goes with it.
   Repeating the same decision is `204` again and writes nothing (`404` if the plan was deleted). `409` means that the plan was edited after
   the proposal (which then becomes `outdated`) or that the proposal was already decided otherwise. The plan

@@ -133,7 +133,8 @@ against a clock of ours, and starts no new call after the time is over.
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
-- **`propose_new_plan`** proposes a whole new plan. So far only the terminal script offers it (`newPlans` in `CoachData`).
+- **`propose_new_plan`** proposes a whole new plan. So far only the terminal script offers it (`newPlans` in `CoachData`),
+    until the Coach screen has a card for it. Saving it, approving and rejecting are built, in `plan_proposals` like a change.
   - The coach first asks, in one message, for what is missing: days a week, goal and equipment. It reads the rest itself.
   - Each exercise has one weight and one number of reps for all its sets, because a list of sets would almost double the
     request. The server turns it into sets.

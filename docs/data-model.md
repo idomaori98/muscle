@@ -119,14 +119,18 @@ not stored. Rows are deleted with their user.
 
 ## Plan proposals
 
-**`plan_proposals`** (`user_id`, `plan_id`, `plan_updated_at`, `changes`, `reason`, `status`,
-`created_at`, `decided_at`), migration 0011: plan changes that the coach proposed.
+**`plan_proposals`** (`user_id`, `plan_id`, `plan_updated_at`, `changes`, `new_plan`, `reason`, `status`,
+`created_at`, `decided_at`), migrations 0011 and 0013: plan changes, or a whole new plan, that the coach proposed.
 `server/src/proposal-store.ts` writes it, and the plan too when the user approves.
 
 - A row changes nothing by itself. The plan is written only when the user approves.
+- A row is of one kind only, which the database checks: `changes` with `plan_id` and `plan_updated_at`, or `new_plan` without
+  them. `plan_id` of a new plan is empty until the approval, and then it is the plan that was created, so repeating the
+  approval finds it and does not create another.
 - `status` is `pending`, `approved`, `rejected` or `outdated` (the plan was edited since, or a newer
   proposal replaced it). `decided_at` is empty exactly while it is pending, which the database checks.
-- A plan has at most one pending proposal: a unique index that covers only the pending rows.
+- A plan has at most one pending proposal: a unique index that covers only the pending rows. Another one allows a user
+  at most one pending new plan, because the first does not compare rows with an empty `plan_id`.
 - `plan_updated_at` is the plan's `updated_at` when the proposal was made. Saving a plan gives its days
   and exercises new ids, so a proposal for a plan that was edited since must not be applied. Compare
   the two as JavaScript dates: Postgres keeps microseconds, which a JavaScript date loses.
@@ -134,6 +138,8 @@ not stored. Rows are deleted with their user.
   has its own shape (`PlanChange` in `shared/src/proposal.ts`): new sets, with the sets before and after, or a
   replaced or added exercise, with the new exercise and its sets, or a removed exercise, and the day or plan
   deleted because of it. The cost is that the server, and not the database, must check it.
+- `new_plan` is JSON for the same reason (`ProposedPlan` in `shared/src/proposal.ts`). It also holds what the user must see
+  before deciding, such as the warnings about weights, which are not copied to the plan.
 - `reason` is kept because the coach's answer is not saved. Decided proposals stay as history, and are
   deleted with their plan or user.
 
