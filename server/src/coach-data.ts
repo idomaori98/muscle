@@ -5,7 +5,7 @@ import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
 import { getNamedPlans } from "./plan-store.js";
 import { getProfile } from "./profile-store.js";
-import { createProposal } from "./proposal-store.js";
+import { createNewPlanProposal, createProposal, getWaitingNewPlan } from "./proposal-store.js";
 import { exercises } from "./schema.js";
 import { getExerciseHistory, getRecentWorkouts } from "./workout-store.js";
 
@@ -23,6 +23,10 @@ export function coachDataFor(userId: string): CoachData {
       return profile;
     },
     saveProposal: (proposal) => createProposal(userId, proposal),
+    newPlans: {
+      save: (plan) => createNewPlanProposal(userId, plan),
+      getWaiting: async () => (await getWaitingNewPlan(userId))?.plan ?? null,
+    },
   };
 }
 

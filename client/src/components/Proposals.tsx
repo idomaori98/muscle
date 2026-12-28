@@ -2,18 +2,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AddChange,
   PlanChange,
-  PlannedSetInput,
   PlanProposal,
   ReplaceChange,
   SetsChange,
 } from "@training/shared";
-import { decideProposal, fetchProposals } from "../api.ts";
-import { proposalsKey } from "../lib/proposals.ts";
+import { Link } from "react-router";
+import { type Decision, decideProposal, fetchProposals, type WaitingProposals } from "../api.ts";
+import { describeSet, proposalsKey } from "../lib/proposals.ts";
+import ProposalCard from "./ProposalCard.tsx";
+import ProposedPlanDays from "./ProposedPlanDays.tsx";
 import styles from "./Proposals.module.css";
 import screen from "./Screen.module.css";
 
-// The plan changes that the coach proposed and the user did not decide on yet. They come from the
-// server and not from the coach's answer, so they are still here after leaving the screen.
+// What the coach proposed and the user did not decide on yet: a whole new plan, and changes to plans. They
+// come from the server and not from the coach's answer, so they are still here after leaving the screen.
 function Proposals() {
   const queryClient = useQueryClient();
   const { data, isError, refetch } = useQuery({
@@ -25,12 +27,18 @@ function Proposals() {
   const decide = useMutation({
     // By default a mutation waits silently while offline. An approval should not run later.
     networkMode: "always",
-    mutationFn: ({ proposal, decision }: { proposal: PlanProposal; decision: "approve" | "reject" }) =>
-      decideProposal(proposal.id, decision),
-    onSuccess: (_result, { proposal: { id } }) => {
+    // `done` is what to say when it succeeds.
+    mutationFn: ({ id, decision }: { id: string; decision: Decision; done: string }) =>
+      decideProposal(id, decision),
+    onSuccess: (_result, { id }) => {
       // Whatever the answer was, this one does not wait any more.
-      queryClient.setQueryData<PlanProposal[]>(proposalsKey, (old) =>
-        old?.filter((proposal) => proposal.id !== id),
+      queryClient.setQueryData<WaitingProposals>(
+        proposalsKey,
+        (old) =>
+          old && {
+            proposals: old.proposals.filter((proposal) => proposal.id !== id),
+            newPlan: old.newPlan?.id === id ? null : old.newPlan,
+          },
       );
       // Any cached copy of the plan is out of date now.
       queryClient.removeQueries({ queryKey: ["plan"] });
@@ -38,28 +46,68 @@ function Proposals() {
     },
   });
 
-  function approve(proposal: PlanProposal) {
+  // The mutation is shared, so an error or "saving" belongs to the card that was tapped.
+  function stateOf(id: string) {
+    const mine = decide.variables?.id === id;
+    return {
+      saving: decide.isPending && mine ? decide.variables.decision : null,
+      disabled: decide.isPending,
+      failed: decide.isError && mine,
+    };
+  }
+
+  function decideOnChange(proposal: PlanProposal, decision: Decision) {
+    const { id } = proposal;
+    if (decision === "reject") {
+      decide.mutate({ id, decision, done: "Rejected. Your plan stays as it was." });
+      return;
+    }
     // Asked again only when more than exercises is deleted. An approval cannot be undone.
     const deleted = describeDeleted(proposal);
     if (deleted && !window.confirm(`Delete ${deleted}? This cannot be undone.`)) return;
-    decide.mutate({ proposal, decision: "approve" });
+    const done = deletesPlan(proposal)
+      ? "Approved. The plan is deleted."
+      : "Approved. Your plan is updated.";
+    decide.mutate({ id, decision, done });
   }
 
+  const newPlan = data?.newPlan;
   return (
     <>
-      {data?.map((proposal) => {
-        // The mutation is shared, so an error or "saving" belongs to the card that was tapped.
-        const mine = decide.variables?.proposal.id === proposal.id;
-        const saving = decide.isPending && mine;
+      {newPlan && (
+        <ProposalCard
+          title={
+            <>
+              New plan: <bdi>{newPlan.plan.name}</bdi>
+            </>
+          }
+          reason={newPlan.plan.reason}
+          {...stateOf(newPlan.id)}
+          onDecide={(decision) =>
+            decide.mutate({
+              id: newPlan.id,
+              decision,
+              done:
+                decision === "approve"
+                  ? "Approved. The plan is in your plans."
+                  : "Rejected. No plan was created.",
+            })
+          }
+        >
+          <ProposedPlanDays plan={newPlan.plan} />
+        </ProposalCard>
+      )}
+
+      {data?.proposals.map((proposal) => {
         const deleted = describeDeleted(proposal);
         return (
-          <section key={proposal.id} className={styles.card}>
-            <h2 className={styles.title}>Proposed change to {proposal.planName}</h2>
-            {proposal.reason && (
-              <p dir="auto" className={screen.muted}>
-                {proposal.reason}
-              </p>
-            )}
+          <ProposalCard
+            key={proposal.id}
+            title={`Proposed change to ${proposal.planName}`}
+            reason={proposal.reason}
+            {...stateOf(proposal.id)}
+            onDecide={(decision) => decideOnChange(proposal, decision)}
+          >
             {/* The list never changes, so the index is a safe key. */}
             {proposal.changes.map((change, index) => (
               <Change key={index} change={change} />
@@ -69,31 +117,7 @@ function Proposals() {
                 No exercises are left there, so approving also deletes {deleted}. Past workouts are kept.
               </p>
             )}
-
-            {decide.isError && mine && (
-              <p role="alert" className={styles.error}>
-                Could not save your decision. Check your connection and try again.
-              </p>
-            )}
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.reject}
-                disabled={decide.isPending}
-                onClick={() => decide.mutate({ proposal, decision: "reject" })}
-              >
-                {saving && decide.variables.decision === "reject" ? "Rejecting…" : "Reject"}
-              </button>
-              <button
-                type="button"
-                className={styles.approve}
-                disabled={decide.isPending}
-                onClick={() => approve(proposal)}
-              >
-                {saving && decide.variables.decision === "approve" ? "Approving…" : "Approve"}
-              </button>
-            </div>
-          </section>
+          </ProposalCard>
         );
       })}
 
@@ -101,17 +125,21 @@ function Proposals() {
       <p role="status" className={styles.result}>
         {decide.isSuccess &&
           (decide.data === "out-of-date"
-            ? "This proposal is out of date, so nothing was done now. Ask the coach again if you still want the change."
-            : decide.variables.decision === "approve"
-              ? deletesPlan(decide.variables.proposal)
-                ? "Approved. The plan is deleted."
-                : "Approved. Your plan is updated."
-              : "Rejected. Your plan stays as it was.")}
+            ? "This proposal is out of date, so nothing was done now. Ask the coach again if you still want it."
+            : decide.variables.done)}
+        {decide.isSuccess && decide.data !== "out-of-date" && decide.data.createdPlanId && (
+          <>
+            {" "}
+            <Link to={`/plans/${decide.data.createdPlanId}`} className={styles.link}>
+              Open the plan
+            </Link>
+          </>
+        )}
       </p>
 
       {isError && !data && (
         <div>
-          <p>Could not check for proposed changes.</p>
+          <p>Could not check for proposals.</p>
           <button type="button" className={styles.retry} onClick={() => refetch()}>
             Retry
           </button>
@@ -173,8 +201,9 @@ function ChangedSets({ change }: { change: SetsChange }) {
       </thead>
       <tbody>
         {Array.from({ length: rows }, (_, index) => {
-          const before = describeSet(change.before[index]);
-          const after = describeSet(change.after[index]);
+          const [setBefore, setAfter] = [change.before[index], change.after[index]];
+          const before = setBefore && describeSet(setBefore);
+          const after = setAfter && describeSet(setAfter);
           return (
             <tr key={index}>
               <th scope="row">{index + 1}</th>
@@ -231,13 +260,6 @@ function NewExercise({ change }: { change: ReplaceChange | AddChange }) {
       )}
     </>
   );
-}
-
-// "80 kg × 5", or "8 reps" with no added weight.
-function describeSet(set: PlannedSetInput | undefined) {
-  if (!set) return undefined;
-  if (set.weight) return `${set.weight} kg × ${set.reps}`;
-  return `${set.reps} ${set.reps === 1 ? "rep" : "reps"}`;
 }
 
 export default Proposals;

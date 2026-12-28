@@ -6,6 +6,7 @@ import type {
   ExerciseSession,
   LastSets,
   LoginInput,
+  NewPlanProposal,
   Plan,
   PlanInput,
   PlanProposal,
@@ -266,23 +267,31 @@ export async function endConversation(): Promise<void> {
   }
 }
 
-// The coach's plan changes that wait for the user, newest first.
-export async function fetchProposals(): Promise<PlanProposal[]> {
+// What the coach proposed and waits for the user.
+export interface WaitingProposals {
+  // Changes to plans, newest first.
+  proposals: PlanProposal[];
+  // A whole new plan.
+  newPlan: NewPlanProposal | null;
+}
+
+export async function fetchProposals(): Promise<WaitingProposals> {
   const res = await fetch(`${apiUrl}/proposals`);
   if (!res.ok) {
     throw requestError(res);
   }
-  const data: { proposals: PlanProposal[] } = await res.json();
-  return data.proposals;
+  return await res.json();
 }
 
-// Approves or rejects a proposal. Only its id is sent: the server has the changes. One that no
+export type Decision = "approve" | "reject";
+
+// Approves or rejects a proposal. Only its id is sent: the server has the changes or the plan. One that no
 // longer fits (409: the plan was edited, or it was decided on another device) or is gone (404) is an
 // expected answer that the screen explains.
 export async function decideProposal(
   id: string,
-  decision: "approve" | "reject",
-): Promise<"done" | "out-of-date"> {
+  decision: Decision,
+): Promise<{ createdPlanId: string | null } | "out-of-date"> {
   const res = await fetch(`${apiUrl}/proposals/${id}/${decision}`, {
     method: "POST",
     signal: AbortSignal.timeout(20_000),
@@ -291,5 +300,8 @@ export async function decideProposal(
   if (!res.ok) {
     throw requestError(res);
   }
-  return "done";
+  // Only approving a new plan has a body. Everything else is 204, with nothing to read.
+  if (res.status === 204) return { createdPlanId: null };
+  const { planId }: { planId: string } = await res.json();
+  return { createdPlanId: planId };
 }

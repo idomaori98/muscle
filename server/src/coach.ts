@@ -36,7 +36,7 @@ const LAST_CALL =
 const NOTHING_PROPOSED =
   "\n- Nothing in the user's plans was changed or proposed for this message. Never claim that it was. If the user asked for a change, apologize in your own words and suggest asking again.";
 
-// The answer when the model saved a proposal but wrote nothing about it.
+// The answer when a proposal was saved but the model wrote nothing about it, or not in time.
 const PROPOSAL_ONLY = "I prepared a proposal for you. Check it below, and approve or reject it.";
 
 // The standing instructions. They are sent again with every call, because the model
@@ -67,6 +67,11 @@ export interface CoachAnswer {
   usage: { input: number; output: number; thinking: number };
 }
 
+type Progress = Pick<CoachAnswer, "toolCalls" | "modelCalls" | "usage">;
+
+const hasProposed = ({ toolCalls }: Progress) =>
+  toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError);
+
 // One question, one answer. With `data` the model may read it with tools before it answers;
 // without it there are no tools. `earlier` holds the conversation so far, oldest first. It throws when there is no answer (no key, no connection, over
 // the limit, refused), and the caller decides what the user sees.
@@ -86,6 +91,8 @@ export async function askCoach(
   // The SDK waits before it retries (over the limit, Gemini busy), and its own time limit does not
   // stop that wait. So the answer races against a clock of ours, and the first to finish wins.
   let timer: NodeJS.Timeout | undefined;
+  // Filled by the loop as it goes, so that it is known here also when the loop does not finish.
+  const progress: Progress = { toolCalls: [], modelCalls: 0, usage: { input: 0, output: 0, thinking: 0 } };
   const timeUp = new Promise<never>((_, reject) => {
     timer = setTimeout(
       () => reject(new Error(`No answer in ${TIME_LIMIT_MS / 1000} seconds.`)),
@@ -94,9 +101,15 @@ export async function askCoach(
   });
   try {
     return await Promise.race([
-      runLoop(new GoogleGenAI({ apiKey }), question, data, earlier, deadline),
+      runLoop(new GoogleGenAI({ apiKey }), question, data, earlier, deadline, progress),
       timeUp,
     ]);
+  } catch (error) {
+    // If a proposal was saved, the user has something to decide on, so say that and do not show an error.
+    // Asking again would only pay for the same proposal once more.
+    if (!hasProposed(progress)) throw error;
+    console.error("The coach proposed but did not answer:", explainCoachError(error));
+    return { text: PROPOSAL_ONLY, cut: false, ...progress };
   } finally {
     clearTimeout(timer);
   }
@@ -110,6 +123,7 @@ async function runLoop(
   data: CoachData | undefined,
   earlier: EarlierTurn[],
   deadline: number,
+  progress: Progress,
 ): Promise<CoachAnswer> {
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
   // From earlier turns only the text: the results of their tools are long, and may be out of date.
@@ -120,17 +134,16 @@ async function runLoop(
     ]),
     { type: "user_input", content: [{ type: "text", text: question }] },
   ];
-  const toolCalls: CoachAnswer["toolCalls"] = [];
-  const usage = { input: 0, output: 0, thinking: 0 };
+  const { toolCalls, usage } = progress;
 
   for (let modelCalls = 1; modelCalls <= MAX_MODEL_CALLS; modelCalls++) {
     // The user already got an error, so do not pay for another call.
     const timeLeft = deadline - Date.now();
     if (timeLeft <= 0) throw new Error("The time for the question is over.");
+    progress.modelCalls = modelCalls;
 
     const lastCall = data !== undefined && modelCalls === MAX_MODEL_CALLS;
-    const proposed = toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError);
-    const lastCallNote = lastCall ? LAST_CALL + (proposed ? "" : NOTHING_PROPOSED) : "";
+    const lastCallNote = lastCall ? LAST_CALL + (hasProposed(progress) ? "" : NOTHING_PROPOSED) : "";
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
@@ -141,7 +154,7 @@ async function runLoop(
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
         // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
-        ...(data && !lastCall && { tools: coachTools(data) }),
+        ...(data && !lastCall && { tools: coachTools }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking. An answer is much shorter,
           // but a whole new plan is one long tool request.
@@ -182,11 +195,7 @@ async function runLoop(
       });
     }
   }
-  // Gemini sometimes asks for a tool even in the last call, which has none. If a proposal was saved, now or
-  // before, the user has something to decide on, so say that and do not show an error.
-  if (toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError)) {
-    return { text: PROPOSAL_ONLY, cut: false, toolCalls, modelCalls: MAX_MODEL_CALLS, usage };
-  }
+  // Gemini sometimes asks for a tool even in the last call, which has none.
   const asked = toolCalls.map((call) => call.name + (call.isError ? " (refused)" : "")).join(", ");
   throw new Error(`The model gave no answer in ${MAX_MODEL_CALLS} calls. It asked for: ${asked}`);
 }

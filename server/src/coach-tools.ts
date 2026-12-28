@@ -37,8 +37,8 @@ export interface CoachData {
   // Saves changes that wait for the user's approval. It never changes the plan. Null means that the
   // plan is gone.
   saveProposal(proposal: NewProposal): Promise<{ replacedEarlier: boolean } | null>;
-  // Whole new plans. Without it the coach has no tool to propose one.
-  newPlans?: {
+  // Whole new plans.
+  newPlans: {
     // Saves a new plan that waits for the user's approval, instead of an earlier one that still waits.
     save(plan: ProposedPlan): Promise<{ replacedEarlier: boolean }>;
     // The one that waits now, so that the coach can correct it.
@@ -275,8 +275,8 @@ const newPlanTool = {
   },
 };
 
-// The tools that fit what the caller can do.
-export const coachTools = (data: CoachData) => (data.newPlans ? [...TOOLS, newPlanTool] : TOOLS);
+// Everything the model is offered.
+export const coachTools = [...TOOLS, newPlanTool];
 
 export interface ToolResult {
   // JSON text, for the model to read.
@@ -376,7 +376,7 @@ async function readPlans(data: CoachData): Promise<ToolResult> {
       })),
     })),
   }));
-  const waiting = await data.newPlans?.getWaiting();
+  const waiting = await data.newPlans.getWaiting();
   // The total tells the model when some plans were cut.
   return success({
     totalPlans: all.length,
@@ -629,7 +629,6 @@ const newPlanArgs = z.object({
 
 // Checks a whole new plan and saves it for the user to decide.
 async function proposeNewPlan(args: Record<string, unknown>, data: CoachData): Promise<ToolResult> {
-  if (!data.newPlans) return failure(`Unknown tool: ${NEW_PLAN_TOOL}`);
   const parsed = newPlanArgs.safeParse(args);
   if (!parsed.success) return failure(`Invalid request. ${z.prettifyError(parsed.error)}`);
   const { equipment, name, days, reason } = parsed.data;

@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, except for proposing a whole new plan (only from the terminal so far) and questions from guests. Everything after B3 is not built.
+> The conversation (B3) is built and live, with proposing a whole new plan, except for questions from guests. Everything after B3 is not built.
 
 ## Purpose
 
@@ -89,9 +89,9 @@ goes on from there:
 One question makes at most 4 calls. The last one is sent with no tools, and says so in the instructions.
 If nothing was proposed, the instructions of that call also say so, because the model once ran out of calls and still
 answered that it had changed the plan. Forbidding tools with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
-even with no tools. Then, if a proposal was already saved, the server answers with a fixed sentence that points to the card; if not,
-the user gets an error, and the log says which tools were asked for. It also has one time limit for
-everything, 30 seconds. The SDK's own limit does not stop its wait before a retry, so the loop races
+even with no tools. It also has one time limit for everything, 30 seconds. When there is no answer, for this or any other reason,
+but a proposal was already saved, the server answers with a fixed sentence that points to the card. If nothing was saved, the
+user gets an error. The log has the reason. The SDK's own limit does not stop its wait before a retry, so the loop races
 against a clock of ours, and starts no new call after the time is over.
 
 - **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
@@ -133,8 +133,8 @@ against a clock of ours, and starts no new call after the time is over.
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
-- **`propose_new_plan`** proposes a whole new plan. So far only the terminal script offers it (`newPlans` in `CoachData`),
-    until the Coach screen has a card for it. Saving it, approving and rejecting are built, in `plan_proposals` like a change.
+- **`propose_new_plan`** proposes a whole new plan. It is saved in `plan_proposals`, like a change,
+    and becomes a plan only when the user approves it on the Coach screen. A user has at most one that waits.
   - The coach first asks, in one message, for what is missing: days a week, goal and equipment. It reads the rest itself.
   - Each exercise has one weight and one number of reps for all its sets, because a list of sets would almost double the
     request. The server turns it into sets.

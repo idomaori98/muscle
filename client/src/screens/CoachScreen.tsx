@@ -47,7 +47,7 @@ function CoachScreen() {
       );
     },
     onError: (_error, asked) => giveBack(asked),
-    // The coach may have proposed a change. Also after an error, because the answer can fail after the
+    // The coach may have proposed something. Also after an error, because the answer can fail after the
     // proposal was already saved.
     onSettled: () => queryClient.invalidateQueries({ queryKey: proposalsKey }),
   });
@@ -127,8 +127,8 @@ function CoachScreen() {
       )}
       {conversation.isSuccess && turns.length === 0 && waiting === undefined && (
         <p className={screen.muted}>
-          Ask about training, your progress or your plans. You can also ask for a change to a plan, and
-          approve it here.
+          Ask about training, your progress or your plans. You can also ask for a change to a plan, or
+          for a whole new one, and approve it here.
         </p>
       )}
 

@@ -127,8 +127,10 @@ API change would need two commits).
     are used up. Any other failure is thrown and gets the general message.
   - A line under the box says that the chat, and what it needs from the plans, workouts and profile, go to Google.
     It is always there, because by the time of the answer they were already sent.
-- `Proposals`, under the last answer, shows each plan change that waits for the user (query key `proposals`), set
-  by set, before and after, with Reject and Approve. A replaced exercise is crossed out above the new one, with
+- `Proposals`, under the last answer, shows what waits for the user (query key `proposals`): a whole new plan first, and then
+  each plan change. `ProposalCard` is the frame of both, with the reason, Reject and Approve. `ProposedPlanDays` shows a new plan
+  open, one line for each exercise, with a mark on an estimated weight and a warning under one that may be too heavy. After its
+  approval there is a link to the plan. A change is shown set by set, before and after. A replaced exercise is crossed out above the new one, with
   only the new sets; an added one shows its place in the day, and a removed one is crossed out; a new exercise has a warning when the weight is an estimate. It reads them from the server and not from the
   answer, so they are still there after leaving the screen. `CoachScreen` refreshes them after every
   question, also a failed one, because a proposal can be saved before the answer fails. After a decision
@@ -263,7 +265,7 @@ API change would need two commits).
   API: it is always the current one of the logged-in user. If a new chat starts while an answer is on its way, that
   answer is saved in the old conversation.
 - `GET /proposals` returns `{ proposals, newPlan }`: the coach's plan changes that wait for the user, and the whole new plan
-  that waits, or null (the client does not show it yet).
+  that waits, or null.
   `POST /proposals/:id/approve` or `/reject` decides on one (`204`, or `200` with `{ planId }` when a new plan was created). The client sends only the id, never
   the changes, so what is written is exactly what the server checked and saved. Approving writes the plan
   and closes the proposal in one transaction, with `overwritePlan`, which `PUT /plans/:id` also uses,

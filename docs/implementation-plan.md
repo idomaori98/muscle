@@ -52,15 +52,15 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
    browser with Gemini and a temporary database. Not checked: a question on the
    live site, and a real phone, above all how the box moves with the keyboard.
 5. Proposing a whole new plan (see "Decisions for a whole new plan"):
-   - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English. The code is
-     pushed, but the live site does not offer the tool, because `server/src/coach-data.ts` has no `newPlans`.
+   - 5a the `propose_new_plan` tool, only in `coach:ask`. Done (2026-12-28), tried on made-up data, in Hebrew and English.
    - 5b saving it in `plan_proposals` (migration 0013), with approve and reject. Done (2026-12-28): checked on a
-     temporary database, then the migration was applied to the real one. The code is not pushed yet. The code that is live
-     was checked on a migrated database too, and ignores a waiting new plan.
-   - 5c (next) connecting the tool in `server/src/coach-data.ts`, together with the card, so the coach never points to a card that
-     does not exist. The card is on the Coach screen, with both warnings (an estimated weight, and one that is too heavy, with the sets in
-     `heavierThan`) and a link to the plan after the approval.
-6. Questions from guests, after the open question is decided.
+     temporary database, then the migration was applied to the real one. The server code is live;
+     on the live site only the health checks and the refusal without a login were checked.
+   - 5c the card on the Coach screen, with both warnings (an estimated weight, and one that is too heavy) and a link to the plan
+     after the approval, and connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-28).
+     Checked in a phone-sized browser with Gemini and a temporary database: a new plan, a correction, approving,
+     rejecting, and a change to a plan waiting at the same time. Not checked: the live site and a real phone.
+6. (next) Questions from guests, after the open question is decided.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -131,8 +131,10 @@ Known and not yet done:
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
 - The owner has not reported trying the chat on the live site or on a phone.
-- Asked on the live site to build a whole plan, the coach says that it cannot. In a test it named its internal tool in that
-  answer. It ends when 5c connects the tool.
+- A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
+  the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
+  the fixed English sentence instead of the coach's answer. The limit was not changed.
+- In one test the coach wrote the reason of an English question in Hebrew, after a conversation in Hebrew.
 - The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
   also get it.
 - The coach does not always say what else it changed when it corrects a new plan.
@@ -601,6 +603,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
   5 or 6, while the made-up user last did 5, 4 and 3 reps with it, and another wording did not help. Chosen over refusing the
   plan, which costs one of the 4 model calls and can end with no plan at all.
 - **The tool first, from the terminal,** to see what plans the model builds before the table and the card.
+- **Chosen by Claude:** when a proposal was saved but the answer failed or ran out of time, the user gets the fixed sentence that
+  points to the card and not an error. Before that, the question went back to the box next to a saved plan, and sending it
+  again would pay for the same plan twice. The question is counted in the daily limit.
 - **Chosen by Claude:** at most 2,048 output tokens for a model call instead of 1,024, because a plan is one long request.
 
 ## Open questions for B2
