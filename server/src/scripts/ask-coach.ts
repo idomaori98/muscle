@@ -1,11 +1,19 @@
-// Asks the coach one question from the terminal and shows everything about the call: what was
+// Asks the coach a question, or holds a conversation, from the terminal and shows everything about the call: what was
 // sent, which tools the model asked for, what came back, how many tokens and what they cost. For
 // trying out the instructions and the tools. The plans and workouts are made up: Gemini's free tier may use
 // what it is sent, and this way the answers can be compared between runs.
 // Usage: npm run coach:ask -w @training/server -- "your question"
-// With --empty-profile before the question, the user did not fill in the profile.
+// With --chat and no question, it is a conversation: write a message, read the answer and reply.
+// With --empty-profile, the user did not fill in the profile.
+import { createInterface } from "node:readline/promises";
 import type { ExerciseSession, Profile } from "@training/shared";
-import { askCoach, COACH_MODEL, coachInstructions, explainCoachError } from "../coach.js";
+import {
+  askCoach,
+  COACH_MODEL,
+  type CoachTurn,
+  coachInstructions,
+  explainCoachError,
+} from "../coach.js";
 import type { CoachData } from "../coach-tools.js";
 import type { NamedPlan } from "../plan-store.js";
 import { exerciseSeeds } from "../seed/exercises.js";
@@ -69,8 +77,10 @@ const PLANS: NamedPlan[] = [
   },
 ];
 
+const FLAGS = ["--chat", "--empty-profile"];
 const words = process.argv.slice(2);
-const emptyProfile = words[0] === "--empty-profile";
+const isChat = words.includes("--chat");
+const emptyProfile = words.includes("--empty-profile");
 const PROFILE: Profile = emptyProfile
   ? { bodyWeight: null, heightCm: null, experience: null }
   : { bodyWeight: 82, heightCm: 178, experience: "3_to_5_years" };
@@ -98,19 +108,11 @@ const data: CoachData = {
       .slice(-limit),
 };
 
-const question = words.slice(emptyProfile ? 1 : 0).join(" ").trim();
-
-if (!question) {
-  console.error('Write a question: npm run coach:ask -w @training/server -- "your question"');
-  process.exitCode = 1;
-} else {
-  console.log(`--- Model\n${COACH_MODEL}\n`);
-  console.log(`--- Instructions\n${coachInstructions(true)}\n`);
-  console.log(`--- Question\n${question}\n`);
-
+// Asks one question and prints everything about it. Returns the answer, or null if there was none.
+async function ask(question: string, earlier?: CoachTurn[]): Promise<string | null> {
   const start = performance.now();
   try {
-    const { text, cut, toolCalls, modelCalls, usage } = await askCoach(question, data);
+    const { text, cut, toolCalls, modelCalls, usage } = await askCoach(question, data, earlier);
     const seconds = ((performance.now() - start) / 1000).toFixed(1);
     const cost =
       (usage.input * PRICE.input + (usage.output + usage.thinking) * PRICE.output) / 1_000_000;
@@ -124,8 +126,43 @@ if (!question) {
     console.log(`Tokens: ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
     console.log(`Paid tier: $${cost.toFixed(6)}, or $${(cost * 1000).toFixed(2)} for 1,000 like it`);
     console.log(`Time: ${seconds} s`);
+    return text;
   } catch (error) {
     console.error(`--- No answer\n${explainCoachError(error)}`);
     process.exitCode = 1;
+    return null;
+  }
+}
+
+// A conversation: every line is a message, until an empty line or Ctrl+D. It is kept only in memory.
+async function chat() {
+  const earlier: CoachTurn[] = [];
+  const lines = createInterface({ input: process.stdin, output: process.stdout, prompt: "\nYou: " });
+  lines.prompt();
+  for await (const line of lines) {
+    const question = line.trim();
+    if (!question) break;
+    console.log(`\n--- Question ${earlier.length + 1}\n${question}\n`);
+    const answer = await ask(question, earlier);
+    // A question with no answer is not part of the conversation, and can be asked again.
+    if (answer !== null) earlier.push({ question, answer });
+    lines.prompt();
+  }
+  lines.close();
+}
+
+const question = words.filter((word) => !FLAGS.includes(word)).join(" ").trim();
+
+if (!question && !isChat) {
+  console.error('Write a question: npm run coach:ask -w @training/server -- "your question"');
+  process.exitCode = 1;
+} else {
+  console.log(`--- Model\n${COACH_MODEL}\n`);
+  console.log(`--- Instructions\n${coachInstructions(true, isChat)}\n`);
+  if (isChat) {
+    await chat();
+  } else {
+    console.log(`--- Question\n${question}\n`);
+    await ask(question);
   }
 }

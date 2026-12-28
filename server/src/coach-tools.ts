@@ -147,7 +147,7 @@ export const COACH_TOOLS = [
               userNamedIt: {
                 type: "boolean",
                 description:
-                  "With replaceWith: true only if the user named the new exercise in the question, false if you chose it.",
+                  "With replaceWith: true only if the user named the new exercise, false if you chose it.",
               },
               sets: SETS_PARAMETER,
             },

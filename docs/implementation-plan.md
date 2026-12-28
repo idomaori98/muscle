@@ -40,13 +40,17 @@ daily limit. The owner asked from the live site and got an answer. The reasons a
 the agent" and "Decisions for the daily limit".
 
 B2, tools, is built and live (2026-12-27), with fixes after the owner's first tries (2026-12-28, live).
-Nothing is half built. **Next, the owner chooses** (asked on 2026-12-28, not answered yet):
+**Now: B3, chat.** See "Decisions for the conversation" and "Open questions for B3". The steps:
 
-- **Compare models first (Claude's recommendation):** the same questions, mostly in Hebrew and on made-up data, on
-  `gemini-3.5-flash-lite` and on a stronger model. Compare the Hebrew, the choice of tools, the time, the price and the
-  free tier's limits. Then the owner decides whether to switch. Recommended before B3, because in a chat the user reads much
-  more of the model's text and it has to build a whole plan.
-- **Or start B3, chat,** with a design discussion and not with code: see "Open questions for B3".
+1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Built (2026-12-28). The live
+   endpoint does not use it yet, so there the coach is still told that the user cannot reply.
+2. The tables for conversations and messages.
+3. The endpoints: ask inside a conversation, read the current one, start a new one.
+4. The chat on the Coach screen. Then remove the single-question instruction (`ONE_QUESTION` in `server/src/coach.ts`).
+5. Proposing a whole new plan, and questions from guests, after the open questions are decided.
+
+The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
+owner may move to a paid model later.
 
 The sub-steps of B2 were:
 
@@ -411,7 +415,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
   1,024 output tokens; minimal thinking; a 20-second timeout (replaced in B2); questions of at most 1,000
   characters. The coach is told not to ask questions back, because the user cannot reply in B1.
-  Remove that instruction in B3.
+  Since B3 this holds only for a question outside a conversation.
 - **The Coach screen (approved 2026-12-26):** a fourth tab with a question box and an "Ask" button,
   which says "Thinking…" while waiting. The answer is under the box, with a note that the coach can
   be wrong and does not see the user's workouts (changed in B2). If the model fails, the question stays in the box.
@@ -537,10 +541,20 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude, told to the owner:** a check on opening, on coming back to the app and every 5
   minutes. In the Library the notice covers the search box while scrolled down.
 
+## Decisions for the conversation (B3, the owner, 2026-12-28)
+
+- **Kept in the database.** Chosen over keeping it only on the phone, where it is lost with the browser's data, and
+  where the server would have to trust a history, with the coach's answers, that the client sends.
+- **One current conversation, and a "New chat" button.** Old ones stay in the database and are not shown. Chosen over one
+  endless conversation, which mixes old topics into new ones, and over a list of conversations, which needs another
+  screen and can be added later on the same tables. It also gives conversations an end, which B4 (memory) needs.
+- **The last 10 questions with their answers are sent to the model,** so the cost of a question has a cap. Chosen over sending
+  everything, and over a summary, which costs more calls and can be wrong. The coach forgets the start of a long conversation.
+- **Only the text is sent,** without the old results of the tools, so the coach reads the plans and workouts again and does
+  not rely on old data. The cost is sometimes another model call.
+
 ## Open questions for B2
 
-- **A stronger model:** proposed by Claude, because the Hebrew is sometimes garbled. Whether to compare models, and then whether to
-  switch, is the owner's choice (see "Next steps").
 - **Failed questions have no limit:** they are given back, but they also call the model. Revisit it if Gemini moves to the paid
   tier.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
@@ -548,16 +562,13 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B3
 
-Named to the owner on 2026-12-27, with no options given yet:
+Named to the owner, with no options given yet:
 
-- **Where the conversation is kept:** in the database or only on the phone, and one continuous conversation or several.
-- **How much history is sent to the model:** every call sends it all again, so a long conversation makes each question
-  cost more.
 - **Proposing a whole new plan:** how the card shows it and how it is approved.
 - **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
 
-In B3, also remove from the instructions that the coach must not ask questions back, and look again at the rules that exist
-only because the user cannot reply: choosing an exercise without asking, and the confirmation on the card.
+Also look again at the rules that exist only because the user could not reply: choosing an exercise without asking, and
+the confirmation on the card. Both are unchanged so far.
 
 ## Open questions
 

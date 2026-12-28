@@ -14,7 +14,7 @@ profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
 first call to the model, with a Coach screen and a daily limit on questions, done and live. B2 (tools) is
 done too: the coach reads the user's workouts, plans and profile, and proposes new sets, and
-replacing, adding and removing exercises, that the user approves. B3 (chat) is next, maybe after a comparison of models. The next steps, the
+replacing, adding and removing exercises, that the user approves. B3 (chat) is in progress, on the same model: so far only the terminal script holds a conversation. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
@@ -47,7 +47,7 @@ Run from the repo root (npm workspaces):
 - `npm run db:migrate -w @training/server`: apply migrations to the database in `DATABASE_URL`.
 - `npm run db:seed -w @training/server`: load the exercise library, link its photos from `client/public/exercise-images/`, and create the fixed default user (safe to repeat).
 - `npm run account:set-owner -w @training/server`: set the email and password of the default user, the owner's account (asks for them; the owner runs it, never the assistant). Also resets a forgotten password.
-- `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, on made-up plans and workouts, and see the tools it used, the tokens and the cost. With `--empty-profile` before the question, the made-up user has no profile.
+- `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, on made-up plans and workouts, and see the tools it used, the tokens and the cost. With `--chat` and no question it is a conversation, and with `--empty-profile` the made-up user has no profile.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), `GEMINI_API_KEY` (only the coach needs it), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:

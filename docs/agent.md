@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> A conversation (B3) and everything after it are not built.
+> Of the conversation (B3), only the model side exists, and only the terminal script uses it. Everything after B3 is not built.
 
 ## Purpose
 
@@ -66,9 +66,14 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 `server/src/coach.ts` is the only file that talks to Gemini. It holds the model's name, the
 standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
+In a conversation, the last 10 questions with their answers are sent before the new one, as text only, without the
+results of their tools. This caps the cost, and the coach reads the plans and workouts again instead of relying on old
+numbers. The instructions then let it ask a question back when a detail is missing. Without a conversation, as on the live
+site until the rest of B3 is built, they say that the user cannot reply.
+
 `npm run coach:ask` runs it from the terminal, on made-up plans and workouts, and prints the instructions, the
 tools the model asked for, the answer, the tokens and the cost, to try out a change in the wording. The script does not count toward the daily
-limit, which is checked in the route (see `code-structure.md`).
+limit, which is checked in the route (see `code-structure.md`). With `--chat` it holds a conversation, kept only in memory.
 
 ## Tools and the agent loop
 
@@ -122,7 +127,7 @@ against a clock of ours, and starts no new call after the time is over.
     it from similar exercises and the profile. The server, and not the model, checks whether there is a history, and marks the change
     (`weightIsEstimate`), so the user is always warned.
   - If the user does not say which exercise to replace or add, or in which day, the coach chooses and says what it chose,
-    because until B3 the user cannot answer a question.
+    because on the Coach screen the user cannot answer a question yet.
   - An exercise that the coach chose as a replacement must have the same main muscle as the old one. The server checks it, because the
     model once replaced an ab exercise with a chest press. `get_plans` returns the muscle of each exercise and the library
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.

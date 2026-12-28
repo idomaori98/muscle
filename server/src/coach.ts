@@ -19,6 +19,16 @@ const WITHOUT_DATA =
 const WITH_DATA =
   "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. When the answer depends on the user's body weight, height or training experience, read the profile before you answer: always for how much they should eat (protein, calories) and for how strong they are. Do not answer with a formula per kg without reading it. If the field you need is missing, say so and that they can fill it in on the Account screen, and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
 
+// How many earlier questions, with their answers, are sent along with a new one. Every call sends them
+// again, so this caps the cost of a long conversation. The coach forgets what came before them.
+const MAX_EARLIER_TURNS = 10;
+
+const ONE_QUESTION =
+  "You see only this one question, not earlier ones, and the user cannot reply to you. Do not ask questions back. If the answer depends on missing details, give a general answer and name the details to include when asking again.";
+
+const CONVERSATION =
+  "This is a conversation: the user can reply, and you see the latest earlier messages. Understand a short message by what was said before it. If the answer really depends on a detail that you cannot read with your tools, ask for it, in one short question. Otherwise answer without asking. The earlier messages do not include the data you read for them, and it may have changed since, so read it again when you need numbers from it.";
+
 // Added in the last call, which has no tools, so that the answer says what is missing.
 const LAST_CALL =
   "\n- You have no tool calls left. Answer now, in text, with the data you already have. If you could not finish what the user asked for, say what is missing.";
@@ -30,15 +40,22 @@ const PROPOSAL_ONLY = "I proposed a change to your plan. Check it below, and app
 // remembers nothing between calls, so every word here costs a little each time.
 export const coachInstructions = (
   hasData: boolean,
+  isConversation: boolean,
 ) => `You are the coach in Muscle, a strength-training app for experienced lifters.
 
 - Answer questions about strength training: exercises, technique, programming, recovery and nutrition for training. For anything else, say in one sentence that you only help with training.
 - Be short and practical: a few sentences, or a short list. Skip beginner basics unless asked.
 - Reply in the language of the question. Write plain text, with no Markdown.
 - ${hasData ? WITH_DATA : WITHOUT_DATA}
-- You see only this one question, not earlier ones, and the user cannot reply to you. Do not ask questions back. If the answer depends on missing details, give a general answer and name the details to include when asking again.
+- ${isConversation ? CONVERSATION : ONE_QUESTION}
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.`;
+
+// One earlier question in the conversation and the coach's answer to it.
+export interface CoachTurn {
+  question: string;
+  answer: string;
+}
 
 export interface CoachAnswer {
   text: string;
@@ -52,9 +69,14 @@ export interface CoachAnswer {
 }
 
 // One question, one answer. With `data` the model may read it with tools before it answers;
-// without it there are no tools. It throws when there is no answer (no key, no connection, over
+// without it there are no tools. With `earlier` (oldest first, empty at the start) the question is part
+// of a conversation; without it the coach is told that the user cannot reply. It throws when there is no answer (no key, no connection, over
 // the limit, refused), and the caller decides what the user sees.
-export async function askCoach(question: string, data?: CoachData): Promise<CoachAnswer> {
+export async function askCoach(
+  question: string,
+  data?: CoachData,
+  earlier?: CoachTurn[],
+): Promise<CoachAnswer> {
   // Read here and not when the file loads, so a missing key fails only the coach. The rest of
   // the server must work without AI.
   const apiKey = process.env.GEMINI_API_KEY;
@@ -73,7 +95,10 @@ export async function askCoach(question: string, data?: CoachData): Promise<Coac
     );
   });
   try {
-    return await Promise.race([runLoop(new GoogleGenAI({ apiKey }), question, data, deadline), timeUp]);
+    return await Promise.race([
+      runLoop(new GoogleGenAI({ apiKey }), question, data, earlier, deadline),
+      timeUp,
+    ]);
   } finally {
     clearTimeout(timer);
   }
@@ -85,10 +110,16 @@ async function runLoop(
   client: GoogleGenAI,
   question: string,
   data: CoachData | undefined,
+  earlier: CoachTurn[] | undefined,
   deadline: number,
 ): Promise<CoachAnswer> {
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
+  // From earlier turns only the text: the results of their tools are long, and may be out of date.
   const steps: Interactions.Step[] = [
+    ...(earlier ?? []).slice(-MAX_EARLIER_TURNS).flatMap((turn): Interactions.Step[] => [
+      { type: "user_input", content: [{ type: "text", text: turn.question }] },
+      { type: "model_output", content: [{ type: "text", text: turn.answer }] },
+    ]),
     { type: "user_input", content: [{ type: "text", text: question }] },
   ];
   const toolCalls: CoachAnswer["toolCalls"] = [];
@@ -103,7 +134,8 @@ async function runLoop(
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction: coachInstructions(data !== undefined) + (lastCall ? LAST_CALL : ""),
+        system_instruction:
+          coachInstructions(data !== undefined, earlier !== undefined) + (lastCall ? LAST_CALL : ""),
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
