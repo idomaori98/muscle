@@ -49,7 +49,8 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
 3. The endpoints: ask inside a conversation, read the current one, start a new one. Built (2026-12-28), and checked with
    Gemini and a temporary database. Push it only together with step 4: the old screen shows one answer, while the coach
    would already remember and ask back.
-4. The chat on the Coach screen. Then remove the single-question instruction (`ONE_QUESTION` in `server/src/coach.ts`).
+4. The chat on the Coach screen, and no more single-question instruction. Built (2026-12-28), and checked in a phone-sized
+   browser with Gemini and a temporary database. Not checked: a real phone, above all how the box moves with the keyboard.
 5. Proposing a whole new plan, and questions from guests, after the open questions are decided.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -418,7 +419,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   code, with `store: false`, so Google does not keep the exchange to continue it later; at most
   1,024 output tokens; minimal thinking; a 20-second timeout (replaced in B2); questions of at most 1,000
   characters. The coach is told not to ask questions back, because the user cannot reply in B1.
-  Since B3 this holds only for a question outside a conversation.
+  Removed in B3.
 - **The Coach screen (approved 2026-12-26):** a fourth tab with a question box and an "Ask" button,
   which says "Thinking…" while waiting. The answer is under the box, with a note that the coach can
   be wrong and does not see the user's workouts (changed in B2). If the model fails, the question stays in the box.
@@ -556,6 +557,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Only the text is sent,** without the old results of the tools, so the coach reads the plans and workouts again and does
   not rely on old data. The cost is sometimes another model call.
 
+- **The screen (approved 2026-12-28):** bubbles, a box fixed above the navigation, "New chat" at the top, the proposal card under
+  the last answer, and the note about Google by the box. Chosen by Claude: "New chat" asks for a confirmation.
 - **Chosen by Claude:** if saving fails, the user still gets the answer, which was already paid for; and an answer that arrives
   after "New chat" goes to the old conversation.
 - **Chosen by Claude:** a question and its answer are one row and not two messages, because they are saved

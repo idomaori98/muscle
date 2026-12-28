@@ -114,15 +114,20 @@ API change would need two commits).
   bodyweight exercise reps (and the added weight, if any). `ProgressChart` is the only file that
   imports Recharts and is loaded with `React.lazy`, because the library is about as large as the
   rest of the app. If that download fails, the screen still lists the numbers.
-- The Coach tab (`/coach`, `CoachScreen`) sends one question to `POST /coach/ask` and shows the
-  answer. It is a mutation and not a query, because each call costs money and must run only on a
-  tap. The server saves the question and the answer, but the screen does not show earlier ones yet. The question and the answer use `dir="auto"`, so their first
-  letter decides the direction. The answer is shown as plain text, never as HTML.
-  A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
-  are used up. Any other failure is thrown and gets the general message.
-  A line under the button says that the question, and what it needs from the plans, workouts and profile, go to Google. It is there before the
-  tap, because by the time of the answer they were already sent.
-- `Proposals`, under the answer, shows each plan change that waits for the user (query key `proposals`), set
+- The Coach tab (`/coach`, `CoachScreen`) is a chat. `GET /coach/conversation` fills it, so it is still there after leaving
+  the screen. A question is a mutation and not a query, because each call costs money and must run only on a tap. Its
+  answer is added to the cached conversation and not read again, so it shows even if the server could not save it.
+  - A question that waits for its answer is read from the mutation cache (`useMutationState`), so it also shows after
+    leaving the screen and coming back. If it fails, it returns to the box. The two cache keys
+    (`client/src/lib/conversation.ts`) hold the user's id, because an answer can arrive after another user logged in.
+  - The screen scrolls to the last question and not to the end, so a long answer is read from its start.
+  - "New chat" asks for a confirmation, because old chats are not shown anywhere.
+  - Every message uses `dir="auto"`, so its first letter decides the direction, and is shown as plain text, never as HTML.
+  - A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
+    are used up. Any other failure is thrown and gets the general message.
+  - A line under the box says that the chat, and what it needs from the plans, workouts and profile, go to Google.
+    It is always there, because by the time of the answer they were already sent.
+- `Proposals`, under the last answer, shows each plan change that waits for the user (query key `proposals`), set
   by set, before and after, with Reject and Approve. A replaced exercise is crossed out above the new one, with
   only the new sets; an added one shows its place in the day, and a removed one is crossed out; a new exercise has a warning when the weight is an estimate. It reads them from the server and not from the
   answer, so they are still there after leaving the screen. `CoachScreen` refreshes them after every

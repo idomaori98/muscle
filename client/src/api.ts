@@ -1,5 +1,6 @@
 import type {
   AuthUser,
+  CoachConversation,
   CoachReply,
   Exercise,
   ExerciseSession,
@@ -243,6 +244,26 @@ export async function askCoach(question: string): Promise<CoachResult> {
     throw requestError(res);
   }
   return await res.json();
+}
+
+// The current conversation with the coach, oldest first.
+export async function fetchConversation(): Promise<CoachConversation> {
+  const res = await fetch(`${apiUrl}/coach/conversation`);
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  return await res.json();
+}
+
+// "New chat": the next question starts another conversation.
+export async function endConversation(): Promise<void> {
+  const res = await fetch(`${apiUrl}/coach/conversation/end`, {
+    method: "POST",
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    throw requestError(res);
+  }
 }
 
 // The coach's plan changes that wait for the user, newest first.

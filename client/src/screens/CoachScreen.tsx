@@ -1,109 +1,214 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { coachQuestionSchema, DAILY_QUESTION_LIMIT, MAX_QUESTION_LENGTH } from "@training/shared";
-import { type FormEvent, useState } from "react";
-import { askCoach } from "../api.ts";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type CoachConversation,
+  coachQuestionSchema,
+  DAILY_QUESTION_LIMIT,
+  MAX_QUESTION_LENGTH,
+} from "@training/shared";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { askCoach, endConversation, fetchConversation } from "../api.ts";
 import form from "../components/AuthForm.module.css";
 import Proposals from "../components/Proposals.tsx";
 import screen from "../components/Screen.module.css";
+import { askKeyOf, conversationKeyOf } from "../lib/conversation.ts";
+import { useCurrentUser } from "../lib/current-user.ts";
 import { proposalsKey } from "../lib/proposals.ts";
 import styles from "./CoachScreen.module.css";
 
-// /coach: one question and one answer. Nothing of them is saved, so leaving the screen clears both.
-// Only a plan change that the coach proposed stays, until the user decides.
+// /coach: the current conversation with the coach. The server keeps it, so it is still here after leaving
+// the screen, until the user starts a new chat.
 function CoachScreen() {
   const [question, setQuestion] = useState("");
   const queryClient = useQueryClient();
+  const user = useCurrentUser();
+  const conversationKey = conversationKeyOf(user.id);
+  const askKey = askKeyOf(user.id);
+
+  const conversation = useQuery({ queryKey: conversationKey, queryFn: fetchConversation, retry: 1 });
+  const turns = conversation.data?.turns ?? [];
 
   // A mutation and not a query: every call costs money, so it runs only on a tap, and never
   // again by itself (a query refetches and retries on its own).
   const ask = useMutation({
+    mutationKey: askKey,
     // By default a mutation waits silently while offline. Here the user should see an error.
     networkMode: "always",
     mutationFn: askCoach,
+    // The box is emptied at once, like in any chat.
+    onMutate: () => setQuestion(""),
+    onSuccess: async (result, asked) => {
+      if ("refused" in result) return giveBack(asked);
+      // Stops a refetch that began before the answer was saved, because it would remove the new turn.
+      await queryClient.cancelQueries({ queryKey: conversationKey });
+      // Added here and not read again from the server, so the answer shows even if saving it failed.
+      queryClient.setQueryData<CoachConversation>(
+        conversationKey,
+        (old) => old && { turns: [...old.turns, { id: crypto.randomUUID(), question: asked, ...result }] },
+      );
+    },
+    onError: (_error, asked) => giveBack(asked),
     // The coach may have proposed a change. Also after an error, because the answer can fail after the
     // proposal was already saved.
     onSettled: () => queryClient.invalidateQueries({ queryKey: proposalsKey }),
   });
 
+  // Puts a question with no answer back in the box, before anything written while waiting.
+  function giveBack(asked: string) {
+    setQuestion((written) => (written.trim() ? `${asked}\n${written}` : asked));
+  }
+
+  // The question that waits for an answer. Not from `ask`, which knows only what was sent since the
+  // screen opened, and the user may leave and come back while the coach is thinking.
+  const waiting = useMutationState({
+    filters: { mutationKey: askKey, status: "pending" },
+    select: (mutation) => mutation.state.variables as string,
+  }).at(-1);
+
+  const newChat = useMutation({
+    networkMode: "always",
+    mutationFn: endConversation,
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: conversationKey });
+      queryClient.setQueryData<CoachConversation>(conversationKey, { turns: [] });
+      // Clears the message about an earlier question that failed.
+      ask.reset();
+    },
+  });
+
+  function handleNewChat() {
+    // Asked first, because there is no way back: old chats are saved but not shown.
+    if (window.confirm("Start a new chat? You will not see this one again.")) newChat.mutate();
+  }
+
+  // Moves to the last question when it is sent and when its answer arrives. To the question and not to
+  // the end, so that a long answer is read from its start.
+  const lastQuestion = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    lastQuestion.current?.scrollIntoView();
+  }, [turns.length, waiting]);
+
   // The same schema the server uses, so both agree on what is valid.
   const parsed = coachQuestionSchema.safeParse({ question });
   const tooLong = question.trim().length > MAX_QUESTION_LENGTH;
+  // Not before the conversation is here, so that the user sees what the coach remembers.
+  const canSend =
+    parsed.success && waiting === undefined && !newChat.isPending && conversation.isSuccess;
 
   function handleSubmit(event: FormEvent) {
     // Without this the browser would send the form itself and reload the page.
     event.preventDefault();
-    if (parsed.success && !ask.isPending) ask.mutate(parsed.data.question);
+    if (canSend) ask.mutate(parsed.data.question);
   }
 
   return (
-    <main className={screen.screen}>
-      <h1>Coach</h1>
+    <main className={`${screen.screen} ${styles.chat}`}>
+      <header className={styles.header}>
+        <h1>Coach</h1>
+        {turns.length > 0 && (
+          <button
+            type="button"
+            className={styles.newChat}
+            disabled={waiting !== undefined || newChat.isPending}
+            onClick={handleNewChat}
+          >
+            New chat
+          </button>
+        )}
+      </header>
 
-      <form className={form.form} onSubmit={handleSubmit}>
-        <div className={form.field}>
-          <label htmlFor="question">Your question about training</label>
-          {/* dir="auto": the first letter decides the direction, so Hebrew is right to left. */}
-          <textarea
-            id="question"
-            dir="auto"
-            rows={4}
-            className={`${form.input} ${styles.question}`}
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            aria-invalid={tooLong}
-            aria-describedby={tooLong ? "question-error" : undefined}
-          />
-          {tooLong && (
-            <span id="question-error" className={form.error}>
-              Use at most {MAX_QUESTION_LENGTH} characters (now {question.trim().length}).
-            </span>
-          )}
+      {conversation.isPending && <p className={screen.muted}>Loading…</p>}
+      {conversation.isError && !conversation.data && (
+        <div>
+          <p>Could not load your chat.</p>
+          <button type="button" className={styles.newChat} onClick={() => conversation.refetch()}>
+            Retry
+          </button>
         </div>
-        <button type="submit" className={form.submit} disabled={!parsed.success || ask.isPending}>
-          {ask.isPending ? "Thinking…" : "Ask"}
-        </button>
-        {/* Before the tap and not with the answer, because by then it was already sent. */}
-        <p className={styles.note}>
-          Your question and what it needs from your plans, workouts and profile are sent to Google,
-          which may use them to improve its products.
-        </p>
-      </form>
-
-      {ask.isError && (
-        <p role="alert" className={`${form.error} ${styles.failed}`}>
-          The coach could not answer. Your question is still here, so you can try again in a moment.
+      )}
+      {conversation.isSuccess && turns.length === 0 && waiting === undefined && (
+        <p className={screen.muted}>
+          Ask about training, your progress or your plans. You can also ask for a change to a plan, and
+          approve it here.
         </p>
       )}
 
-      {ask.data && "refused" in ask.data && (
-        <p role="alert" className={`${form.error} ${styles.failed}`}>
-          You've used today's {DAILY_QUESTION_LIMIT} questions. Try again tomorrow.
-        </p>
-      )}
-
-      {/* Always on the page, so a screen reader announces the answer when it arrives. */}
-      <div aria-live="polite">
-        {ask.data && "answer" in ask.data && (
-          <section className={styles.reply}>
-            {/* The question that was sent. The box above may already hold another one. */}
-            <p dir="auto" className={styles.asked}>
-              {ask.variables}
+      {/* A log: a screen reader announces what is added to it. */}
+      <div role="log" className={styles.messages}>
+        {turns.map((turn, index) => (
+          <div key={turn.id} className={styles.turn}>
+            {/* dir="auto": the first letter decides the direction, so Hebrew is right to left. */}
+            <p
+              dir="auto"
+              className={styles.question}
+              ref={waiting === undefined && index === turns.length - 1 ? lastQuestion : undefined}
+            >
+              {turn.question}
             </p>
             <p dir="auto" className={styles.answer}>
-              {ask.data.answer}
+              {turn.answer}
             </p>
-            {ask.data.cut && (
-              <p className={screen.muted}>The answer was too long and stops in the middle.</p>
+            {turn.cut && (
+              <p className={styles.note}>The answer was too long and stops in the middle.</p>
             )}
-            <p className={styles.note}>
-              The coach can be wrong. It can see your plans, logged workouts and profile.
+          </div>
+        ))}
+        {waiting !== undefined && (
+          <div className={styles.turn}>
+            <p dir="auto" className={styles.question} ref={lastQuestion}>
+              {waiting}
             </p>
-          </section>
+            <p className={`${styles.answer} ${screen.muted}`}>Thinking…</p>
+          </div>
         )}
       </div>
 
       {/* The key starts it afresh with each question, so the result of an earlier decision goes away. */}
       <Proposals key={ask.submittedAt} />
+
+      <form className={styles.composer} onSubmit={handleSubmit}>
+        {ask.isError && (
+          <p role="alert" className={form.error}>
+            The coach could not answer. Your question is back in the box, so you can try again in a
+            moment.
+          </p>
+        )}
+        {ask.data && "refused" in ask.data && (
+          <p role="alert" className={form.error}>
+            You've used today's {DAILY_QUESTION_LIMIT} questions. Try again tomorrow.
+          </p>
+        )}
+        {newChat.isError && (
+          <p role="alert" className={form.error}>
+            Could not start a new chat. Check your connection and try again.
+          </p>
+        )}
+        {tooLong && (
+          <p id="question-error" className={form.error}>
+            Use at most {MAX_QUESTION_LENGTH} characters (now {question.trim().length}).
+          </p>
+        )}
+        <div className={styles.box}>
+          <textarea
+            aria-label="Message to the coach"
+            placeholder="Ask the coach"
+            dir="auto"
+            rows={1}
+            className={`${form.input} ${styles.input}`}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            aria-invalid={tooLong}
+            aria-describedby={tooLong ? "question-error" : undefined}
+          />
+          <button type="submit" className={form.submit} disabled={!canSend}>
+            Send
+          </button>
+        </div>
+        {/* Always here and not with the answer, because by then it was already sent. */}
+        <p className={styles.note}>
+          The coach can be wrong. This chat, and what it needs from your plans, workouts and profile, are
+          sent to Google, which may use them to improve its products.
+        </p>
+      </form>
     </main>
   );
 }

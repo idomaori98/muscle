@@ -1,36 +1,103 @@
-.question {
-  /* Taller only: a wider box would break the layout. */
-  resize: vertical;
+/* At least as tall as the window, so the box is at the bottom also in a short chat. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding-top: 0;
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
 
-.failed {
-  margin-top: var(--space-3);
+/* Stays in view while the chat scrolls under it. */
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+  background: var(--color-bg);
 }
 
-.reply {
-  margin-top: var(--space-4);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
+.header h1 {
+  margin: 0;
+}
+
+.newChat {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+}
+
+.newChat:disabled {
+  opacity: 0.6;
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.question,
+.answer {
+  box-sizing: border-box;
+  max-width: 88%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  line-height: 1.5;
+  /* Both are plain text, so their line breaks are the only formatting they have. */
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.asked {
-  margin: 0;
-  color: var(--color-text-muted);
-  white-space: pre-wrap;
+.question {
+  align-self: flex-end;
+  border: 1px solid var(--color-accent);
+  /* Scrolling to a question must not hide it under the header. */
+  scroll-margin-top: 4.5rem;
 }
 
 .answer {
-  margin: var(--space-3) 0;
-  line-height: 1.5;
-  /* The answer is plain text, so its line breaks are the only formatting it has. */
-  white-space: pre-wrap;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Above the navigation bar, and the chat scrolls behind it. */
+.composer {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-2) 0;
+  background: var(--color-bg);
+}
+
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  max-height: 8rem;
+  resize: none;
+  /* Grows with the text. A browser that does not know it keeps one line, which scrolls. */
+  field-sizing: content;
 }
 
 .note {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }

@@ -24,9 +24,6 @@ const WITH_DATA =
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.
 export const MAX_EARLIER_TURNS = 10;
 
-const ONE_QUESTION =
-  "You see only this one question, not earlier ones, and the user cannot reply to you. Do not ask questions back. If the answer depends on missing details, give a general answer and name the details to include when asking again.";
-
 const CONVERSATION =
   "This is a conversation: the user can reply, and you see the latest earlier messages. Understand a short message by what was said before it. If the answer really depends on a detail that you cannot read with your tools, ask for it, in one short question. Otherwise answer without asking. The earlier messages do not include the data you read for them, and it may have changed since, so read it again when you need numbers from it.";
 
@@ -41,14 +38,13 @@ const PROPOSAL_ONLY = "I proposed a change to your plan. Check it below, and app
 // remembers nothing between calls, so every word here costs a little each time.
 export const coachInstructions = (
   hasData: boolean,
-  isConversation: boolean,
 ) => `You are the coach in Muscle, a strength-training app for experienced lifters.
 
 - Answer questions about strength training: exercises, technique, programming, recovery and nutrition for training. For anything else, say in one sentence that you only help with training.
 - Be short and practical: a few sentences, or a short list. Skip beginner basics unless asked.
 - Reply in the language of the question. Write plain text, with no Markdown.
 - ${hasData ? WITH_DATA : WITHOUT_DATA}
-- ${isConversation ? CONVERSATION : ONE_QUESTION}
+- ${CONVERSATION}
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.`;
 
@@ -67,13 +63,12 @@ export interface CoachAnswer {
 }
 
 // One question, one answer. With `data` the model may read it with tools before it answers;
-// without it there are no tools. With `earlier` (oldest first, empty at the start) the question is part
-// of a conversation; without it the coach is told that the user cannot reply. It throws when there is no answer (no key, no connection, over
+// without it there are no tools. `earlier` holds the conversation so far, oldest first. It throws when there is no answer (no key, no connection, over
 // the limit, refused), and the caller decides what the user sees.
 export async function askCoach(
   question: string,
   data?: CoachData,
-  earlier?: EarlierTurn[],
+  earlier: EarlierTurn[] = [],
 ): Promise<CoachAnswer> {
   // Read here and not when the file loads, so a missing key fails only the coach. The rest of
   // the server must work without AI.
@@ -108,13 +103,13 @@ async function runLoop(
   client: GoogleGenAI,
   question: string,
   data: CoachData | undefined,
-  earlier: EarlierTurn[] | undefined,
+  earlier: EarlierTurn[],
   deadline: number,
 ): Promise<CoachAnswer> {
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
   // From earlier turns only the text: the results of their tools are long, and may be out of date.
   const steps: Interactions.Step[] = [
-    ...(earlier ?? []).slice(-MAX_EARLIER_TURNS).flatMap((turn): Interactions.Step[] => [
+    ...earlier.slice(-MAX_EARLIER_TURNS).flatMap((turn): Interactions.Step[] => [
       { type: "user_input", content: [{ type: "text", text: turn.question }] },
       { type: "model_output", content: [{ type: "text", text: turn.answer }] },
     ]),
@@ -132,8 +127,7 @@ async function runLoop(
     const interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction:
-          coachInstructions(data !== undefined, earlier !== undefined) + (lastCall ? LAST_CALL : ""),
+        system_instruction: coachInstructions(data !== undefined) + (lastCall ? LAST_CALL : ""),
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.

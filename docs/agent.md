@@ -1,11 +1,11 @@
 # Agent
 
 > Status: agreed design (2026-12-21, updated 2026-12-28). Built in phase B. So far there
-> is the Coach screen, with one question and one answer (B1, live), and the agent loop
+> is the Coach screen (B1, live), and the agent loop
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes, which the user approves on the Coach screen (B2, live). A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> Of the conversation (B3), the server side is built, and the chat on the screen is not. Everything after B3 is not built.
+> The conversation (B3) is built, except for proposing a whole new plan and questions from guests. Everything after B3 is not built.
 
 ## Purpose
 
@@ -68,8 +68,7 @@ standing instructions and the agent loop: a question in, a text answer and its t
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
 In a conversation, the last 10 questions with their answers are sent before the new one, as text only, without the
 results of their tools. This caps the cost, and the coach reads the plans and workouts again instead of relying on old
-numbers. The instructions then let it ask a question back when a detail is missing. Without a conversation, as in one question from the
-terminal, they say that the user cannot reply.
+numbers. The instructions then let it ask a question back when a detail is missing.
 
 `npm run coach:ask` runs it from the terminal, on made-up plans and workouts, and prints the instructions, the
 tools the model asked for, the answer, the tokens and the cost, to try out a change in the wording. The script does not count toward the daily
@@ -127,7 +126,7 @@ against a clock of ours, and starts no new call after the time is over.
     it from similar exercises and the profile. The server, and not the model, checks whether there is a history, and marks the change
     (`weightIsEstimate`), so the user is always warned.
   - If the user does not say which exercise to replace or add, or in which day, the coach chooses and says what it chose,
-    because on the Coach screen the user cannot answer a question yet.
+    a rule from before the conversation existed, to look at again.
   - An exercise that the coach chose as a replacement must have the same main muscle as the old one. The server checks it, because the
     model once replaced an ab exercise with a chest press. `get_plans` returns the muscle of each exercise and the library
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.

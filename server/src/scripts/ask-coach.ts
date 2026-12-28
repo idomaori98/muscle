@@ -158,7 +158,7 @@ if (!question && !isChat) {
   process.exitCode = 1;
 } else {
   console.log(`--- Model\n${COACH_MODEL}\n`);
-  console.log(`--- Instructions\n${coachInstructions(true, isChat)}\n`);
+  console.log(`--- Instructions\n${coachInstructions(true)}\n`);
   if (isChat) {
     await chat();
   } else {
