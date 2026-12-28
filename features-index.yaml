@@ -176,10 +176,10 @@ features:
   - id: agent-chat
     name: Agent Chat
     description: Free chat with conversation history, including building a plan, reviewing the current plan against the user's history and proposing a whole plan from the library (created on approval).
-    status: in_progress
+    status: implemented
     phase: B3
     related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/coach.ts, server/src/coach-tools.ts, shared/src/proposal.ts, server/src/scripts/ask-coach.ts, server/src/schema.ts, server/drizzle/0012_coach_conversations.sql, server/drizzle/0013_new_plan_proposals.sql, server/src/proposal-store.ts, server/src/plan-store.ts, server/src/routes/proposals.ts, shared/src/coach.ts, server/src/conversation-store.ts, server/src/routes/coach.ts, client/src/api.ts, client/src/lib/conversation.ts, client/src/lib/proposals.ts, client/src/components/Proposals.tsx, client/src/components/ProposalCard.tsx, client/src/components/ProposedPlanDays.tsx, client/src/components/ProposedPlanDays.module.css, server/src/coach-data.ts, client/src/screens/CoachScreen.tsx, client/src/screens/CoachScreen.module.css]
+    source_files: [server/src/coach.ts, server/src/coach-tools.ts, shared/src/proposal.ts, server/src/scripts/ask-coach.ts, server/src/schema.ts, server/drizzle/0012_coach_conversations.sql, server/drizzle/0013_new_plan_proposals.sql, server/src/proposal-store.ts, server/src/plan-store.ts, server/src/routes/proposals.ts, shared/src/coach.ts, server/src/conversation-store.ts, server/src/routes/coach.ts, client/src/api.ts, client/src/lib/conversation.ts, client/src/lib/proposals.ts, client/src/components/Proposals.tsx, client/src/components/ProposalCard.tsx, client/src/components/ProposedPlanDays.tsx, client/src/components/ProposedPlanDays.module.css, server/src/coach-data.ts, client/src/screens/CoachScreen.tsx, client/src/screens/CoachScreen.module.css, client/src/screens/LoginScreen.tsx]
     api_endpoints: ["GET /coach/conversation", "POST /coach/conversation/end", "POST /coach/ask", "GET /proposals", "POST /proposals/:id/approve", "POST /proposals/:id/reject"]
     dependencies: [agent-tools, coach-profile]
 

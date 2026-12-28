@@ -1,7 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-28: A0 to A3, A5, B1 and B2 are done and live. B3 is in progress: the chat and proposing a whole new plan are
-> live, and questions from guests are left. Update the progress column as milestones finish.
+> Status as of 2026-12-28: A0 to A3, A5 and B1 to B3 are done and live. B4 is next. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -40,7 +39,7 @@ daily limit. The owner asked from the live site and got an answer. The reasons a
 the agent" and "Decisions for the daily limit".
 
 B2, tools, is built and live (2026-12-27), with fixes after the owner's first tries (2026-12-28, live).
-**Now: B3, chat.** See "Decisions for the conversation" and "Open questions for B3". The steps:
+B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" and "Open questions for B3". The steps:
 
 1. The coach gets the earlier messages, tried from the terminal with `coach:ask -- --chat`. Done
    (2026-12-28).
@@ -60,8 +59,10 @@ B2, tools, is built and live (2026-12-27), with fixes after the owner's first tr
      after the approval, and connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-28).
      Checked in a phone-sized browser with Gemini and a temporary database: a new plan, a correction, approving,
      rejecting, and a change to a plan waiting at the same time. Not checked: the live site and a real phone.
-6. (next, not started) Questions from guests. First give the owner options for limiting them, with pros, cons and a
-   recommendation (see "Open questions for B3"), and write no code before the decision. It is the last step of B3.
+6. Questions from guests: dropped (the owner, 2026-12-28, see "Decisions for guest mode"). The coach needs a login, and the
+   login screen says so to a guest who taps the Coach tab.
+
+B3 is done. Next is B4, memory (not started). First give the owner options, and write no code before the decisions.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -174,7 +175,7 @@ Known and not yet done:
 | A5 | Sign-up, onboarding profile, per-user data separation | done (2026-12-26) |
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
-| B3 | Chat: conversation history, free requests, building a plan in conversation | in progress: the chat and building a plan are live, questions from guests are left |
+| B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts, and a memory screen with delete | not started |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
@@ -422,16 +423,16 @@ editor was never checked; `PUT` itself was checked with `curl`.
   and the user adds weights and saves, so the weight rule holds and no copy endpoint is needed.
 - **Chosen by Claude, told to the owner:** a logout, or an expired login on the Plans tab, now
   shows the guest's Plans screen and not the login screen.
-- **Later, with the agent (B3):** a guest can ask general questions. A question that needs the
-  user's data gets "log in first", because the server gives a guest's agent no tool that reads
-  user data. Limits on a guest's model calls, which cost money, are not decided.
+- **The coach needs a login (the owner, 2026-12-28).** It replaces the plan that a guest could ask general questions. A guest
+  has no account to count questions by, and every question costs money or uses the free tier's quota. Limits by IP address
+  and one limit for all guests were offered; the owner preferred to ask guests to log in.
 
 ## Decisions for the agent (the owner, 2026-12-26)
 
 - **The agent acts only when asked.** No summary and no proposals after a workout. This drops the
   post-workout summary that B1 was planned around.
 - **B1 is a Coach screen** with one question and one answer. It sees no user data (B2 adds tools)
-  and remembers nothing (B3 adds the conversation). For logged-in users only, until B3.
+  and remembers nothing (B3 adds the conversation). For logged-in users only.
 - **`gemini-3.5-flash-lite`,** the cheap model, enough for a short answer. It is named in one
   place, so B2 can move to a stronger one. `gemini-3.8-flash` was the alternative; its price
   doubles on 2027-01-01. In the first tests an answer cost about $0.0002 on the paid tier.
@@ -622,8 +623,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 Not decided yet:
 
-- **Guests:** general questions for guests were agreed for B3 (see "Decisions for guest mode"). Their limit is not decided.
-  The difficulty: a guest has no account to count questions by, and every question costs money or uses the free tier's quota.
 - **The 30 seconds for a question** may be too short for a new plan when Gemini is slow (see "Known and not yet done"). The
   owner was told, and nothing was proposed yet. The client's own limit (40 seconds) must stay longer than the server's.
 - **Old conversations** are kept for ever, and the user cannot see or delete them. Not yet raised with the owner.

@@ -13,6 +13,7 @@ function LoginScreen() {
       {state?.from === "/workout" && (
         <p role="status">Log in to continue. Your workout is still on this phone.</p>
       )}
+      {state?.from === "/coach" && <p role="status">Log in to talk to the coach.</p>}
       <AuthForm mode="login" />
       <p className={screen.muted}>
         No account yet?{" "}
