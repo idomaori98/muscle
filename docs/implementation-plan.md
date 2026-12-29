@@ -81,8 +81,12 @@ B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
      - The second try for a broken request was added last. It was checked only with made-up replies, because the day's calls were
        used up. **When there are calls again, run `coach:memory -- x3 goal-en`.**
      - Not checked: a question on the live site, and a real phone.
-4. (next) The memory screen, with delete. See "Open questions for B4". Until it exists, a fact from an older chat can
-   be removed only by asking the coach to forget it, because Undo is shown only in the current chat.
+4. The memory screen, with delete, opened from the Coach screen:
+   - 4a the server: `GET /coach/memories` and `DELETE /coach/memories/:id`. Done (2026-12-29).
+     Checked over HTTP on a temporary database: a chain of replaced facts, a repeated delete, another user, a fact that changed since,
+     and a delete at the same moment as an undo.
+   - 4b (next) the screen. Until it exists, a fact from an older chat can be removed only by asking the coach to forget it, because Undo is
+     shown only in the current chat.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -651,6 +655,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **The user sees every change under the answer, with Undo.** This is what makes saving with no approval acceptable.
 - **A fact that the coach replaced or removed is marked and not deleted (2026-12-29),** so that Undo can bring it back. Chosen over
   deleting it and keeping a copy with the conversation. One that the user deletes is really deleted.
+- **The memory screen is its own screen, opened from the Coach screen (the owner, 2026-12-29).** Chosen over Account, because it is next to the
+  place where the facts are saved.
+- **Deleting a fact there also deletes the older ones that it replaced.** Offered by Claude; the owner did not object. They are kept only
+  for Undo, and a user who deletes a fact expects it to be gone.
 - **Chosen by Claude, told to the owner:** the changes are saved in one transaction with the answer, and each fact keeps the question
   that created it and the one that ended it.
 - **At most 30 facts.** When it is full a new one is refused, and nothing old is deleted silently.
@@ -669,8 +677,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B4
 
-- **Where the memory screen goes:** in Account or on the Coach screen. To ask the owner before building it.
-- **Deleting a fact there (proposal):** it should also delete the older facts that it replaced, which are kept only for Undo.
+- **Facts that the coach removed** stay in the database for ever, marked, because Undo needs them. The memory screen does not show them. Whether
+  to really delete them after some time is not decided.
 - **A separate call that looks for facts** after every answer stays the next option, if the model misses too many in real use.
 
 ## Open questions for B3

@@ -8,8 +8,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { MemoryKind } from "@training/shared";
 import { askCoach, type EarlierTurn, explainCoachError } from "../coach.js";
-import type { MemoryKind } from "../coach-memory.js";
 import { madeUpMemory, madeUpUser } from "./made-up-user.js";
 
 interface Case {

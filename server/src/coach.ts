@@ -1,11 +1,10 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
-import type { CoachTurn } from "@training/shared";
+import type { CoachTurn, Memory } from "@training/shared";
 import {
   describeMemories,
   FORGET_TOOL,
   mayAskToRemember,
-  type Memory,
   memoryDecisionTools,
   MEMORY_TOOL,
   type MemoryChanges,

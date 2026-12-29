@@ -7,6 +7,8 @@ import {
   MAX_EXERCISES_PER_DAY,
   MAX_PLAN_DAYS,
   MAX_SETS_PER_PLANNED_EXERCISE,
+  type Memory,
+  type MemoryKind,
   type Muscle,
   type PlanChange,
   type PlannedSetInput,
@@ -19,10 +21,8 @@ import { z } from "zod";
 import {
   checkMemoryRequest,
   FORGET_TOOL,
-  type Memory,
   MEMORY_TOOL,
   type MemoryChanges,
-  type MemoryKind,
   type MemoryStore,
   memoryTools,
 } from "./coach-memory.js";

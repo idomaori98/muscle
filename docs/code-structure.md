@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of B4 step 3b (2026-12-29). The code is the source of truth.
+> Status: reflects the code as of B4 step 4a (2026-12-29). The code is the source of truth.
 
 ## Purpose
 
@@ -269,6 +269,8 @@ API change would need two commits).
   `POST /coach/conversation/end` ("New chat") ends it (`204`, also when there is none). There is no conversation id in the
   API: it is always the current one of the logged-in user. If a new chat starts while an answer is on its way, that
   answer is saved in the old conversation.
+- `GET /coach/memories` returns `{ memories }`, what the coach remembers now, oldest first. `DELETE /coach/memories/:id` deletes one for
+  good (`204`, also when it is already gone). It is not the same as undo, which brings back the fact from before.
 - `POST /coach/memories/:id/undo` takes `{ kind }` (`saved`, `replaced` or `removed`) and takes back that change: `204`, also when it
   was already undone, or `409` when a later question changed the same fact. The kind is sent because one fact can be saved in one
   question and removed in a later one, and so that a second tap on Undo does not do the opposite.
