@@ -2,7 +2,7 @@
 
 > Status: agreed plan (2026-12-21). Built so far: the exercise library, the plan editor
 > (A1), logging a workout (A2), history with charts (A3), accounts with a
-> profile (A5), guest mode, and a chat with a coach that answers also from the user's plans, logged workouts and profile (B1 to B3). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. It remembers lasting facts that the user tells it (B4), without a memory screen yet. The other flows below are still plans.
+> profile (A5), guest mode, and a chat with a coach that answers also from the user's plans, logged workouts and profile (B1 to B3). It can also propose new sets for a planned exercise, another exercise in its place, one more exercise in a day, or removing one, which the user approves. It remembers lasting facts that the user tells it (B4). The other flows below are still plans.
 
 ## Purpose
 
@@ -50,7 +50,8 @@ explain in depth in an interview.
    can also review the current plan against the user's history and data and suggest
    changes, or build a whole plan from the library's exercises. Both are proposals: the
    plan changes only after the user approves.
-6. Memory screen: see what the agent remembers about you, and delete it.
+6. Memory (built): the agent remembers lasting facts that you tell it. Each change is shown under its answer, with Undo. There is no
+   screen that lists them: they work behind the scenes, and you can ask the agent to forget one.
 
 ## Planning and progression
 

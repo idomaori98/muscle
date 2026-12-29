@@ -1,8 +1,21 @@
 // The coach's memory: personal facts that it saves by itself, and sees again in every later question. Here are the
 // tool that the model asks for, and the rules that the server checks before anything is saved. The
 // model decides what is worth remembering; what can be checked in code is checked here.
-import { type Memory, MEMORY_KINDS, type MemoryKind } from "@training/shared";
 import { z } from "zod";
+
+// A closed list, so that a fact of any other kind has nowhere to go.
+export const MEMORY_KINDS = ["injury", "equipment", "schedule", "goal", "preference"] as const;
+
+export type MemoryKind = (typeof MEMORY_KINDS)[number];
+
+export interface Memory {
+  id: string;
+  kind: MemoryKind;
+  // One short sentence, in the user's language.
+  fact: string;
+  // When the user said it.
+  saidAt: string;
+}
 
 // One question's changes to the memory, after the checks. They are saved together with the answer, so a question
 // that got no answer leaves nothing behind that the user was not told about.

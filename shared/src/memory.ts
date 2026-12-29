@@ -1,27 +1,7 @@
-// The coach's memory of the user: personal facts that it saves by itself.
+// What the coach changed in its memory of the user because of one question. The coach does it by itself, so the
+// user sees every change under the answer and can undo it.
 import { z } from "zod";
 
-// A closed list, so that a fact of any other kind has nowhere to go.
-export const MEMORY_KINDS = ["injury", "equipment", "schedule", "goal", "preference"] as const;
-
-export type MemoryKind = (typeof MEMORY_KINDS)[number];
-
-export interface Memory {
-  id: string;
-  kind: MemoryKind;
-  // One short sentence, in the user's language.
-  fact: string;
-  // When the user said it.
-  saidAt: string;
-}
-
-// The reply of GET /coach/memories: everything that the coach remembers now, oldest first.
-export interface MemoryList {
-  memories: Memory[];
-}
-
-// What the coach changed in its memory because of one question. It does it by itself, so the user sees every change
-// under the answer and can undo it.
 // `saved`: a new fact. `replaced`: a new fact instead of an older one. `removed`: an older fact that is over.
 export const MEMORY_CHANGE_KINDS = ["saved", "replaced", "removed"] as const;
 

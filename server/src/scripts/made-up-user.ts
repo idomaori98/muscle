@@ -1,7 +1,7 @@
 // A made-up user for the terminal scripts, with plans, workouts and a profile. Gemini's free tier may use what it
 // is sent, so no real data, and this way the answers can be compared between runs.
-import type { ExerciseSession, Memory, Profile, ProposedPlan } from "@training/shared";
-import type { MemoryChanges, MemoryStore } from "../coach-memory.js";
+import type { ExerciseSession, Profile, ProposedPlan } from "@training/shared";
+import type { Memory, MemoryChanges, MemoryStore } from "../coach-memory.js";
 import type { CoachData } from "../coach-tools.js";
 import type { NamedPlan } from "../plan-store.js";
 import { exerciseSeeds } from "../seed/exercises.js";

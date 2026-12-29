@@ -1,7 +1,7 @@
 // The coach's memory in the database. What may be saved is decided in coach-memory.ts.
-import type { Memory, MemoryChange } from "@training/shared";
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
-import type { MemoryChanges } from "./coach-memory.js";
+import type { MemoryChange } from "@training/shared";
+import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import type { Memory, MemoryChanges } from "./coach-memory.js";
 import { db } from "./db.js";
 import type { Tx } from "./plan-store.js";
 import { coachMemories } from "./schema.js";
@@ -131,30 +131,5 @@ export async function undoMemoryChange(
         .where(and(eq(coachMemories.userId, userId), eq(coachMemories.id, row.replacesId), isNotNull(coachMemories.endedAt)));
     }
     return true;
-  });
-}
-
-// Really deletes a fact, because the user asked for it, and with it the older facts that it replaced one after the
-// other. They are kept only for undo, and there is nothing left to undo. A fact that is already gone is fine.
-export async function deleteMemory(userId: string, id: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    // Locked first, as in undo, so the two cannot mix: an undo would bring back an older fact while it is deleted.
-    const [row] = await tx
-      .select({ id: coachMemories.id })
-      .from(coachMemories)
-      .where(and(eq(coachMemories.userId, userId), eq(coachMemories.id, id)))
-      .for("update");
-    if (!row) return;
-    // `recursive` follows replaces_id from this fact to the one before it, and so on.
-    await tx.execute(sql`
-      with recursive chain as (
-        select id, replaces_id from coach_memories where id = ${id} and user_id = ${userId}
-        union
-        select older.id, older.replaces_id
-        from coach_memories older
-        join chain on older.id = chain.replaces_id
-        where older.user_id = ${userId}
-      )
-      delete from coach_memories where id in (select id from chain)`);
   });
 }

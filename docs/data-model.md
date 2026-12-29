@@ -32,7 +32,7 @@ The reasons are in `architecture.md`.
   the reps for one exercise.
 - The agent creates **proposals**: pending plan changes that the user approves or
   rejects (B2).
-- The agent saves **memories**: lasting personal facts, by itself. The user can undo and delete them (B4).
+- The agent saves **memories**: lasting personal facts, by itself. The user can undo a change, or ask the coach to forget one (B4).
 - **Exercises** are shared by all users. Their embeddings sit next to each
   exercise, for similar-exercise search (B6).
 - **Knowledge documents** are split into chunks with embeddings (B5).
@@ -162,13 +162,12 @@ not stored. Rows are deleted with their user.
 migration 0014: what the coach remembers about a user, one fact in a row. `server/src/memory-store.ts` reads and writes it.
 
 - The coach remembers the rows with no `ended_at`. When it replaces or removes a fact, the row stays with an `ended_at`, so
-  that the user can undo it. A fact that the user deletes is really deleted, together with the
-  older ones that it replaced (a recursive query over `replaces_id`).
+  that the user can undo it. Only undoing a saved fact really deletes its row.
 - `turn_id` is the question in which the user said it, and `ended_turn_id` the one that ended it, so the change can be shown
   under that answer also after leaving the screen. `replaces_id` is the older fact, to bring back on undo.
 - Undo deletes a new fact, and brings back the one that it replaced or that was removed. So an undone change leaves no trace.
 - The changes are saved in one transaction with the question and its answer. A question with no answer changes nothing in the memory.
-- The allowed kinds are in `shared/src/memory.ts` and are checked by the server, as with muscles. So is the limit of 30 facts:
+- The allowed kinds are in `server/src/coach-memory.ts` and are checked by the server, as with muscles. So is the limit of 30 facts:
   two questions sent at once could pass it by a little, which does no harm.
 - Rows are deleted with their user. If a conversation is deleted its facts stay, with an empty `turn_id`.
 

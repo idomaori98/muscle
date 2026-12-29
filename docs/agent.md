@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live, without its own screen yet. Everything after B4 is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live. It has no screen of its own (see "Decisions for the memory" in `implementation-plan.md`). Everything after B4 is not built.
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 | Concept | Role in the app | Examples |
 |---|---|---|
 | Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change`, `propose_new_plan` |
-| Memory | Lasting personal facts that the user said and the agent saves by itself. The user can see and delete them on a memory screen. | "shoulder hurts on overhead press", "trains at home with dumbbells" |
+| Memory | Lasting personal facts that the user said and the agent saves by itself. The user sees each change under the answer and can undo it. | "shoulder hurts on overhead press", "trains at home with dumbbells" |
 | RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |

@@ -1,4 +1,4 @@
-import type { Equipment, Experience, MemoryKind, Muscle, PlanChange, ProposedPlan } from "@training/shared";
+import type { Equipment, Experience, Muscle, PlanChange, ProposedPlan } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -17,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { MemoryKind } from "./coach-memory.js";
 
 // The owner of every per-user row. The first row is the fixed default user, created by the
 // seed before sign-up existed (A5). It is the owner's account, after getting an email and
@@ -322,7 +323,7 @@ export const coachMemories = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    // The allowed values are in shared/src/memory.ts and are checked by the server, so a new kind needs no migration.
+    // The allowed values are in coach-memory.ts and are checked by the server, so a new kind needs no migration.
     kind: text("kind").$type<MemoryKind>().notNull(),
     fact: text("fact").notNull(),
     // The question in which the user said it. Empty if the conversation is deleted, because the fact outlives it.

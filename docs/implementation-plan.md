@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-29: A0 to A3, A5 and B1 to B3 are done and live. B4 is in progress: the memory is on, and its screen is left. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too, with one check left. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -81,12 +81,10 @@ B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
      - The second try for a broken request was added last. It was checked only with made-up replies, because the day's calls were
        used up. **When there are calls again, run `coach:memory -- x3 goal-en`.**
      - Not checked: a question on the live site, and a real phone.
-4. The memory screen, with delete, opened from the Coach screen:
-   - 4a the server: `GET /coach/memories` and `DELETE /coach/memories/:id`. Done (2026-12-29).
-     Checked over HTTP on a temporary database: a chain of replaced facts, a repeated delete, another user, a fact that changed since,
-     and a delete at the same moment as an undo.
-   - 4b (next) the screen. Until it exists, a fact from an older chat can be removed only by asking the coach to forget it, because Undo is
-     shown only in the current chat.
+4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
+
+B4 is built and live. One check is left, `coach:memory -- x3 goal-en` (see step 3b). **Next: B5,** RAG on our own knowledge docs. Its open questions
+are under "Open questions", and they go to the owner before any code.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -205,7 +203,7 @@ Known and not yet done:
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
-| B4 | Memory: the agent saves facts, and a memory screen with delete | in progress: the coach saves facts and the user can undo; the memory screen is left |
+| B4 | Memory: the agent saves facts by itself, with undo | built and live (2026-12-29), one check with Gemini is left. The memory screen was dropped |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
@@ -654,13 +652,12 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A changed fact replaces the old one,** and one that is over is deleted, also by the coach itself.
 - **The user sees every change under the answer, with Undo.** This is what makes saving with no approval acceptable.
 - **A fact that the coach replaced or removed is marked and not deleted (2026-12-29),** so that Undo can bring it back. Chosen over
-  deleting it and keeping a copy with the conversation. One that the user deletes is really deleted.
-- **The memory screen is its own screen, opened from the Coach screen (the owner, 2026-12-29).** Chosen over Account, because it is next to the
-  place where the facts are saved.
-- **Deleting a fact there also deletes the older ones that it replaced.** Offered by Claude; the owner did not object. They are kept only
-  for Undo, and a user who deletes a fact expects it to be gone.
+  deleting it and keeping a copy with the conversation.
 - **Chosen by Claude, told to the owner:** the changes are saved in one transaction with the answer, and each fact keeps the question
   that created it and the one that ended it.
+- **No memory screen (the owner, 2026-12-30).** The facts stay behind the scenes. A list with delete was built on the server and in the app,
+  and removed before it was live. An older fact is removed by asking the coach to forget it.
+  "Saved to memory" with Undo stays under the answer, because it is the only place in the app that shows what was saved.
 - **At most 30 facts.** When it is full a new one is refused, and nothing old is deleted silently.
 - **A tool in the conversation,** and not a separate call after every answer. It costs a call only when there is something to
   save, and the free tier allows 15 a minute. The cost: the model may miss a fact. A separate call is the next option if it
@@ -677,8 +674,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B4
 
-- **Facts that the coach removed** stay in the database for ever, marked, because Undo needs them. The memory screen does not show them. Whether
-  to really delete them after some time is not decided.
+- **Asking the coach what it remembers,** and to forget something from an older chat, is now the only way to reach older facts. The second
+  is measured by `coach:memory`; the first was never tried.
+- **Facts that the coach replaced or removed** stay in the database for ever, marked, because Undo needs them. Whether to really delete them
+  after some time is not decided.
 - **A separate call that looks for facts** after every answer stays the next option, if the model misses too many in real use.
 
 ## Open questions for B3

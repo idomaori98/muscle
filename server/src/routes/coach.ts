@@ -3,7 +3,6 @@ import {
   type CoachReply,
   coachQuestionSchema,
   type MemoryChange,
-  type MemoryList,
   undoMemoryChangeSchema,
 } from "@training/shared";
 import { Router } from "express";
@@ -19,7 +18,7 @@ import {
   saveTurn,
 } from "../conversation-store.js";
 import { getCurrentUserId } from "../current-user.js";
-import { deleteMemory, listMemories, undoMemoryChange } from "../memory-store.js";
+import { undoMemoryChange } from "../memory-store.js";
 
 export const coachRouter = Router();
 
@@ -109,34 +108,6 @@ coachRouter.post("/ask", async (req, res) => {
       console.error("Giving back a coach question failed:", giveBackError);
     }
     res.status(503).json({ error: "The coach is not available" });
-  }
-});
-
-// GET /coach/memories: everything that the coach remembers about the user, for the memory screen.
-coachRouter.get("/memories", async (req, res) => {
-  try {
-    const list: MemoryList = { memories: await listMemories(getCurrentUserId(req)) };
-    res.json(list);
-  } catch (error) {
-    console.error("Reading the coach's memory failed:", error);
-    res.status(500).json({ error: "Internal error" });
-  }
-});
-
-// DELETE /coach/memories/:id: the user deletes one fact. 204 also when it is already gone, so a second tap or a
-// repeated request does no harm.
-coachRouter.delete("/memories/:id", async (req, res) => {
-  const id = z.uuid().safeParse(req.params.id);
-  if (!id.success) {
-    res.status(400).json({ error: "Invalid memory id" });
-    return;
-  }
-  try {
-    await deleteMemory(getCurrentUserId(req), id.data);
-    res.status(204).end();
-  } catch (error) {
-    console.error("Deleting a memory failed:", error);
-    res.status(500).json({ error: "Internal error" });
   }
 });
 
