@@ -188,8 +188,9 @@ features:
     description: Lasting personal facts that the coach saves by itself, with undo and a screen to delete them. So far only in the terminal.
     status: in_progress
     phase: B4
-    related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/src/schema.ts, server/drizzle/0014_coach_memories.sql, server/src/memory-store.ts, server/src/conversation-store.ts, server/src/routes/coach.ts, server/src/coach-memory.ts, server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/check-coach-memory.ts, server/src/scripts/made-up-user.ts, server/src/scripts/ask-coach.ts]
+    related_docs: [docs/agent.md, docs/data-model.md, docs/code-structure.md, docs/implementation-plan.md]
+    source_files: [shared/src/memory.ts, shared/src/coach.ts, server/src/schema.ts, server/drizzle/0014_coach_memories.sql, server/src/memory-store.ts, server/src/conversation-store.ts, server/src/routes/coach.ts, server/src/coach-memory.ts, server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/check-coach-memory.ts, server/src/scripts/made-up-user.ts, server/src/scripts/ask-coach.ts]
+    api_endpoints: ["POST /coach/ask", "GET /coach/conversation", "POST /coach/memories/:id/undo"]
     dependencies: [agent-chat]
 
   - id: rag-knowledge-docs

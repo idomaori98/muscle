@@ -1,6 +1,7 @@
 export * from "./auth.js";
 export * from "./coach.js";
 export * from "./exercise.js";
+export * from "./memory.js";
 export * from "./plan.js";
 export * from "./profile.js";
 export * from "./proposal.js";

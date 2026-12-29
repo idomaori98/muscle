@@ -1,5 +1,12 @@
-import { type CoachConversation, type CoachReply, coachQuestionSchema } from "@training/shared";
+import {
+  type CoachConversation,
+  type CoachReply,
+  coachQuestionSchema,
+  type MemoryChange,
+  undoMemoryChangeSchema,
+} from "@training/shared";
 import { Router } from "express";
+import { z } from "zod";
 import { askCoach, explainCoachError, MAX_EARLIER_TURNS } from "../coach.js";
 import { coachDataFor } from "../coach-data.js";
 import { countQuestion, giveBackQuestion } from "../coach-usage-store.js";
@@ -11,6 +18,7 @@ import {
   saveTurn,
 } from "../conversation-store.js";
 import { getCurrentUserId } from "../current-user.js";
+import { undoMemoryChange } from "../memory-store.js";
 
 export const coachRouter = Router();
 
@@ -75,8 +83,10 @@ coachRouter.post("/ask", async (req, res) => {
     // The size of the calls, to follow the cost. The question, the plans and the workouts are
     // private and not logged.
     console.log(`Coach: ${modelCalls} calls, ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
+    // Only what was really saved, so that the user is never told about a fact that is not there.
+    let savedChanges: MemoryChange[] = [];
     try {
-      await saveTurn(userId, conversationId, { question, answer: text, cut }, memoryChanges);
+      savedChanges = await saveTurn(userId, conversationId, { question, answer: text, cut }, memoryChanges);
     } catch (error) {
       // The answer is already here and paid for, so the user still gets it. The coach will not remember it.
       // Drizzle's error holds the question and the answer, which are private, so only the database's own
@@ -84,7 +94,7 @@ coachRouter.post("/ask", async (req, res) => {
       const cause = error instanceof Error ? error.cause : undefined;
       console.error("Saving a coach turn failed:", cause instanceof Error ? cause.message : "unknown reason");
     }
-    const reply: CoachReply = { answer: text, cut };
+    const reply: CoachReply = { answer: text, cut, memoryChanges: savedChanges };
     res.json(reply);
   } catch (error) {
     // 503 and not 500: our server is fine, the service behind it did not answer. All the
@@ -98,5 +108,26 @@ coachRouter.post("/ask", async (req, res) => {
       console.error("Giving back a coach question failed:", giveBackError);
     }
     res.status(503).json({ error: "The coach is not available" });
+  }
+});
+
+// POST /coach/memories/:id/undo: the user takes back one change that the coach made in its memory.
+coachRouter.post("/memories/:id/undo", async (req, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  const body = undoMemoryChangeSchema.safeParse(req.body);
+  if (!id.success || !body.success) {
+    res.status(400).json({ error: "Invalid undo request" });
+    return;
+  }
+  try {
+    const undone = await undoMemoryChange(getCurrentUserId(req), id.data, body.data.kind);
+    if (undone) res.status(204).end();
+    // 409: the request is fine, but it does not fit the state of things now.
+    else res.status(409).json({ error: "The memory was changed since" });
+  } catch (error) {
+    // Drizzle's error can hold the fact, which is private.
+    const cause = error instanceof Error ? error.cause : undefined;
+    console.error("Undoing a memory change failed:", cause instanceof Error ? cause.message : "unknown reason");
+    res.status(500).json({ error: "Internal error" });
   }
 });

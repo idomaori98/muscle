@@ -1,5 +1,6 @@
 // The coach's memory in the database. What may be saved is decided in coach-memory.ts.
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import type { MemoryChange } from "@training/shared";
+import { and, asc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { Memory, MemoryChanges } from "./coach-memory.js";
 import { db } from "./db.js";
 import type { Tx } from "./plan-store.js";
@@ -52,4 +53,83 @@ export async function saveMemoryChanges(
       replacesId: ended.some(({ id }) => id === replacesId) ? replacesId : null,
     })),
   );
+}
+
+// What the coach changed in its memory because of each of these questions, by the id of the question.
+export async function getMemoryChanges(
+  // The database, or a transaction that is already open.
+  from: Pick<Tx, "select">,
+  userId: string,
+  turnIds: string[],
+): Promise<Map<string, MemoryChange[]>> {
+  const changes = new Map<string, MemoryChange[]>(turnIds.map((id) => [id, []]));
+  if (turnIds.length === 0) return changes;
+  // The facts that these questions created or ended.
+  const rows = await from
+    .select()
+    .from(coachMemories)
+    .where(
+      and(
+        eq(coachMemories.userId, userId),
+        or(inArray(coachMemories.turnId, turnIds), inArray(coachMemories.endedTurnId, turnIds)),
+      ),
+    )
+    .orderBy(asc(coachMemories.createdAt), asc(coachMemories.id));
+
+  // A question that replaces a fact also ends the older one, so both are among the rows.
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const replacedIds = new Set(rows.map((row) => row.replacesId));
+  for (const { id, fact, turnId, replacesId, endedAt, endedTurnId } of rows) {
+    const before = replacesId === null ? undefined : byId.get(replacesId)?.fact;
+    if (turnId !== null) {
+      changes.get(turnId)?.push({
+        id,
+        kind: before === undefined ? "saved" : "replaced",
+        fact,
+        ...(before !== undefined && { before }),
+        canUndo: endedAt === null,
+      });
+    }
+    if (endedTurnId !== null && !replacedIds.has(id)) {
+      changes.get(endedTurnId)?.push({ id, kind: "removed", fact, canUndo: true });
+    }
+  }
+  return changes;
+}
+
+// Undoes one change. False when it does not fit the memory any more: a later question changed the fact again.
+// A change that was already undone is fine, so a repeated request does no harm.
+export async function undoMemoryChange(
+  userId: string,
+  id: string,
+  kind: MemoryChange["kind"],
+): Promise<boolean> {
+  const mine = and(eq(coachMemories.userId, userId), eq(coachMemories.id, id));
+  return db.transaction(async (tx) => {
+    // Locked, so a question that changes the same fact now has to wait.
+    const [row] = await tx.select().from(coachMemories).where(mine).for("update");
+    if (kind === "removed") {
+      if (!row) return false;
+      if (row.endedAt === null) return true;
+      const [newer] = await tx
+        .select({ id: coachMemories.id })
+        .from(coachMemories)
+        .where(eq(coachMemories.replacesId, id));
+      if (newer) return false;
+      await tx.update(coachMemories).set({ endedAt: null, endedTurnId: null }).where(mine);
+      return true;
+    }
+
+    // A new fact is really deleted, because the user says that it should not have been saved.
+    if (!row) return true;
+    if (row.endedAt !== null) return false;
+    await tx.delete(coachMemories).where(mine);
+    if (row.replacesId !== null) {
+      await tx
+        .update(coachMemories)
+        .set({ endedAt: null, endedTurnId: null })
+        .where(and(eq(coachMemories.userId, userId), eq(coachMemories.id, row.replacesId), isNotNull(coachMemories.endedAt)));
+    }
+    return true;
+  });
 }

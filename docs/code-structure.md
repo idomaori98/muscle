@@ -251,7 +251,8 @@ API change would need two commits).
   The columns are on `users`, so `server/src/profile-store.ts` names them one by one and never
   reads the password hash.
 - `POST /coach/ask` takes `{ question }` (at most 1,000 characters, `coachQuestionSchema`) and
-  returns `{ answer, cut }`, where `cut` means the answer hit the length limit. The question belongs to the user's current
+  returns `{ answer, cut, memoryChanges }`, where `cut` means the answer hit the length limit and `memoryChanges` is what the coach saved,
+  replaced or removed in its memory (`shared/src/memory.ts`). The question belongs to the user's current
   conversation: the last 10 turns are sent to the model with it, and it is saved with its answer
   (`server/src/conversation-store.ts`). The first question creates the conversation. A question with no answer is not
   saved. If saving fails, the user still gets the answer, and the log has only the database's message, because
@@ -260,10 +261,14 @@ API change would need two commits).
   log. The log has the number of model calls and tokens of each answer but never the question, the
   plans or the workouts. The model can read the logged-in user's plans, workouts and profile through `server/src/coach-data.ts`. The call itself is
   described in `agent.md`.
-- `GET /coach/conversation` returns `{ turns }`, the whole current conversation, oldest first, or an empty list.
+- `GET /coach/conversation` returns `{ turns }`, the whole current conversation, oldest first, or an empty list. Each turn has its
+  `memoryChanges` too, without the ones that were undone.
   `POST /coach/conversation/end` ("New chat") ends it (`204`, also when there is none). There is no conversation id in the
   API: it is always the current one of the logged-in user. If a new chat starts while an answer is on its way, that
   answer is saved in the old conversation.
+- `POST /coach/memories/:id/undo` takes `{ kind }` (`saved`, `replaced` or `removed`) and takes back that change: `204`, also when it
+  was already undone, or `409` when a later question changed the same fact. The kind is sent because one fact can be saved in one
+  question and removed in a later one, and so that a second tap on Undo does not do the opposite.
 - `GET /proposals` returns `{ proposals, newPlan }`: the coach's plan changes that wait for the user, and the whole new plan
   that waits, or null.
   `POST /proposals/:id/approve` or `/reject` decides on one (`204`, or `200` with `{ planId }` when a new plan was created). The client sends only the id, never

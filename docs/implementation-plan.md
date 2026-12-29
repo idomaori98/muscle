@@ -70,8 +70,13 @@ B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
    other was a garbled word in a quote, which was fixed and measured again. A new plan still fits in the 4 calls when there are also facts to save.
 2. The table `coach_memories` (migration 0014), and saving the changes together with the answer. Done (2026-12-29):
    checked on a temporary database, then applied to the real one. The memory stays off on the live site until step 3.
-3. (next) Connecting the memory in `server/src/coach-data.ts`, "Saved to memory" under the answer, with Undo, and the note on the Coach screen about what is sent to Google.
-4. The memory screen, with delete. Where it goes is not decided: Account or Coach.
+3. Showing the changes, with Undo:
+   - 3a the server: `memoryChanges` in every answer and in the conversation, and `POST /coach/memories/:id/undo`. Done (2026-12-29),
+     checked on a temporary database. The memory is still off on the live site.
+   - 3b (next) the screen: "Saved to memory" under the answer, with Undo, the note about what is sent to Google, and connecting
+     the memory in `server/src/coach-data.ts`. The client and the server are deployed apart, so the screen must also work when an
+     answer has no `memoryChanges`.
+4. The memory screen, with delete. Deleting a fact should also delete the older ones that it replaced, which are kept for Undo. Where it goes is not decided: Account or Coach.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
