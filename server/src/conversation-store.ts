@@ -1,6 +1,8 @@
 import type { CoachTurn } from "@training/shared";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import type { MemoryChanges } from "./coach-memory.js";
 import { db } from "./db.js";
+import { saveMemoryChanges } from "./memory-store.js";
 import { coachConversations, coachTurns } from "./schema.js";
 
 const currentOf = (userId: string) =>
@@ -43,13 +45,14 @@ export async function getLastTurns(conversationId: string, limit: number): Promi
   return newestFirst.reverse();
 }
 
-// Saves a question with its answer. `conversationId` is the conversation that was current when the question
+// Saves a question with its answer, and what the coach remembered or forgot because of it. `conversationId` is the conversation that was current when the question
 // was asked. An answer takes seconds, and if the user started a new chat in between, it still belongs to
 // the old one. Null means that there was none, so this creates it.
 export async function saveTurn(
   userId: string,
   conversationId: string | null,
   turn: Omit<CoachTurn, "id">,
+  memoryChanges: MemoryChanges,
 ): Promise<void> {
   await db.transaction(async (tx) => {
     let id = conversationId;
@@ -64,7 +67,11 @@ export async function saveTurn(
       if (!current) throw new Error("The conversation ended while its first turn was being saved");
       id = current.id;
     }
-    await tx.insert(coachTurns).values({ userId, conversationId: id, ...turn });
+    const [saved] = await tx
+      .insert(coachTurns)
+      .values({ userId, conversationId: id, ...turn })
+      .returning({ id: coachTurns.id });
+    await saveMemoryChanges(tx, userId, saved!.id, memoryChanges);
   });
 }
 

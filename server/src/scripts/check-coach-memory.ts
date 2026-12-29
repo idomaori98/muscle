@@ -127,7 +127,8 @@ async function check({ name, message, memory = [], earlier, saves = [], removes 
   const lines: string[] = [];
   let result: "ok" | "WRONG" | "no answer" = "no answer";
   try {
-    const { text, toolCalls, modelCalls } = await askCoach(message, madeUpUser({ memory: store }), earlier);
+    const { text, toolCalls, modelCalls, memoryChanges } = await askCoach(message, madeUpUser({ memory: store }), earlier);
+    store.apply(memoryChanges);
     correctCalls(countedAt, modelCalls);
     const after = await store.list();
     const added = after.filter(({ id }) => !before.some((old) => old.id === id));

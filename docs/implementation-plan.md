@@ -65,10 +65,12 @@ B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" a
 B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
 
 1. The `remember` tool with the server's checks, only in the terminal, measured with `coach:memory`. Done (2026-12-28).
-   The last run on all the messages got 33 of 34 right, and two had no answer. After a fix, those three
-   were right too, but the full list was not run again. A new plan still fits in the 4 calls when there are also facts to save.
-2. (next) A table for the facts, and saving them for real.
-3. "Saved to memory" under the answer, with Undo, and the note on the Coach screen about what is sent to Google.
+   The last run on all the messages (2026-12-29) got
+   34 of 36 right, one had no answer, and nothing was saved that should not be. One mistake was two facts saved as one, which was left. The
+   other was a garbled word in a quote, which was fixed and measured again. A new plan still fits in the 4 calls when there are also facts to save.
+2. The table `coach_memories` (migration 0014), and saving the changes together with the answer. Done (2026-12-29):
+   checked on a temporary database, then applied to the real one. The memory stays off on the live site until step 3.
+3. (next) Connecting the memory in `server/src/coach-data.ts`, "Saved to memory" under the answer, with Undo, and the note on the Coach screen about what is sent to Google.
 4. The memory screen, with delete. Where it goes is not decided: Account or Coach.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -143,8 +145,6 @@ Known and not yet done:
 - A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
   the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
   the fixed English sentence instead of the coach's answer. The limit was not changed.
-- A comment on `reason` in `server/src/schema.ts` says that the answer is not saved. That was true before the conversation was
-  kept, so fix it with the next code change there.
 - In one test the coach wrote the reason of an English question in Hebrew, after a conversation in Hebrew.
 - The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
   also get it.
@@ -631,6 +631,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
   a deleted fact from coming back out of an earlier message. It does not prove that the model understood.
 - **A changed fact replaces the old one,** and one that is over is deleted, also by the coach itself.
 - **The user sees every change under the answer, with Undo.** This is what makes saving with no approval acceptable.
+- **A fact that the coach replaced or removed is marked and not deleted (2026-12-29),** so that Undo can bring it back. Chosen over
+  deleting it and keeping a copy with the conversation. One that the user deletes is really deleted.
+- **Chosen by Claude, told to the owner:** the changes are saved in one transaction with the answer, and each fact keeps the question
+  that created it and the one that ended it.
 - **At most 30 facts.** When it is full a new one is refused, and nothing old is deleted silently.
 - **A tool in the conversation,** and not a separate call after every answer. It costs a call only when there is something to
   save, and the free tier allows 15 a minute. The cost: the model may miss a fact. A separate call is the next option if it

@@ -1,7 +1,7 @@
 # Data Model
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
-> exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). So do the coach's conversations (B3). The other entities below are still
+> exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). So do the coach's conversations (B3) and its memory (B4). The other entities below are still
 > conceptual. The code is the source of truth: `server/src/schema.ts`.
 
 ## Purpose
@@ -32,7 +32,7 @@ The reasons are in `architecture.md`.
   the reps for one exercise.
 - The agent creates **proposals**: pending plan changes that the user approves or
   rejects (B2).
-- The agent saves **memories**: personal facts that the user can delete (B4).
+- The agent saves **memories**: lasting personal facts, by itself. The user can undo and delete them (B4).
 - **Exercises** are shared by all users. Their embeddings sit next to each
   exercise, for similar-exercise search (B6).
 - **Knowledge documents** are split into chunks with embeddings (B5).
@@ -155,6 +155,20 @@ not stored. Rows are deleted with their user.
   answer is not saved.
 - `cut` means that the answer reached the length limit. The results of the tools are not saved (see `agent.md`).
 - Turns are deleted with their conversation, and both with their user.
+
+## Coach memories
+
+**`coach_memories`** (`user_id`, `kind`, `fact`, `turn_id`, `replaces_id`, `created_at`, `ended_at`, `ended_turn_id`),
+migration 0014: what the coach remembers about a user, one fact in a row. `server/src/memory-store.ts` reads and writes it.
+
+- The coach remembers the rows with no `ended_at`. When it replaces or removes a fact, the row stays with an `ended_at`, so
+  that the user can undo it. A fact that the user deletes will be really deleted.
+- `turn_id` is the question in which the user said it, and `ended_turn_id` the one that ended it, so the change can be shown
+  under that answer also after leaving the screen. `replaces_id` is the older fact, to bring back on undo.
+- The changes are saved in one transaction with the question and its answer. A question with no answer changes nothing in the memory.
+- The allowed kinds are in `server/src/coach-memory.ts` and are checked by the server, as with muscles. So is the limit of 30 facts:
+  two questions sent at once could pass it by a little, which does no harm.
+- Rows are deleted with their user. If a conversation is deleted its facts stay, with an empty `turn_id`.
 
 ## Exercise photos
 

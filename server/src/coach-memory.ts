@@ -17,7 +17,8 @@ export interface Memory {
   saidAt: string;
 }
 
-// One question's changes to the memory, after the checks.
+// One question's changes to the memory, after the checks. They are saved together with the answer, so a question
+// that got no answer leaves nothing behind that the user was not told about.
 export interface MemoryChanges {
   // `replacesId`: the older fact that this one takes the place of.
   saved: { kind: MemoryKind; fact: string; replacesId: string | null }[];
@@ -28,13 +29,14 @@ export interface MemoryChanges {
 export interface MemoryStore {
   // Oldest first.
   list(): Promise<Memory[]>;
-  apply(changes: MemoryChanges): Promise<void>;
 }
 
 // All the facts are sent with every question, so both limits are a cap on its cost.
 export const MAX_MEMORIES = 30;
 const MAX_FACT_LENGTH = 200;
 const MAX_CHANGES = 5;
+// The part of a quote's words that must be in the message.
+const MIN_QUOTED_WORDS = 0.75;
 
 export const MEMORY_TOOL = "remember";
 
@@ -133,21 +135,27 @@ const lettersOf = (text: string) =>
 // The words must be in the message that the user just sent. This stops a fact that the model made up, and one
 // that the user deleted from coming back out of an earlier message. It does not prove that the model understood.
 export function isQuoteFrom(message: string, quote: string): boolean {
-  const words = lettersOf(quote);
+  const [said, quoted] = [lettersOf(message), lettersOf(quote)];
+  if (quoted === "") return false;
   // The quote may start inside a word: in Hebrew "that I" is one word, and the model quotes only the "I".
-  return words !== "" && `${lettersOf(message)} `.includes(`${words} `);
+  if (`${said} `.includes(`${quoted} `)) return true;
+  // The model sometimes garbles a word, such as an Arabic letter in a Hebrew one. So a few wrong words are fine.
+  const [saidWords, quotedWords] = [new Set(said.split(" ")), quoted.split(" ")];
+  return quotedWords.filter((word) => saidWords.has(word)).length / quotedWords.length >= MIN_QUOTED_WORDS;
 }
 
 export type MemoryCheck =
   | { error: string }
-  | { changes: MemoryChanges; refused: { fact: string; reason: string }[] };
+  | { saved: string[]; forgotten: number; refused: { fact: string; reason: string }[] };
 
-// Checks what the model asked to save or forget. `memories` is the list it was shown. A bad fact is refused by
-// itself and does not stop the others.
+// Checks what the model asked to save or forget, and adds what is allowed to `changes`. `memories` is the list it was
+// shown. A bad fact is refused by itself and does not stop the others.
 export function checkMemoryRequest(
   args: Record<string, unknown>,
   message: string,
   memories: Memory[],
+  // The changes of this question so far, because the model may ask more than once.
+  changes: MemoryChanges,
   // The kinds for which a quote was already refused in this question. This function adds to it. The model once got around
   // the refusal by sending the same fact again, with other words that were in the message.
   refusedKinds: Set<MemoryKind>,
@@ -155,12 +163,16 @@ export function checkMemoryRequest(
   const parsed = memoryArgs.safeParse(args);
   if (!parsed.success) return { error: `Invalid request. ${z.prettifyError(parsed.error)}` };
 
-  const changes: MemoryChanges = { saved: [], forgottenIds: [] };
+  const saved: string[] = [];
+  let forgotten = 0;
   const refused: { fact: string; reason: string }[] = [];
   const NOT_SAID = "The user did not say it in the new message. Do not try again";
   const refusedBefore = new Set(refusedKinds);
   // Each old fact can be changed once.
-  const gone = new Set<string>();
+  const gone = new Set([
+    ...changes.forgottenIds,
+    ...changes.saved.flatMap(({ replacesId }) => replacesId ?? []),
+  ]);
 
   for (const { number, quote } of parsed.data.forget) {
     const old = memories[number - 1];
@@ -170,6 +182,7 @@ export function checkMemoryRequest(
     else {
       gone.add(old.id);
       changes.forgottenIds.push(old.id);
+      forgotten++;
     }
   }
 
@@ -191,9 +204,10 @@ export function checkMemoryRequest(
     } else {
       if (old) gone.add(old.id);
       changes.saved.push({ kind, fact, replacesId: old?.id ?? null });
+      saved.push(fact);
     }
   }
 
   if (parsed.data.facts.length + parsed.data.forget.length === 0) return { error: "Give a fact to save or to forget" };
-  return { changes, refused };
+  return { saved, forgotten, refused };
 }

@@ -145,21 +145,23 @@ against a clock of ours, and starts no new call after the time is over.
     to say so. A bodyweight exercise is skipped when the body weight is missing.
   - To correct a plan that waits for approval, the model gets it from `get_plans` (`waitingNewPlan`) and sends all of it again. The
     server compares the two and returns the differences, because the model may change more than it was asked to.
-- **`remember`** saves, replaces and deletes facts in the coach's memory (`server/src/coach-memory.ts`). See "Memory" below.
+- **`remember`** saves, replaces and removes facts in the coach's memory (`server/src/coach-memory.ts`). See "Memory" below.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.
 
 ## Memory
 
-So far only the terminal scripts have a memory, kept while they run. On the live site `CoachData` has none, so the model is not
-offered the tool.
+So far only the terminal scripts have a memory, kept while they run. The table exists, but on the live site `CoachData` has no
+memory, so the model is not offered the tool. It is connected together with the notice and Undo.
 
 - **Reading:** all the facts are in the instructions of every call, numbered and with the date they were said, next to today's
   date. There is no tool for reading them, because the model must see them to know what is new.
 - **Writing:** the model calls `remember` in the same loop as the other tools. What is worth saving is the model's
-  judgment, by the rules in the tool's description. The server checks what code can check: the kind is one of five, the quoted
-  words are in the user's new message, the fact is not there already, the number of a replaced fact exists, and there are at most 30.
+  judgment, by the rules in the tool's description. The server checks what code can check: the kind is one of five, at least three quarters
+  of the quoted words are in the user's new message (the model sometimes garbles a word), the fact is not there already, the number of a replaced fact exists, and there are at most 30.
+- **Saving:** the tool only collects the changes, and the route saves them with the question and its answer. So an answer that
+  failed leaves no fact that the user was not told about. The table is in `data-model.md`.
 - **After a refused quote,** no fact of the same kind is saved in that question. The model once sent a refused fact again, with
   other words that were in the message.
 - **A reminder right after the message:** the model saved facts when asked to, but missed those that came inside a

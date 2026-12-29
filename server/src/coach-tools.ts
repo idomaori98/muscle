@@ -16,7 +16,7 @@ import {
   requiresWeight,
 } from "@training/shared";
 import { z } from "zod";
-import { checkMemoryRequest, type Memory, MEMORY_TOOL, type MemoryKind, type MemoryStore, memoryTool } from "./coach-memory.js";
+import { checkMemoryRequest, type Memory, MEMORY_TOOL, type MemoryChanges, type MemoryKind, type MemoryStore, memoryTool } from "./coach-memory.js";
 import type { NamedPlan } from "./plan-store.js";
 import type { NewProposal } from "./proposal-store.js";
 import { type ExerciseSeed, exerciseSeeds } from "./seed/exercises.js";
@@ -292,6 +292,8 @@ export interface QuestionContext {
   question: string;
   // The memory as the model was shown it, in the same order.
   memories: Memory[];
+  // What the coach saved and forgot in this question so far. The caller saves it with the answer.
+  memoryChanges: MemoryChanges;
   // See checkMemoryRequest.
   refusedKinds: Set<MemoryKind>;
 }
@@ -429,22 +431,21 @@ async function readProfile(data: CoachData): Promise<ToolResult> {
   });
 }
 
-async function remember(
+function remember(
   args: Record<string, unknown>,
   data: CoachData,
-  { question, memories, refusedKinds }: QuestionContext,
-): Promise<ToolResult> {
+  { question, memories, memoryChanges, refusedKinds }: QuestionContext,
+): ToolResult {
   if (!data.memory) return failure(`Unknown tool: ${MEMORY_TOOL}`);
-  const checked = checkMemoryRequest(args, question, memories, refusedKinds);
+  const checked = checkMemoryRequest(args, question, memories, memoryChanges, refusedKinds);
   if ("error" in checked) return failure(checked.error);
-  const { changes, refused } = checked;
-  if (changes.saved.length + changes.forgottenIds.length === 0) {
+  const { saved, forgotten, refused } = checked;
+  if (saved.length + forgotten === 0) {
     return failure(refused.map(({ fact, reason }) => `"${fact}": ${reason}`).join(". "));
   }
-  await data.memory.apply(changes);
   return success({
-    saved: changes.saved.map(({ fact }) => fact),
-    forgotten: changes.forgottenIds.length,
+    saved,
+    forgotten,
     ...(refused.length > 0 && { refused }),
   });
 }

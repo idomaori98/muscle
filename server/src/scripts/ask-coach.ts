@@ -29,7 +29,8 @@ const data = madeUpUser({ emptyProfile, memory });
 async function ask(question: string, earlier?: EarlierTurn[]): Promise<string | null> {
   const start = performance.now();
   try {
-    const { text, cut, toolCalls, modelCalls, usage } = await askCoach(question, data, earlier);
+    const { text, cut, toolCalls, modelCalls, usage, memoryChanges } = await askCoach(question, data, earlier);
+    memory.apply(memoryChanges);
     const seconds = ((performance.now() - start) / 1000).toFixed(1);
     const cost =
       (usage.input * PRICE.input + (usage.output + usage.thinking) * PRICE.output) / 1_000_000;

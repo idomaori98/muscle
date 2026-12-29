@@ -1,6 +1,7 @@
 import type { Equipment, Experience, Muscle, PlanChange, ProposedPlan } from "@training/shared";
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -16,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { MemoryKind } from "./coach-memory.js";
 
 // The owner of every per-user row. The first row is the fixed default user, created by the
 // seed before sign-up existed (A5). It is the owner's account, after getting an email and
@@ -236,7 +238,7 @@ export const planProposals = pgTable(
     changes: jsonb("changes").$type<PlanChange[]>(),
     // The whole new plan, instead of changes. JSON for the same reasons.
     newPlan: jsonb("new_plan").$type<Omit<ProposedPlan, "reason">>(),
-    // Why, in the coach's words. Kept because the answer itself is not saved.
+    // Why, in the coach's words. Shown on the card.
     reason: text("reason").notNull(),
     status: text("status").$type<ProposalStatus>().notNull().default("pending"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -308,5 +310,33 @@ export const coachTurns = pgTable(
   (t) => [
     // For "the last turns of this conversation".
     index("coach_turns_conversation").on(t.conversationId, t.createdAt),
+  ],
+);
+
+// What the coach remembers about a user: one lasting fact that they said. The coach saves, replaces and removes
+// facts by itself, so a fact that it ended stays here and the user can undo it. One that the user
+// deletes is really deleted.
+export const coachMemories = pgTable(
+  "coach_memories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The allowed values are in coach-memory.ts and are checked by the server, so a new kind needs no migration.
+    kind: text("kind").$type<MemoryKind>().notNull(),
+    fact: text("fact").notNull(),
+    // The question in which the user said it. Empty if the conversation is deleted, because the fact outlives it.
+    turnId: uuid("turn_id").references(() => coachTurns.id, { onDelete: "set null" }),
+    // The older fact that this one replaced, for undo.
+    replacesId: uuid("replaces_id").references((): AnyPgColumn => coachMemories.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // Empty while the coach remembers it. Otherwise when the coach replaced or removed it, and in which question.
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    endedTurnId: uuid("ended_turn_id").references(() => coachTurns.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    // For "everything the coach remembers now", which is read with every question.
+    index("coach_memories_current").on(t.userId, t.createdAt).where(sql`${t.endedAt} is null`),
   ],
 );

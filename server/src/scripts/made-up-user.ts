@@ -1,7 +1,7 @@
 // A made-up user for the terminal scripts, with plans, workouts and a profile. Gemini's free tier may use what it
 // is sent, so no real data, and this way the answers can be compared between runs.
 import type { ExerciseSession, Profile, ProposedPlan } from "@training/shared";
-import type { Memory, MemoryStore } from "../coach-memory.js";
+import type { Memory, MemoryChanges, MemoryStore } from "../coach-memory.js";
 import type { CoachData } from "../coach-tools.js";
 import type { NamedPlan } from "../plan-store.js";
 import { exerciseSeeds } from "../seed/exercises.js";
@@ -64,14 +64,14 @@ const PLANS: NamedPlan[] = [
 const FULL_PROFILE: Profile = { bodyWeight: 82, heightCm: 178, experience: "3_to_5_years" };
 const EMPTY_PROFILE: Profile = { bodyWeight: null, heightCm: null, experience: null };
 
-// A memory that lives only while the script runs.
-export function madeUpMemory(start: Omit<Memory, "id">[] = []): MemoryStore {
+// A memory that lives only while the script runs. The script applies the changes itself, after each answer.
+export function madeUpMemory(start: Omit<Memory, "id">[] = []): MemoryStore & { apply(changes: MemoryChanges): void } {
   let nextId = 1;
   const withId = (memory: Omit<Memory, "id">): Memory => ({ id: `made-up-${nextId++}`, ...memory });
   let memories = start.map(withId);
   return {
     list: async () => memories,
-    async apply({ saved, forgottenIds }) {
+    apply({ saved, forgottenIds }) {
       const gone = [...forgottenIds, ...saved.map((fact) => fact.replacesId)];
       const saidAt = new Date().toISOString();
       memories = [
@@ -82,7 +82,7 @@ export function madeUpMemory(start: Omit<Memory, "id">[] = []): MemoryStore {
   };
 }
 
-export function madeUpUser({ emptyProfile = false, memory = madeUpMemory() } = {}): CoachData {
+export function madeUpUser({ emptyProfile = false, memory = madeUpMemory() as MemoryStore } = {}): CoachData {
   // The new plan that waits, kept only while the script runs, so that a conversation can correct it.
   let waitingPlan: ProposedPlan | null = null;
 

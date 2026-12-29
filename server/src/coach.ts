@@ -1,7 +1,7 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import type { CoachTurn } from "@training/shared";
-import { describeMemories, type Memory, MEMORY_REMINDER } from "./coach-memory.js";
+import { describeMemories, type Memory, MEMORY_REMINDER, type MemoryChanges } from "./coach-memory.js";
 import { type CoachData, coachTools, PROPOSAL_TOOLS, type QuestionContext, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
@@ -68,9 +68,11 @@ export interface CoachAnswer {
   modelCalls: number;
   // The total of all the calls.
   usage: { input: number; output: number; thinking: number };
+  // What the coach wants to remember or forget. Nothing is saved yet: the caller does it, with the answer.
+  memoryChanges: MemoryChanges;
 }
 
-type Progress = Pick<CoachAnswer, "toolCalls" | "modelCalls" | "usage">;
+type Progress = Pick<CoachAnswer, "toolCalls" | "modelCalls" | "usage" | "memoryChanges">;
 
 const hasProposed = ({ toolCalls }: Progress) =>
   toolCalls.some((call) => PROPOSAL_TOOLS.includes(call.name) && !call.isError);
@@ -95,7 +97,12 @@ export async function askCoach(
   // stop that wait. So the answer races against a clock of ours, and the first to finish wins.
   let timer: NodeJS.Timeout | undefined;
   // Filled by the loop as it goes, so that it is known here also when the loop does not finish.
-  const progress: Progress = { toolCalls: [], modelCalls: 0, usage: { input: 0, output: 0, thinking: 0 } };
+  const progress: Progress = {
+    toolCalls: [],
+    modelCalls: 0,
+    usage: { input: 0, output: 0, thinking: 0 },
+    memoryChanges: { saved: [], forgottenIds: [] },
+  };
   const timeUp = new Promise<never>((_, reject) => {
     timer = setTimeout(
       () => reject(new Error(`No answer in ${TIME_LIMIT_MS / 1000} seconds.`)),
@@ -130,7 +137,12 @@ async function runLoop(
 ): Promise<CoachAnswer> {
   // Read once, so the numbers of the facts stay the same through the whole question.
   const memories = await data?.memory?.list();
-  const context: QuestionContext = { question, memories: memories ?? [], refusedKinds: new Set() };
+  const context: QuestionContext = {
+    question,
+    memories: memories ?? [],
+    memoryChanges: progress.memoryChanges,
+    refusedKinds: new Set(),
+  };
   // Everything said so far. Nothing is kept at Google, so each call sends all of it again.
   // From earlier turns only the text: the results of their tools are long, and may be out of date.
   const steps: Interactions.Step[] = [
@@ -189,7 +201,7 @@ async function runLoop(
       if (!text) {
         throw new Error(`The model returned no text (status: ${interaction.status}).`);
       }
-      return { text, cut: interaction.status === "incomplete", toolCalls, modelCalls, usage };
+      return { ...progress, text, cut: interaction.status === "incomplete" };
     }
 
     // The model's own steps go back exactly as they came: Gemini requires it, also for its

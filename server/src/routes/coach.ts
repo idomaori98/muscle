@@ -67,12 +67,16 @@ coachRouter.post("/ask", async (req, res) => {
     const { question } = parsed.data;
     const conversationId = await getCurrentConversationId(userId);
     const earlier = conversationId ? await getLastTurns(conversationId, MAX_EARLIER_TURNS) : [];
-    const { text, cut, modelCalls, usage } = await askCoach(question, coachDataFor(userId), earlier);
+    const { text, cut, modelCalls, usage, memoryChanges } = await askCoach(
+      question,
+      coachDataFor(userId),
+      earlier,
+    );
     // The size of the calls, to follow the cost. The question, the plans and the workouts are
     // private and not logged.
     console.log(`Coach: ${modelCalls} calls, ${usage.input} in, ${usage.output} out, ${usage.thinking} thinking`);
     try {
-      await saveTurn(userId, conversationId, { question, answer: text, cut });
+      await saveTurn(userId, conversationId, { question, answer: text, cut }, memoryChanges);
     } catch (error) {
       // The answer is already here and paid for, so the user still gets it. The coach will not remember it.
       // Drizzle's error holds the question and the answer, which are private, so only the database's own
