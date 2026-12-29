@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-28: A0 to A3, A5 and B1 to B3 are done and live. B4 is in progress. Update the progress column as milestones finish.
+> Status as of 2026-12-29: A0 to A3, A5 and B1 to B3 are done and live. B4 is in progress: the memory is on, and its screen is left. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -65,18 +65,24 @@ B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" a
 B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
 
 1. The `remember` tool with the server's checks, only in the terminal, measured with `coach:memory`. Done (2026-12-28).
-   The last run on all the messages (2026-12-29) got
-   34 of 36 right, one had no answer, and nothing was saved that should not be. One mistake was two facts saved as one, which was left. The
-   other was a garbled word in a quote, which was fixed and measured again. A new plan still fits in the 4 calls when there are also facts to save.
 2. The table `coach_memories` (migration 0014), and saving the changes together with the answer. Done (2026-12-29):
    checked on a temporary database, then applied to the real one. The memory stays off on the live site until step 3.
 3. Showing the changes, with Undo:
    - 3a the server: `memoryChanges` in every answer and in the conversation, and `POST /coach/memories/:id/undo`. Done (2026-12-29),
-     checked on a temporary database. The memory is still off on the live site.
-   - 3b (next) the screen: "Saved to memory" under the answer, with Undo, the note about what is sent to Google, and connecting
-     the memory in `server/src/coach-data.ts`. The client and the server are deployed apart, so the screen must also work when an
-     answer has no `memoryChanges`.
-4. The memory screen, with delete. Deleting a fact should also delete the older ones that it replaced, which are kept for Undo. Where it goes is not decided: Account or Coach.
+     checked on a temporary database. Pushed together with 3b.
+   - 3b the screen: "Saved to memory" under the answer, with Undo, the note about what is sent to Google, and connecting
+     the memory in `server/src/coach-data.ts`. Done (2026-12-29), approved by the owner and pushed, which
+     turns the memory on for the live site.
+     - Checked in a phone-sized browser with Gemini and a temporary database: saving, replacing, removing, undo, both error
+       messages, coming back to the screen, and a new chat that uses the memory. After that only the model's part changed.
+     - That part got three fixes, for a missing `forget` tool, the language of the answer, and "remember that…" that saved nothing
+       (see "Memory" in `agent.md`). Then `coach:memory` got 41 of 41 right, and one message (`goal-en`) had no answer, because the
+       model wrote a broken tool request.
+     - The second try for a broken request was added last. It was checked only with made-up replies, because the day's calls were
+       used up. **When there are calls again, run `coach:memory -- x3 goal-en`.**
+     - Not checked: a question on the live site, and a real phone.
+4. (next) The memory screen, with delete. See "Open questions for B4". Until it exists, a fact from an older chat can
+   be removed only by asking the coach to forget it, because Undo is shown only in the current chat.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -119,7 +125,9 @@ other exercise named. Ask each in several wordings and more than once: the first
 and another one failed on the live site. For a conversation, use `coach:ask -- --chat`: a short follow-up ("and pull-ups?"), a proposal and then a
 correction of it, and a new plan with details missing, then "replace the squat with the leg press" and "remove the face pull".
 The free tier allows 15 model calls a minute, so ask at most about six
-at once and wait a minute between groups. Only `coach:ask` uses made-up data: a question from the
+at once and wait a minute between groups. **It also allows 500 calls a day**, and the live site uses the same
+key (see `deployment.md`), so before measuring, think of what is left for the owner: a full `coach:memory` takes about 75, and on 2026-12-29 the measurements used up the day. The count
+starts again at about 10:00 in Israel. For the loop itself, made-up replies to `fetch` are enough and cost no calls. Only `coach:ask` and `coach:memory` use made-up data: a question from the
 app, also on the local dev server, sends the user's real plans and workouts to Google.
 
 Known and not yet done:
@@ -150,7 +158,12 @@ Known and not yet done:
 - A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
   the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
   the fixed English sentence instead of the coach's answer. The limit was not changed.
-- In one test the coach wrote the reason of an English question in Hebrew, after a conversation in Hebrew.
+- In one test the coach wrote the reason of an English question in Hebrew, after a conversation in Hebrew. On 2026-12-29 the
+  language of the answer was fixed for a user with a memory. The reason on a card was not checked again.
+- When the day's calls to Gemini are used up, a question waits the whole 30 seconds and then gets the general error. Nothing
+  tells the user that it is the daily limit.
+- In a test the coach suggested a cable exercise to a user whose memory says dumbbells only. Only a new plan is checked against
+  the equipment by the server.
 - The warning about a heavy weight in a new plan starts 2% above the last workouts, so a normal step, such as from 87.5 to 90 kg, can
   also get it.
 - The coach does not always say what else it changed when it corrects a new plan.
@@ -188,7 +201,7 @@ Known and not yet done:
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
-| B4 | Memory: the agent saves facts, and a memory screen with delete | in progress: the tool works in the terminal only |
+| B4 | Memory: the agent saves facts, and a memory screen with delete | in progress: the coach saves facts and the user can undo; the memory screen is left |
 | B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
@@ -653,6 +666,12 @@ editor was never checked; `PUT` itself was checked with `curl`.
   tier.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
   Not yet raised with the owner.
+
+## Open questions for B4
+
+- **Where the memory screen goes:** in Account or on the Coach screen. To ask the owner before building it.
+- **Deleting a fact there (proposal):** it should also delete the older facts that it replaced, which are kept only for Undo.
+- **A separate call that looks for facts** after every answer stays the next option, if the model misses too many in real use.
 
 ## Open questions for B3
 

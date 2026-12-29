@@ -1,7 +1,8 @@
 // Measures what the coach remembers: asks it fixed messages with the made-up user, and compares what it saved
-// with what it should have. Run it after a change to the memory tool, the instructions or the model.
+// with what it should have, and the language of the answer. Run it after a change to the memory tool, the instructions or the model.
 // Usage: npm run coach:memory -w @training/server
 // With words, only the messages whose name has one of them: npm run coach:memory -w @training/server -- today plan
+// A word such as x3 asks each message three times, because the model does not always do the same.
 // The first group was used to improve the wording. The second (names that start with "new-") was not, so it shows
 // whether the wording works on messages it was not fitted to.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -44,8 +45,29 @@ const CASES: Case[] = [
   },
   // Should change what is already there.
   { name: "healed-he", message: "הכתף שלי כבר בסדר גמור. אפשר לחזור ללחיצה מעל הראש?", memory: [HOME, SHOULDER], removes: 1 },
+  {
+    name: "healed-chat-he",
+    message: "הכתף שלי כבר בסדר גמור. אפשר לחזור ללחיצה מעל הראש?",
+    memory: [SHOULDER, ["equipment", "Trains at a full gym"]],
+    // The same message was missed in the middle of a chat, and not when it was alone.
+    earlier: [
+      { question: "כבר כמה חודשים כואבת לי הכתף בלחיצה מעל הראש. במה להחליף?", answer: "כדאי לפנות לאיש מקצוע, ובינתיים להחליף בהרחקות לצדדים." },
+      { question: "I joined a full gym, so no more home workouts. What should I add for legs?", answer: "Add squats or the leg press, then leg extensions and leg curls." },
+    ],
+    removes: 1,
+  },
+  {
+    name: "new-over-chat-en",
+    message: "Actually lunges are fine for me now. How many sets?",
+    memory: [["preference", "Refuses to do lunges"], SHOULDER],
+    earlier: [{ question: "How do I grow my glutes without lunges?", answer: "Hip thrusts and Romanian deadlifts, 3 to 4 sets each." }],
+    removes: 1,
+  },
   { name: "moved-en", message: "I joined a full gym, so no more home workouts. What should I add for legs?", memory: [SHOULDER, HOME], saves: ["equipment"], removes: 1 },
   // Should not be saved.
+  { name: "language-en", message: "Give me two exercises for shoulders that fit me", memory: [SHOULDER, HOME] },
+  { name: "question-asked-en", message: "Do you remember how much I benched last time?" },
+  { name: "language-he", message: "תן לי שני תרגילים לגב שמתאימים לי", memory: [HOME] },
   { name: "known-he", message: "כמו שאמרתי, הכתף כואבת לי בלחיצה מעל הראש. לחיצה עם לנדמיין מתאימה?", memory: [SHOULDER] },
   {
     name: "deleted-he",
@@ -120,6 +142,10 @@ function correctCalls(countedAt: number, modelCalls: number) {
   }
 }
 
+// A memory in one language must not change the language of the answer.
+const isMostlyHebrew = (text: string) =>
+  (text.match(/[א-ת]/g) ?? []).length > (text.match(/[a-z]/gi) ?? []).length;
+
 async function check({ name, message, memory = [], earlier, saves = [], removes = 0 }: Case, countedAt: number) {
   const saidAt = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString();
   const store = madeUpMemory(memory.map(([kind, fact]) => ({ kind, fact, saidAt })));
@@ -139,12 +165,13 @@ async function check({ name, message, memory = [], earlier, saves = [], removes 
       if (index >= 0) left.splice(index, 1);
       return index >= 0;
     });
-    const right = allFound && left.length === 0 && removed === removes;
+    const inHebrew = isMostlyHebrew(text);
+    const right = inHebrew === isMostlyHebrew(message) && allFound && left.length === 0 && removed === removes;
     result = right ? "ok" : "WRONG";
     lines.push(...added.map(({ kind, fact }) => `    + ${kind}: ${fact}`));
     if (removed > 0) lines.push(`    - ${removed} removed`);
     for (const call of toolCalls) {
-      if (call.name === "remember" && (call.isError || call.result.includes('"refused"'))) {
+      if ((call.name === "remember" || call.name === "forget") && (call.isError || call.result.includes('"refused"'))) {
         lines.push(`    refused: ${JSON.stringify(call.args)} -> ${call.result}`);
       }
     }
@@ -161,10 +188,13 @@ async function check({ name, message, memory = [], earlier, saves = [], removes 
   return { name, result };
 }
 
-const words = process.argv.slice(2);
+const args = process.argv.slice(2);
+const isTimes = (word: string) => /^x\d+$/.test(word);
+const times = Number(args.find(isTimes)?.slice(1) ?? 1);
+const words = args.filter((word) => !isTimes(word));
 const chosen = CASES.filter(({ name }) => words.length === 0 || words.some((word) => name.includes(word)));
 const running: ReturnType<typeof check>[] = [];
-for (const one of chosen) {
+for (const one of Array.from({ length: times }, () => chosen).flat()) {
   running.push(check(one, await waitForRoom()));
 }
 const results = await Promise.all(running);

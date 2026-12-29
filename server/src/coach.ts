@@ -1,7 +1,17 @@
 // The only file that talks to Gemini: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import type { CoachTurn } from "@training/shared";
-import { describeMemories, type Memory, MEMORY_REMINDER, type MemoryChanges } from "./coach-memory.js";
+import {
+  describeMemories,
+  FORGET_TOOL,
+  mayAskToRemember,
+  type Memory,
+  memoryDecisionTools,
+  MEMORY_TOOL,
+  type MemoryChanges,
+  memoryReminder,
+  MISSED_MEMORY_NOTE,
+} from "./coach-memory.js";
 import { type CoachData, coachTools, PROPOSAL_TOOLS, type QuestionContext, runCoachTool } from "./coach-tools.js";
 
 // Cheap and fast, which is enough for a short answer. To try another model, change it here.
@@ -154,11 +164,16 @@ async function runLoop(
       type: "user_input",
       content: [
         { type: "text", text: question },
-        ...(memories ? [{ type: "text" as const, text: MEMORY_REMINDER }] : []),
+        ...(memories ? [{ type: "text" as const, text: memoryReminder(question) }] : []),
       ],
     },
   ];
   const { toolCalls, usage } = progress;
+
+  // Whether a memory tool still has to be asked for, before an answer is accepted.
+  let checkMemory = memories !== undefined && mayAskToRemember(question);
+  // An answer that waits for that decision.
+  let heldAnswer: { text: string; cut: boolean } | null = null;
 
   for (let modelCalls = 1; modelCalls <= MAX_MODEL_CALLS; modelCalls++) {
     // The user already got an error, so do not pay for another call.
@@ -168,7 +183,7 @@ async function runLoop(
 
     const lastCall = data !== undefined && modelCalls === MAX_MODEL_CALLS;
     const lastCallNote = lastCall ? LAST_CALL + (hasProposed(progress) ? "" : NOTHING_PROPOSED) : "";
-    const interaction = await client.interactions.create(
+    const interaction: Interactions.Interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
         system_instruction: coachInstructions(data !== undefined, memories) + lastCallNote,
@@ -178,12 +193,14 @@ async function runLoop(
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
         // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
-        ...(data && !lastCall && { tools: coachTools(memories !== undefined) }),
+        ...(data && !lastCall && { tools: heldAnswer ? memoryDecisionTools : coachTools(memories !== undefined) }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking. An answer is much shorter,
           // but a whole new plan is one long tool request.
           max_output_tokens: 2048,
           thinking_level: "minimal",
+          // It has to call one of the tools.
+          ...(heldAnswer && { tool_choice: "any" }),
         },
       },
       { timeout_ms: timeLeft },
@@ -192,14 +209,34 @@ async function runLoop(
     usage.output += interaction.usage?.total_output_tokens ?? 0;
     usage.thinking += interaction.usage?.total_thought_tokens ?? 0;
 
+    // Sometimes the model writes a tool request that is not valid JSON. Google returns no steps then, and says to try
+    // again. It counts as one of the calls.
+    if (interaction.errors?.some(({ code }) => code === "malformed_tool_call") && modelCalls < MAX_MODEL_CALLS) continue;
+
     const newSteps = interaction.steps ?? [];
     const requests = newSteps.filter((step) => step.type === "function_call");
+
+    if (heldAnswer) {
+      const changesMemory = requests.some(({ name }) => name === MEMORY_TOOL || name === FORGET_TOOL);
+      if (!changesMemory) return { ...progress, ...heldAnswer };
+      heldAnswer = null;
+    }
 
     // No tool requested: this is the answer.
     if (!data || requests.length === 0) {
       const text = interaction.output_text?.trim();
       if (!text) {
         throw new Error(`The model returned no text (status: ${interaction.status}).`);
+      }
+      // Once, and only if there is a call left for the tool and one for the answer after it.
+      if (checkMemory && modelCalls <= MAX_MODEL_CALLS - 2) {
+        checkMemory = false;
+        heldAnswer = { text, cut: interaction.status === "incomplete" };
+        steps.push(...newSteps, {
+          type: "user_input",
+          content: [{ type: "text", text: MISSED_MEMORY_NOTE }],
+        });
+        continue;
       }
       return { ...progress, text, cut: interaction.status === "incomplete" };
     }
@@ -209,6 +246,7 @@ async function runLoop(
     steps.push(...newSteps);
     for (const { id, name, arguments: args } of requests) {
       const result = await runCoachTool(name, args, data, context);
+      if (name === MEMORY_TOOL || name === FORGET_TOOL) checkMemory = false;
       toolCalls.push({ name, args, result: result.text, isError: result.isError });
       steps.push({
         type: "function_result",

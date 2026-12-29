@@ -1,6 +1,6 @@
 # Code Structure
 
-> Status: reflects the code as of B3 step 5a (2026-12-28). The code is the source of truth.
+> Status: reflects the code as of B4 step 3b (2026-12-29). The code is the source of truth.
 
 ## Purpose
 
@@ -122,6 +122,9 @@ API change would need two commits).
     (`client/src/lib/conversation.ts`) hold the user's id, because an answer can arrive after another user logged in.
   - The screen scrolls to the last question and not to the end, so a long answer is read from its start.
   - "New chat" asks for a confirmation, because old chats are not shown anywhere.
+  - What the coach changed in its memory is under each answer (`client/src/components/MemoryChanges.tsx`), with Undo on each change
+    that can still be undone. After a change or an undo the chat is read again, because it can decide whether an earlier change of the same
+    fact can be undone.
   - Every message uses `dir="auto"`, so its first letter decides the direction, and is shown as plain text, never as HTML.
   - A `429` is an expected answer, so `askCoach` returns it and the screen says that today's questions
     are used up. Any other failure is thrown and gets the general message.

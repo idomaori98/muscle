@@ -6,6 +6,7 @@ import type {
   ExerciseSession,
   LastSets,
   LoginInput,
+  MemoryChange,
   NewPlanProposal,
   Plan,
   PlanInput,
@@ -265,6 +266,25 @@ export async function endConversation(): Promise<void> {
   if (!res.ok) {
     throw requestError(res);
   }
+}
+
+// Takes back one change that the coach made in its memory. When a later question changed the same fact (409), nothing is
+// undone, and the screen explains it.
+export async function undoMemoryChange({
+  id,
+  kind,
+}: Pick<MemoryChange, "id" | "kind">): Promise<"undone" | "changed-since"> {
+  const res = await fetch(`${apiUrl}/coach/memories/${id}/undo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 409) return "changed-since";
+  if (!res.ok) {
+    throw requestError(res);
+  }
+  return "undone";
 }
 
 // What the coach proposed and waits for the user.

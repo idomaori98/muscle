@@ -8,6 +8,7 @@ import {
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { askCoach, endConversation, fetchConversation } from "../api.ts";
 import form from "../components/AuthForm.module.css";
+import MemoryChanges from "../components/MemoryChanges.tsx";
 import Proposals from "../components/Proposals.tsx";
 import screen from "../components/Screen.module.css";
 import { askKeyOf, conversationKeyOf } from "../lib/conversation.ts";
@@ -45,6 +46,11 @@ function CoachScreen() {
         conversationKey,
         (old) => old && { turns: [...old.turns, { id: crypto.randomUUID(), question: asked, ...result }] },
       );
+      // The new change may be of a fact from an earlier question, which then cannot be undone there any more. A
+      // change was saved together with the answer, so reading the chat again cannot lose it.
+      if (result.memoryChanges?.length) {
+        void queryClient.invalidateQueries({ queryKey: conversationKey });
+      }
     },
     onError: (_error, asked) => giveBack(asked),
     // The coach may have proposed something. Also after an error, because the answer can fail after the
@@ -128,7 +134,8 @@ function CoachScreen() {
       {conversation.isSuccess && turns.length === 0 && waiting === undefined && (
         <p className={screen.muted}>
           Ask about training, your progress or your plans. You can also ask for a change to a plan, or
-          for a whole new one, and approve it here.
+          for a whole new one, and approve it here. The coach remembers lasting things you tell it, such as
+          an injury or your equipment, and shows you when it does.
         </p>
       )}
 
@@ -150,6 +157,8 @@ function CoachScreen() {
             {turn.cut && (
               <p className={styles.note}>The answer was too long and stops in the middle.</p>
             )}
+            {/* `?.` and `??`: right after a deploy, the server may still be the version that does not send them. */}
+            <MemoryChanges changes={turn.memoryChanges ?? []} />
           </div>
         ))}
         {waiting !== undefined && (
@@ -205,8 +214,8 @@ function CoachScreen() {
         </div>
         {/* Always here and not with the answer, because by then it was already sent. */}
         <p className={styles.note}>
-          The coach can be wrong. This chat, and what it needs from your plans, workouts and profile, are
-          sent to Google, which may use them to improve its products.
+          The coach can be wrong. This chat, what it remembers about you, and what it needs from your plans,
+          workouts and profile, are sent to Google, which may use them to improve its products.
         </p>
       </form>
     </main>

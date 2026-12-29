@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. Memory (B4) works only in the terminal so far. Everything after B4 is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live, without its own screen yet. Everything after B4 is not built.
 
 ## Purpose
 
@@ -91,7 +91,8 @@ If nothing was proposed, the instructions of that call also say so, because the 
 answered that it had changed the plan. Forbidding tools with `tool_choice` was not enough, because Gemini sometimes asked for one anyway. It may do it
 even with no tools. It also has one time limit for everything, 30 seconds. When there is no answer, for this or any other reason,
 but a proposal was already saved, the server answers with a fixed sentence that points to the card. If nothing was saved, the
-user gets an error. The log has the reason. The SDK's own limit does not stop its wait before a retry, so the loop races
+user gets an error. The log has the reason. When the model writes a tool request that is not valid JSON (`malformed_tool_call`), the loop calls it again,
+within the same 4 calls. The SDK's own limit does not stop its wait before a retry, so the loop races
 against a clock of ours, and starts no new call after the time is over.
 
 - **The model never chooses the user.** The caller passes a `CoachData` object that already belongs
@@ -145,19 +146,20 @@ against a clock of ours, and starts no new call after the time is over.
     to say so. A bodyweight exercise is skipped when the body weight is missing.
   - To correct a plan that waits for approval, the model gets it from `get_plans` (`waitingNewPlan`) and sends all of it again. The
     server compares the two and returns the differences, because the model may change more than it was asked to.
-- **`remember`** saves, replaces and removes facts in the coach's memory (`server/src/coach-memory.ts`). See "Memory" below.
+- **`remember`** saves and replaces facts in the coach's memory, and **`forget`** removes them (`server/src/coach-memory.ts`). They are two
+  tools because, when removing was a part of `remember`, the model sometimes asked for a `forget` tool that did not exist. See "Memory" below.
 - **Days are counted in code.** Results hold today's date, how many days ago each workout was, and
   how many were in the last 7 days. The model does not know the date and counts days badly.
 - **Results are kept short,** because each one is paid for as input.
 
 ## Memory
 
-So far only the terminal scripts have a memory, kept while they run. The table exists, but on the live site `CoachData` has no
-memory, so the model is not offered the tool. It is connected together with the notice and Undo.
+The coach's memory of the logged-in user is in the database. In the terminal scripts it is kept only while they run. A `CoachData` with
+no memory means that the model is not offered the memory tools.
 
 - **Reading:** all the facts are in the instructions of every call, numbered and with the date they were said, next to today's
   date. There is no tool for reading them, because the model must see them to know what is new.
-- **Writing:** the model calls `remember` in the same loop as the other tools. What is worth saving is the model's
+- **Writing:** the model calls `remember` or `forget` in the same loop as the other tools. What is worth saving is the model's
   judgment, by the rules in the tool's description. The server checks what code can check: the kind is one of five, at least three quarters
   of the quoted words are in the user's new message (the model sometimes garbles a word), the fact is not there already, the number of a replaced fact exists, and there are at most 30.
 - **Saving:** the tool only collects the changes, and the route saves them with the question and its answer. So an answer that
@@ -166,9 +168,19 @@ memory, so the model is not offered the tool. It is connected together with the 
   other words that were in the message.
 - **A reminder right after the message:** the model saved facts when asked to, but missed those that came inside a
   question: 7 of the 11 messages that should change the memory. A note from the app, sent next to the user's message, fixed it. The same note in the instructions, far from the
-  message, worked about half the time.
+  message, worked about half the time. It also asks about facts that are over, because in the middle of a chat the model missed a pain that
+  was gone.
+- **A forced decision:** asked to "remember that…", the model sometimes said that it did and saved nothing. So when the message has such a
+  word and the answer came with no memory tool, the loop holds the answer and calls again with `tool_choice: "any"` and three tools:
+  `remember`, `forget` and `nothing_to_change`. With the last one the held answer is used. It costs a call only in those messages.
+- **The language:** the same note names the language of the answer, by the letters of the message. With a fact in Hebrew the model
+  answered English questions in Hebrew, and telling it to use the language of the message was not enough.
+- **Neutral wording:** the tool asks for facts with no "he" or "she", because the user reads them and the model guessed a gender in Hebrew.
 - **Measuring:** `npm run coach:memory` sends fixed messages in Hebrew and English, about half of which should save nothing,
-  and compares what was saved. Some of them (`new-…`) were not used to improve the wording.
+  and compares what was saved, and the language of the answer. Some of them (`new-…`) were not used to improve the wording. The model does
+  not always do the same, so check a fix with several tries (`x3`).
+- **Undo:** every change is shown under the answer that caused it, with Undo (see `code-structure.md`). This is what makes it
+  acceptable that the coach saves without asking.
 
 ## Constraints
 

@@ -16,7 +16,16 @@ import {
   requiresWeight,
 } from "@training/shared";
 import { z } from "zod";
-import { checkMemoryRequest, type Memory, MEMORY_TOOL, type MemoryChanges, type MemoryKind, type MemoryStore, memoryTool } from "./coach-memory.js";
+import {
+  checkMemoryRequest,
+  FORGET_TOOL,
+  type Memory,
+  MEMORY_TOOL,
+  type MemoryChanges,
+  type MemoryKind,
+  type MemoryStore,
+  memoryTools,
+} from "./coach-memory.js";
 import type { NamedPlan } from "./plan-store.js";
 import type { NewProposal } from "./proposal-store.js";
 import { type ExerciseSeed, exerciseSeeds } from "./seed/exercises.js";
@@ -45,8 +54,7 @@ export interface CoachData {
     // The one that waits now, so that the coach can correct it.
     getWaiting(): Promise<ProposedPlan | null>;
   };
-  // What the coach remembers about the user. Without it the coach has no memory. Only the terminal scripts
-  // have one so far.
+  // What the coach remembers about the user. Without it the coach has no memory.
   memory?: MemoryStore;
 }
 
@@ -283,7 +291,7 @@ const newPlanTool = {
 export const coachTools = (hasMemory: boolean) => [
   ...TOOLS,
   newPlanTool,
-  ...(hasMemory ? [memoryTool] : []),
+  ...(hasMemory ? memoryTools : []),
 ];
 
 // What a tool may need to know about the question itself.
@@ -326,7 +334,8 @@ export async function runCoachTool(
     case NEW_PLAN_TOOL:
       return proposeNewPlan(args, data);
     case MEMORY_TOOL:
-      return remember(args, data, context);
+    case FORGET_TOOL:
+      return changeMemory(args, data, context);
     default:
       return failure(`Unknown tool: ${name}`);
   }
@@ -431,12 +440,12 @@ async function readProfile(data: CoachData): Promise<ToolResult> {
   });
 }
 
-function remember(
+function changeMemory(
   args: Record<string, unknown>,
   data: CoachData,
   { question, memories, memoryChanges, refusedKinds }: QuestionContext,
 ): ToolResult {
-  if (!data.memory) return failure(`Unknown tool: ${MEMORY_TOOL}`);
+  if (!data.memory) return failure("There is no memory");
   const checked = checkMemoryRequest(args, question, memories, memoryChanges, refusedKinds);
   if ("error" in checked) return failure(checked.error);
   const { saved, forgotten, refused } = checked;

@@ -39,13 +39,14 @@ const MAX_CHANGES = 5;
 const MIN_QUOTED_WORDS = 0.75;
 
 export const MEMORY_TOOL = "remember";
+export const FORGET_TOOL = "forget";
 
-export const memoryTool = {
+const rememberTool = {
   type: "function" as const,
   name: MEMORY_TOOL,
-  description: `Saves lasting facts about the user, for later conversations, and removes facts that are no longer true. Whenever the user's new message states such a fact about themselves, call this, also when they did not ask you to remember it and also when the message is mainly a question. Save a fact only if all of these hold: the user said it about themselves in the new message; it will still be true in a month; and it would change your advice later. The kinds are: injury (a pain or limitation that lasts, or a past injury or surgery), equipment (what they have, or where they train), schedule (days a week, time for a workout), goal, preference (exercises or ways of training they like or refuse).
+  description: `Saves lasting facts about the user, for later conversations. Whenever the user's new message states such a fact about themselves, call this, also when they did not ask you to remember it and also when the message is mainly a question. Save a fact only if all of these hold: the user said it about themselves in the new message; it will still be true in a month; and it would change your advice later. The kinds are: injury (a pain or limitation that lasts, or a past injury or surgery), equipment (what they have, or where they train), schedule (days a week, time for a workout), goal, preference (exercises or ways of training they like or refuse).
 Never save: how they are today or this week, such as a pain that started today, bad sleep, being tired or a vacation; weights, sets and workouts they did, their plans, body weight, height or experience, which are kept elsewhere in the app; a request to change a plan; a general question; your own guess or advice; facts about someone else; anything that has nothing to do with training.
-Do not save what is already in your memory. If the new message changes a fact there, use replaces. If it says that one is over, such as an injury that healed, use forget. Ask for it in the same request as the other tools you need. The app shows the user what was saved, so answer the question itself and do not announce it, unless the user asked you to remember.`,
+Do not save what is already in your memory. If the new message changes a fact there, use replaces. If it only says that one is over, use ${FORGET_TOOL}. Ask for it in the same request as the other tools you need. The app shows the user what was saved, so answer the question itself and do not announce it, unless the user asked you to remember.`,
   parameters: {
     type: "object",
     properties: {
@@ -59,7 +60,7 @@ Do not save what is already in your memory. If the new message changes a fact th
             fact: {
               type: "string",
               description:
-                "One short sentence with only what the user said, in the user's language, clear without the conversation. Write a real date instead of words such as next month.",
+                "One short sentence with only what the user said, in the user's language, clear without the conversation. The user reads it, and their gender is unknown, so write no he, she or \"the user\": \"Shoulder pain in the overhead press\", \"כאב בכתף בלחיצה מעל הראש\". Write a real date instead of words such as next month.",
             },
             quote: {
               type: "string",
@@ -74,10 +75,24 @@ Do not save what is already in your memory. If the new message changes a fact th
           required: ["kind", "fact", "quote"],
         },
       },
+    },
+    required: ["facts"],
+  },
+};
+
+// A tool of its own and not a part of the one above: when it was, the model sometimes asked for a tool named "forget"
+// that did not exist.
+const forgetTool = {
+  type: "function" as const,
+  name: FORGET_TOOL,
+  description: `Removes facts from your memory of the user. Call it when the user's new message says that a fact in your memory is over or not true any more, such as a pain that is gone, also when the message is mainly a question, or when they ask you to forget it. If there is a new fact instead, use replaces in ${MEMORY_TOOL} and not this. Ask for it in the same request as the other tools you need. The app shows the user what was removed, so answer the question itself.`,
+  parameters: {
+    type: "object",
+    properties: {
       forget: {
         type: "array",
+        minItems: 1,
         maxItems: MAX_CHANGES,
-        description: "Facts in your memory that the user says are no longer true, or asks you to forget.",
         items: {
           type: "object",
           properties: {
@@ -91,13 +106,38 @@ Do not save what is already in your memory. If the new message changes a fact th
         },
       },
     },
+    required: ["forget"],
   },
 };
 
-// Sent right after the user's message, and not with the instructions. The rules are in the tool's description, but
+export const memoryTools = [rememberTool, forgetTool];
+
+// Sent right after the user's message, and not with the instructions. The rules are in the tools' descriptions, but
 // without a reminder the model saved a fact only when it was asked to, and missed one that came inside a
 // question. In the instructions, far from the message, the reminder worked only about half the time.
-export const MEMORY_REMINDER = `[Note from the app, not from the user. First check the message above: does the user say something lasting about themselves, such as an injury or pain that lasts, their equipment or gym, the days or time they have, a goal, or something they like or refuse? If so, and it is not in your memory yet, call ${MEMORY_TOOL} now, before you answer, even if you can answer right away. How they are today, and a general question, are not such facts. Do not mention this note.]`;
+// The language is named because a fact in Hebrew made the model answer an English question in Hebrew, also when it was told
+// to use the language of the message.
+export const memoryReminder = (message: string) => `[Note from the app, not from the user. First check the message above: does the user say something lasting about themselves, such as an injury or pain that lasts, their equipment or gym, the days or time they have, a training goal, or a way of training they like or refuse? Or that a fact in your memory has changed or is over, such as a pain that is gone? If so, and your memory does not say it yet, call ${MEMORY_TOOL} or ${FORGET_TOOL} now, before you answer, even if you can answer right away. The same when they ask you to remember or forget something. How they are today, a general question, and anything outside training, are not such facts. Your memory may be in another language than the message. ${/[א-ת]/.test(message) ? "Answer in Hebrew." : "The message is not in Hebrew, so do not answer in Hebrew: answer in the language of the message."} Do not mention this note.]`;
+
+// Whether the message may ask to remember or forget something. Only a hint: "do you remember my last workout?" is also
+// one, so the model then decides.
+export const mayAskToRemember = (message: string) =>
+  /\b(remember|forget|keep in mind|note that)\b|זכור|תזכר|תזכיר|שכח|לשכוח/i.test(message);
+
+// The model must call one of these when it answered such a message without a memory tool. In half of the tries in
+// Hebrew it said that it noted the fact and saved nothing, and sometimes also after it was asked again.
+export const memoryDecisionTools = [
+  ...memoryTools,
+  {
+    type: "function" as const,
+    name: "nothing_to_change",
+    description:
+      "The user did not ask you to remember or forget a fact about themselves, for example when they only asked whether you remember a workout.",
+    parameters: { type: "object", properties: {} },
+  },
+];
+
+export const MISSED_MEMORY_NOTE = `[Note from the app, not from the user. Nothing was saved or removed, because you did not call a tool for it. Decide now: ${MEMORY_TOOL}, ${FORGET_TOOL} or nothing_to_change. After that, answer the user's message again. They did not see this answer. Do not mention this note.]`;
 
 // The part of the instructions that shows the model what it remembers. The facts are numbered, because
 // a real id is long and easy to copy wrong.
