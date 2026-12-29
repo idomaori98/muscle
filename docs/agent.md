@@ -180,7 +180,8 @@ no memory means that the model is not offered the memory tools.
   and compares what was saved, and the language of the answer. Some of them (`new-…`) were not used to improve the wording. The model does
   not always do the same, so check a fix with several tries (`x3`).
 - **Undo:** every change is shown under the answer that caused it, with Undo (see `code-structure.md`). This is what makes it
-  acceptable that the coach saves without asking.
+  acceptable that the coach saves without asking. It changes the memory and not the chat: the model still sees the user's message among the
+  last 10 turns, but cannot save the fact from it again, because the quote must be in the new message.
 
 ## Constraints
 

@@ -62,17 +62,16 @@ B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" a
 6. Questions from guests: dropped (the owner, 2026-12-28, see "Decisions for guest mode"). The coach needs a login, and the
    login screen says so to a guest who taps the Coach tab.
 
-B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
+B4, memory, is built and live (2026-12-29), with one check left. See "Decisions for the memory". The steps:
 
 1. The `remember` tool with the server's checks, only in the terminal, measured with `coach:memory`. Done (2026-12-28).
 2. The table `coach_memories` (migration 0014), and saving the changes together with the answer. Done (2026-12-29):
-   checked on a temporary database, then applied to the real one. The memory stays off on the live site until step 3.
+   checked on a temporary database, then applied to the real one.
 3. Showing the changes, with Undo:
    - 3a the server: `memoryChanges` in every answer and in the conversation, and `POST /coach/memories/:id/undo`. Done (2026-12-29),
-     checked on a temporary database. Pushed together with 3b.
+     checked on a temporary database.
    - 3b the screen: "Saved to memory" under the answer, with Undo, the note about what is sent to Google, and connecting
-     the memory in `server/src/coach-data.ts`. Done (2026-12-29), approved by the owner and pushed, which
-     turns the memory on for the live site.
+     the memory in `server/src/coach-data.ts`. Done and live (2026-12-29).
      - Checked in a phone-sized browser with Gemini and a temporary database: saving, replacing, removing, undo, both error
        messages, coming back to the screen, and a new chat that uses the memory. After that only the model's part changed.
      - That part got three fixes, for a missing `forget` tool, the language of the answer, and "remember that…" that saved nothing
@@ -80,11 +79,14 @@ B3 is done. **Now: B4, memory.** See "Decisions for the memory". The steps:
        model wrote a broken tool request.
      - The second try for a broken request was added last. It was checked only with made-up replies, because the day's calls were
        used up. **When there are calls again, run `coach:memory -- x3 goal-en`.**
-     - Not checked: a question on the live site, and a real phone.
+     - On the live site only the deploy, the health checks and the refusal without a login were checked. Not checked: a question there, and
+       a real phone. The owner was asked to try both, and has not reported yet.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
-B4 is built and live. One check is left, `coach:memory -- x3 goal-en` (see step 3b). **Next: B5,** RAG on our own knowledge docs. Its open questions
-are under "Open questions", and they go to the owner before any code.
+**Next:**
+
+1. Run `coach:memory -- x3 goal-en`, when the day's calls to Gemini are back (about 10:00 in Israel).
+2. **B5,** RAG on our own knowledge docs. Nothing was started. First the owner decides what is in "Open questions for B5".
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -156,7 +158,7 @@ Known and not yet done:
 - A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
-- The owner has not reported trying the chat, or asking for a whole new plan, on the live site or on a phone.
+- The owner has not reported trying the chat, the memory, or asking for a whole new plan, on the live site or on a phone.
 - A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
   the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
   the fixed English sentence instead of the coach's answer. The limit was not changed.
@@ -649,7 +651,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   people, and the coach's own guesses. So "rejected machines twice", an example from planning, is not saved.
 - **The model quotes the user, and the server looks for the quote in the new message.** It stops made-up facts, and
   a deleted fact from coming back out of an earlier message. It does not prove that the model understood.
-- **A changed fact replaces the old one,** and one that is over is deleted, also by the coach itself.
+- **A changed fact replaces the old one,** and one that is over is removed, also by the coach itself.
 - **The user sees every change under the answer, with Undo.** This is what makes saving with no approval acceptable.
 - **A fact that the coach replaced or removed is marked and not deleted (2026-12-29),** so that Undo can bring it back. Chosen over
   deleting it and keeping a copy with the conversation.
@@ -671,6 +673,18 @@ editor was never checked; `PUT` itself was checked with `curl`.
   tier.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
   Not yet raised with the owner.
+
+## Open questions for B5
+
+Already agreed: the documents are about training principles and are ours (`agent.md`), they live in the `knowledge` schema, which the agent
+only reads (`data-model.md`), Gemini makes the embeddings (`architecture.md`), and answers cite their sources. To present to the owner, with
+options and a recommendation, before any code:
+
+- **The topics.** Claude named training volume, progression in weight, rest and nutrition as examples. None was agreed.
+- **Who writes each document, and based on what,** so that it can be trusted and its sources may be used.
+- **The embedding model.** Changing it later means embedding everything again (see `agent.md`).
+- **The room for a search in one question.** A question has at most 4 model calls and 30 seconds, and a new plan already uses all of them. Not
+  yet raised with the owner.
 
 ## Open questions for B4
 
@@ -730,8 +744,7 @@ before any code.
   is an extra protection, not urgent.
 - **Linter:** none chosen (the template's `oxlint` was removed because it was not agreed).
 - **Photo size:** about 65 KB each, not resized. Thumbnails only if the list feels heavy.
-- **Phase B:** the Gemini embedding model (B5),
-  knowledge doc topics and licensed external sources (B5, B6), MCP transport (B8), and
+- **Phase B:** licensed external sources (B6), MCP transport (B8), and
   whether Vercel copes with long agent calls (if not, move only the server).
 
 ## After version 1 (agreed backlog, not scheduled)

@@ -198,7 +198,7 @@ features:
     description: Search over training-principle documents we write, with sources.
     status: planned
     phase: B5
-    related_docs: [docs/agent.md]
+    related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
     dependencies: [agent-tools]
 
   - id: rag-exercise-search
