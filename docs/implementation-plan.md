@@ -117,7 +117,12 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 4c connecting them: one topic in `KNOWLEDGE_TOPICS` for all the exercises, a fixed question for each one in English and Hebrew, and filling the
      real table. Done (2026-12-30), approved by the owner and pushed. The search was measured (see `knowledge.md`), and 6 questions about
      exercises were tried with `coach:ask`: each one searched and got a section about the right exercise. No question was asked on the live site.
-5. **Next:** the other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
+5. The other training topics, one document at a time:
+   - 5a **In progress:** progression and plateaus, `server/knowledge/progression-plateaus.md`, chosen by the owner to be first. The document is done (2026-12-30), approved by the
+     owner. It has 13 sections and 18 sources, read only as abstracts, and the links were checked. No study was found that took lifters who
+     were stuck and compared solutions, and the document says so. **Next:** the topic, the fixed questions, filling the table and measuring.
+   - 5b rest and closeness to failure, recovery and deload, and nutrition. Not started, and their order is open. The progression document already touches on
+     a week off, sleep and a calorie deficit.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -754,7 +759,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
 - **A swap of an exercise that is not in the plan (a bug, found on 2026-12-30):** told to replace the squat with a leg press, when the made-up plans have no squat, the
   coach proposed to replace the bench press, and said that it replaced the squat. The code before this step does the same. The user still has to approve it.
-- **The order of the other training topics.** The exercises are written, and which topic comes first now (progression, rest, recovery or nutrition) was not discussed.
+- **The order of the other training topics.** Progression comes first (the owner, 2026-12-30). The order of rest, recovery and nutrition was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
   answer.
 - **A topic about RAG in `learning-plan.md` (proposal):** the plan was written before this code. Not yet offered to the owner.
