@@ -12,7 +12,7 @@ client and the API. The technology choices and their reasons are in `architectur
 One git repo, organized as an npm workspaces monorepo (decided in A0):
 
 - `client/` (`@training/client`): the React + Vite PWA.
-- `server/` (`@training/server`): the Express API.
+- `server/` (`@training/server`): the Express API. Its `knowledge/` folder holds the documents that the coach will search (B5).
 - `shared/` (`@training/shared`): code used by both sides. Today: the muscle and
   equipment lists, the `Exercise` type, the plan zod schemas and types (`plan.ts`),
   the workout schema (`workout.ts`), the sign-up and login schemas (`auth.ts`) and the profile

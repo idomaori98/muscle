@@ -195,10 +195,11 @@ features:
 
   - id: rag-knowledge-docs
     name: RAG on Knowledge Docs
-    description: Search over training-principle documents we write, with sources.
-    status: planned
+    description: Search over documents we write about training principles, exercises and supplements, with sources.
+    status: in_progress
     phase: B5
     related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
+    source_files: [server/knowledge/training-volume.md]
     dependencies: [agent-tools]
 
   - id: rag-exercise-search

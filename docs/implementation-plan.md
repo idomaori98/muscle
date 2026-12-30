@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too, with one check left. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -62,7 +62,7 @@ B3, chat, is built and live (2026-12-28). See "Decisions for the conversation" a
 6. Questions from guests: dropped (the owner, 2026-12-28, see "Decisions for guest mode"). The coach needs a login, and the
    login screen says so to a guest who taps the Coach tab.
 
-B4, memory, is built and live (2026-12-29), with one check left. See "Decisions for the memory". The steps:
+B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The steps:
 
 1. The `remember` tool with the server's checks, only in the terminal, measured with `coach:memory`. Done (2026-12-28).
 2. The table `coach_memories` (migration 0014), and saving the changes together with the answer. Done (2026-12-29):
@@ -77,16 +77,20 @@ B4, memory, is built and live (2026-12-29), with one check left. See "Decisions 
      - That part got three fixes, for a missing `forget` tool, the language of the answer, and "remember that…" that saved nothing
        (see "Memory" in `agent.md`). Then `coach:memory` got 41 of 41 right, and one message (`goal-en`) had no answer, because the
        model wrote a broken tool request.
-     - The second try for a broken request was added last. It was checked only with made-up replies, because the day's calls were
-       used up. **When there are calls again, run `coach:memory -- x3 goal-en`.**
+     - The second try for a broken request was added last. It was checked only with made-up replies. On 2026-12-30 `goal-en` was asked 6
+       times: 5 were right, and once the coach answered but did not save the goal. No answer was missing.
      - On the live site only the deploy, the health checks and the refusal without a login were checked. Not checked: a question there, and
        a real phone. The owner was asked to try both, and has not reported yet.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
 **Next:**
 
-1. Run `coach:memory -- x3 goal-en`, when the day's calls to Gemini are back (about 10:00 in Israel).
-2. **B5,** RAG on our own knowledge docs. Nothing was started. First the owner decides what is in "Open questions for B5".
+**B5,** RAG on our own knowledge docs. See "Decisions for B5". No code yet. The steps so far:
+
+1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
+2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool. Next. It is
+   not split into sub-steps yet.
+3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -205,8 +209,8 @@ Known and not yet done:
 | B1 | First model call: a Coach screen, one question and a text answer (prompt, cost, AI failure) | done (2026-12-27) |
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
-| B4 | Memory: the agent saves facts by itself, with undo | built and live (2026-12-29), one check with Gemini is left. The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | not started |
+| B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | started (2026-12-30): the first document is approved |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -667,24 +671,31 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **All the facts are sent with every question,** because the model must see them to avoid saving one twice.
 - **Privacy:** injuries are saved too, and sent to Google with every question. The free tier may use them to improve its products.
 
+## Decisions for B5 (the owner, 2026-12-30)
+
+- **One document first, then the rest.** Training volume goes through the whole path before others are written, so that a problem
+  in the search is found early. Then: progression in weight and plateaus, rest and closeness to failure, recovery and deload,
+  and nutrition.
+- **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
+  so that the coach searches them for such questions. How they are built is still open: one file for each exercise or for each muscle
+  group, and what a technique text is based on, because most exercises have few studies.
+- **Claude writes, the owner approves each document.** They are in our own words and based on published reviews, with a link for each source.
+  Chosen over the owner writing (slow) and over the model's own knowledge (nothing to check it against).
+  For the volume document, four of the nine sources are not open, so only their abstracts were read: Pelland, Remmert, Schoenfeld 2019b and Spiering.
+- **`gemini-embedding-2`, with 768 numbers for each chunk.** Free on the free tier, and $0.20 for a million tokens on the paid one.
+  `gemini-embedding-001` is the older model, for text only. Google reports similar quality for 768 and for the full 3,072, and an index of
+  pgvector on the `vector` type takes up to 2,000. The documents are in English, so questions in Hebrew must be measured too.
+- **A `search_knowledge` tool that the model calls when it needs it,** and not a search before every question, which would cost time
+  and tokens also when it is not needed. The limits stay 4 model calls and 30 seconds. The loop already runs several tools
+  from one call. Building a new plan does not search for now, because it already uses all the calls.
+- **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
+
 ## Open questions for B2
 
 - **Failed questions have no limit:** they are given back, but they also call the model. Revisit it if Gemini moves to the paid
   tier.
 - **Weak days:** the tools do not tell the model which workouts were saved with `useNextTime: false`.
   Not yet raised with the owner.
-
-## Open questions for B5
-
-Already agreed: the documents are about training principles and are ours (`agent.md`), they live in the `knowledge` schema, which the agent
-only reads (`data-model.md`), Gemini makes the embeddings (`architecture.md`), and answers cite their sources. To present to the owner, with
-options and a recommendation, before any code:
-
-- **The topics.** Claude named training volume, progression in weight, rest and nutrition as examples. None was agreed.
-- **Who writes each document, and based on what,** so that it can be trusted and its sources may be used.
-- **The embedding model.** Changing it later means embedding everything again (see `agent.md`).
-- **The room for a search in one question.** A question has at most 4 model calls and 30 seconds, and a new plan already uses all of them. Not
-  yet raised with the owner.
 
 ## Open questions for B4
 
