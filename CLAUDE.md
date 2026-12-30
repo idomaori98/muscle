@@ -50,7 +50,7 @@ Run from the repo root (npm workspaces):
 - `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, on made-up plans and workouts and the real knowledge table, and see the tools it used, the tokens and the cost. With `--chat` and no question it is a conversation, and with `--empty-profile` the made-up user has no profile.
 - `npm run coach:memory -w @training/server`: measure what the coach remembers, on fixed messages and a made-up user. It takes a few minutes, because of the free tier's limit; with words it runs only the messages whose name has one of them, and `x3` asks each one three times. A full run takes about 75 of the 500 free calls a day.
 - `npm run knowledge:index -w @training/server`: fill the coach's knowledge table from `server/knowledge/` (safe to repeat). With `-- --show` it only prints the sections.
-- `npm run knowledge:check -w @training/server`: measure the search in that table on fixed questions, in English and Hebrew. It takes about 2 minutes, because of the free tier's limit, and changes nothing.
+- `npm run knowledge:check -w @training/server`: measure the search in that table on fixed questions, in English and Hebrew. It does not change the table. It saves the embeddings of the questions in `server/.cache/` (not in git), so only new questions use the free tier's 1,000 a day, which the live coach shares. The first run takes about 2 minutes, and later ones about 10 seconds.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), `GEMINI_API_KEY` (only the coach needs it), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:

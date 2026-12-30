@@ -53,7 +53,13 @@ The table is described in `data-model.md`.
   their similarity. It compares only rows of the same embedding model.
 - **`npm run knowledge:check`** measures it on 97 fixed questions, each in English and in Hebrew: 92 with a section that answers, one for each
   section, and 5 that no document answers. On 2026-12-30, with 92 sections, the right section was first in 179 of 184, and in the first 3 in 183,
-  although the documents are in English. It takes about 2 minutes, because after every 80 questions it waits for the free tier's next minute.
+  although the documents are in English.
+- **The free tier allows 1,000 embeddings a day,** and the live coach shares them with the scripts. On 2026-12-30 several runs of `knowledge:check`, with
+  about 200 each, used them up, and until the next morning the coach answered from general knowledge.
+- **So the script saves the embeddings of its questions** in `server/.cache/question-embeddings.json`, which is not in git. The same text gets
+  the same embedding, so each question is asked for once, and again only after a change in its text, in its form or in the model. The first run
+  takes about 2 minutes, because after every 80 questions it waits for the free tier's next minute, and continues from where it stopped if it
+  fails. A run with nothing new takes about 10 seconds.
 - **Exercise sections crowd each other.** They are similar, and only 3 are returned. The one miss is the Hebrew question whether the bench press counts for
   the triceps too: the section about counting sets was first with the volume document alone, third with the chest exercises, and is fifth now.
   The coach searches in its own words, usually in English. Asked about counting weekly sets it found the section. Asked only whether it

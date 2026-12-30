@@ -748,6 +748,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
   were built and removed before they were live. This replaces the plan that answers cite their sources.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
+- **`knowledge:check` saves the embeddings of its questions in a local file** (the owner, 2026-12-30), because a run used 220 of the 1,000 free ones a day,
+  which the live coach shares (see `knowledge.md`). Tested with a made-up Gemini server: stopping at the limit, continuing, and a run with no
+  calls. The first run with the real one is still to come.
 
 ## Open questions for B5
 

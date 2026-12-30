@@ -21,5 +21,8 @@ npm-debug.log*
 .vscode/
 .idea/
 
+# Saved question embeddings of knowledge:check
+.cache/
+
 # Test coverage
 coverage/

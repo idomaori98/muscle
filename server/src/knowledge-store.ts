@@ -20,9 +20,10 @@ export interface FoundSection {
 }
 
 // The sections that are closest to the question, the closest first. There is always a closest one, also when no
-// document answers the question, so the similarity must be checked too.
-export async function searchKnowledge(question: string, limit: number): Promise<FoundSection[]> {
-  const distance = cosineDistance(knowledgeChunks.embedding, await embedQuestion(question));
+// document answers the question, so the similarity must be checked too. It gets the question as an embedding, so that
+// knowledge:check can use one that it saved.
+export async function searchKnowledge(question: number[], limit: number): Promise<FoundSection[]> {
+  const distance = cosineDistance(knowledgeChunks.embedding, question);
   const rows = await db
     .select({
       document: knowledgeChunks.document,
@@ -40,4 +41,4 @@ export async function searchKnowledge(question: string, limit: number): Promise<
 }
 
 export const findKnowledge = async (question: string): Promise<FoundSection[]> =>
-  (await searchKnowledge(question, MAX_SECTIONS)).filter(({ similarity }) => similarity >= MIN_SIMILARITY);
+  (await searchKnowledge(await embedQuestion(question), MAX_SECTIONS)).filter(({ similarity }) => similarity >= MIN_SIMILARITY);

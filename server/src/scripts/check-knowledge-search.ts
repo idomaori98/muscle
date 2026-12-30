@@ -1,8 +1,10 @@
 // Measures the search in the knowledge documents: fixed questions, and the section that should be found for each one.
-// It reads the table in DATABASE_URL, changes nothing, and asks Gemini only for embeddings.
+// It reads the table in DATABASE_URL and does not change it, and asks Gemini only for embeddings of new questions.
 // Usage: npm run knowledge:check -w @training/server
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { db } from "../db.js";
+import { EMBEDDING_MODEL, asQuestion, embedQuestion } from "../embeddings.js";
 import { readKnowledge } from "../knowledge-files.js";
 import { type FoundSection, searchKnowledge } from "../knowledge-store.js";
 
@@ -110,10 +112,17 @@ const QUESTIONS: { sections: string[]; en: string; he: string }[] = [
   { sections: [], en: "What will the weather be tomorrow?", he: "מה יהיה מזג האוויר מחר?" },
 ];
 const SHOWN = 5;
-// How many questions are sent at the same time.
+// How many questions are sent at the same time, to Gemini and then to the database.
 const GROUP = 4;
 // The free tier allows 100 embeddings a minute, and the live coach uses the same ones.
 const PER_MINUTE = 80;
+
+// The embeddings of the questions, kept in a file that is not in git. The free tier allows 1,000 a day, which the live
+// coach shares, and a question gets the same embedding every time. So each one is asked for only once.
+const CACHE_FOLDER = new URL("../../.cache/", import.meta.url);
+const CACHE_FILE = new URL("question-embeddings.json", CACHE_FOLDER);
+// With the model and the exact text that is sent, so after a change in one of them the old embedding is not used.
+const cacheKey = (question: string) => `${EMBEDDING_MODEL} | ${asQuestion(question)}`;
 
 const headings = new Set(readKnowledge().map(({ heading }) => heading));
 for (const heading of QUESTIONS.flatMap(({ sections }) => sections)) {
@@ -121,20 +130,39 @@ for (const heading of QUESTIONS.flatMap(({ sections }) => sections)) {
 }
 
 type Asked = { language: "en" | "he"; question: string; sections: string[]; found: FoundSection[] };
-const asked: Asked[] = [];
-try {
-  const all = (["en", "he"] as const).flatMap((language) =>
-    QUESTIONS.map((q) => ({ language, question: q[language], sections: q.sections })),
-  );
+const all = (["en", "he"] as const).flatMap((language) =>
+  QUESTIONS.map((q) => ({ language, question: q[language], sections: q.sections })),
+);
+
+const saved: Record<string, number[]> = existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, "utf8")) : {};
+
+async function embedMissingQuestions() {
+  const missing = all.map(({ question }) => question).filter((question) => !saved[cacheKey(question)]);
+  console.log(`${missing.length} of ${all.length} questions need an embedding from Gemini. The others are saved.`);
+  mkdirSync(CACHE_FOLDER, { recursive: true });
   let minuteStart = Date.now();
-  for (let i = 0; i < all.length; i += GROUP) {
+  for (let i = 0; i < missing.length; i += GROUP) {
     if (i > 0 && i % PER_MINUTE === 0) {
-      console.log(`Asked ${i} of ${all.length}. Waiting for the next minute, because of the free tier's limit.`);
+      console.log(`Asked ${i} of ${missing.length}. Waiting for the next minute, because of the free tier's limit.`);
       await setTimeout(Math.max(0, minuteStart + 60_000 - Date.now()));
       minuteStart = Date.now();
     }
+    await Promise.all(
+      missing.slice(i, i + GROUP).map(async (question) => {
+        saved[cacheKey(question)] = await embedQuestion(question);
+      }),
+    );
+    // After each group, so if Gemini stops in the middle, the next run continues from there.
+    writeFileSync(CACHE_FILE, JSON.stringify(saved));
+  }
+}
+
+const asked: Asked[] = [];
+try {
+  await embedMissingQuestions();
+  for (let i = 0; i < all.length; i += GROUP) {
     const group = all.slice(i, i + GROUP);
-    asked.push(...(await Promise.all(group.map(async (q) => ({ ...q, found: await searchKnowledge(q.question, SHOWN) })))));
+    asked.push(...(await Promise.all(group.map(async (q) => ({ ...q, found: await searchKnowledge(saved[cacheKey(q.question)]!, SHOWN) })))));
   }
 } finally {
   await db.$client.end();
