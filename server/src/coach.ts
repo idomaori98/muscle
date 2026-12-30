@@ -1,4 +1,4 @@
-// The only file that talks to Gemini: which model, what it is told, and the agent loop.
+// The only file that asks the model for an answer: which model, what it is told, and the agent loop.
 import { GoogleGenAI, type Interactions } from "@google/genai";
 import type { CoachTurn } from "@training/shared";
 import {

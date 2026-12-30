@@ -63,7 +63,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 
 ## The model call
 
-`server/src/coach.ts` is the only file that talks to Gemini. It holds the model's name, the
+`server/src/coach.ts` is the only file that asks the model for an answer (`server/src/embeddings.ts` also calls Gemini, only for embeddings). It holds the model's name, the
 standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
 In a conversation, the last 10 questions with their answers are sent before the new one, as text only, without the
@@ -182,6 +182,19 @@ no memory means that the model is not offered the memory tools.
 - **Undo:** every change is shown under the answer that caused it, with Undo (see `code-structure.md`). This is what makes it
   acceptable that the coach saves without asking. It changes the memory and not the chat: the model still sees the user's message among the
   last 10 turns, but cannot save the fact from it again, because the quote must be in the new message.
+
+## Knowledge documents
+
+The documents in `server/knowledge/` are the source of what the coach will search. The search itself is not built yet.
+
+- **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
+  to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
+- **The form of a document:** a title, a note about its status, the sections, and last a `## Sources` list. A section ends with the sources that it
+  relies on. The title, the status and the list are not saved as sections.
+- **The embedding** is made from the heading and the text (`server/src/embeddings.ts`). `gemini-embedding-2` has no setting for the kind of text, so it is
+  written in the text itself, in the form that Google's docs give for a document. A question will need its own form.
+- **`npm run knowledge:index`** fills `knowledge.chunks`. It compares the files to the table, sends only new and changed sections, and deletes
+  those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. The owner approves a document before it runs.
 
 ## Constraints
 

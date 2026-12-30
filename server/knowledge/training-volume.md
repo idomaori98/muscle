@@ -99,9 +99,9 @@ next one. If there is pain, adding or removing sets is not the answer: change th
 
 ## Limits of this evidence
 
-Many studies are short: the trial of trained men above lasted 8 weeks. Most participants are young men: in the review of 67
-studies 79% were men, and the average age was 25. The numbers are averages, so they are a starting point and not a personal
-prescription.
+The studies behind these numbers on training volume are often short: one trial of trained men lasted 8 weeks. Most participants
+are young men: in a review of 67 studies 79% were men, and the average age was 25. The numbers are averages, so they are a
+starting point and not a personal prescription.
 
 Sources: [Pelland 2026], [Schoenfeld 2019a]
 

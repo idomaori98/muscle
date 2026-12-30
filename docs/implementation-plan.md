@@ -23,11 +23,12 @@ decisions: which are approved, which are only proposals, and which are still ope
 - **Testing writes:** development and the live site share one database, and the data is real.
   So a test that saves or deletes runs inside a transaction that is rolled
   back, against a mocked response, or against a temporary database: PGlite (Postgres in
-  memory, installed outside the repo) with the files of `server/drizzle/` applied. It never
+  memory, installed outside the repo, with `@electric-sql/pglite-pgvector`) with the files of `server/drizzle/` applied. It never
   leaves test rows behind. A test server runs on its own port, never 3001, where the owner's dev
   server uses the real database. The test first checks that the process on that port is the one
   it started; the "listening" log line does not prove it, because Express 5 prints it also when
-  the port is taken. PGlite needs `?max=1` in the connection string (one connection).
+  the port is taken. PGlite needs `?max=1&fetch_types=false` in the connection string: all its connections share one session, and
+  without the second option the first query with a `vector` breaks.
 
 ## Next steps
 
@@ -90,9 +91,11 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
    - 2a the table `knowledge.chunks` (migration 0015). Done (2026-12-30): checked on a temporary database, then applied to the real one.
-     It is still empty.
-   - 2b the script that splits the documents, makes the embeddings and fills the table. Next.
-   - 2c the search, measured on fixed questions in Hebrew and English.
+   - 2b the script that splits the documents, makes the embeddings and fills the table (`knowledge:index`). Done (2026-12-30): checked with
+     real embeddings on a temporary database (adding, running again, a change and a deletion), then run on the real one. It has the 11 sections
+     about volume, and the coach does not use them yet.
+   - 2c the search, measured on fixed questions in Hebrew and English. Next. Some sections are very close in meaning (up to 0.92), so it may have
+     to return a few and not one.
    - 2d the `search_knowledge` tool, first only in `coach:ask`, then live, with the sources in the answer.
 3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 

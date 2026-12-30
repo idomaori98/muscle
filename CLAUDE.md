@@ -49,6 +49,7 @@ Run from the repo root (npm workspaces):
 - `npm run account:set-owner -w @training/server`: set the email and password of the default user, the owner's account (asks for them; the owner runs it, never the assistant). Also resets a forgotten password.
 - `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, on made-up plans and workouts, and see the tools it used, the tokens and the cost. With `--chat` and no question it is a conversation, and with `--empty-profile` the made-up user has no profile.
 - `npm run coach:memory -w @training/server`: measure what the coach remembers, on fixed messages and a made-up user. It takes a few minutes, because of the free tier's limit; with words it runs only the messages whose name has one of them, and `x3` asks each one three times. A full run takes about 75 of the 500 free calls a day.
+- `npm run knowledge:index -w @training/server`: fill the coach's knowledge table from `server/knowledge/` (safe to repeat). With `-- --show` it only prints the sections.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), `GEMINI_API_KEY` (only the coach needs it), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:

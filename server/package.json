@@ -12,7 +12,8 @@
     "db:seed": "tsx --env-file-if-exists=.env src/seed/run.ts",
     "account:set-owner": "tsx --env-file-if-exists=.env src/scripts/set-owner-account.ts",
     "coach:ask": "tsx --env-file-if-exists=.env src/scripts/ask-coach.ts",
-    "coach:memory": "tsx --env-file-if-exists=.env src/scripts/check-coach-memory.ts"
+    "coach:memory": "tsx --env-file-if-exists=.env src/scripts/check-coach-memory.ts",
+    "knowledge:index": "tsx --env-file-if-exists=.env src/scripts/index-knowledge.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
