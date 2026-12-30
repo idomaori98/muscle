@@ -185,16 +185,25 @@ no memory means that the model is not offered the memory tools.
 
 ## Knowledge documents
 
-The documents in `server/knowledge/` are the source of what the coach will search. The search itself is not built yet.
+The documents in `server/knowledge/` are the source of what the coach will search. The search is built, and the coach does not use it yet.
 
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
 - **The form of a document:** a title, a note about its status, the sections, and last a `## Sources` list. A section ends with the sources that it
   relies on. The title, the status and the list are not saved as sections.
 - **The embedding** is made from the heading and the text (`server/src/embeddings.ts`). `gemini-embedding-2` has no setting for the kind of text, so it is
-  written in the text itself, in the form that Google's docs give for a document. A question will need its own form.
+  written in the text itself, in the form that Google's docs give for a document. A question has its own form.
 - **`npm run knowledge:index`** fills `knowledge.chunks`. It compares the files to the table, sends only new and changed sections, and deletes
   those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. The owner approves a document before it runs.
+- **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
+  their similarity. It compares only rows of the same embedding model.
+- **`npm run knowledge:check`** measures it on 16 fixed questions, each in English and in Hebrew: 11 with a section that answers, and 5 that no
+  document answers. On 2026-12-30 the right section was first in 20 of 22, and in the first 2 in all 22. All 11 in Hebrew were first,
+  although the documents are in English.
+- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.803, and the closest one to a question with no answer
+  0.484 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
+- **The form of the question** was compared on the same questions. "Question answering" had all in the first 2. "Search result" missed
+  one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 
 ## Constraints
 

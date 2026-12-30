@@ -6,9 +6,10 @@ import { EMBEDDING_SIZE } from "./knowledge-schema.js";
 // Numbers from two models cannot be compared. After a change here, run `knowledge:index` again.
 export const EMBEDDING_MODEL = "gemini-embedding-2";
 
-// The model has no setting for the kind of text. Google's docs ask to write it in the text itself, and the title
-// and text of a document are written in this form.
+// The model has no setting for the kind of text. Google's docs ask to write it in the text itself, in one form for
+// a document and another for a question, so that a question gets close to its answer and not to similar questions.
 export const embedSection = (heading: string, content: string) => embed(`title: ${heading} | text: ${content}`);
+export const embedQuestion = (question: string) => embed(`task: question answering | query: ${question}`);
 
 async function embed(text: string): Promise<number[]> {
   // Read here and not when the file loads, so a missing key fails only what needs it.

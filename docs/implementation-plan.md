@@ -94,9 +94,10 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 2b the script that splits the documents, makes the embeddings and fills the table (`knowledge:index`). Done (2026-12-30): checked with
      real embeddings on a temporary database (adding, running again, a change and a deletion), then run on the real one. It has the 11 sections
      about volume, and the coach does not use them yet.
-   - 2c the search, measured on fixed questions in Hebrew and English. Next. Some sections are very close in meaning (up to 0.92), so it may have
-     to return a few and not one.
-   - 2d the `search_knowledge` tool, first only in `coach:ask`, then live, with the sources in the answer.
+   - 2c the search, measured on fixed questions in Hebrew and English (`knowledge:check`). Done (2026-12-30), see "Knowledge
+     documents" in `agent.md`.
+   - 2d the `search_knowledge` tool, first only in `coach:ask`, then live, with the sources in the answer. To check there: a question that no document answers must
+     not get a source that is not related.
 3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -702,6 +703,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A `search_knowledge` tool that the model calls when it needs it,** and not a search before every question, which would cost time
   and tokens also when it is not needed. The limits stay 4 model calls and 30 seconds. The loop already runs several tools
   from one call. Building a new plan does not search for now, because it already uses all the calls.
+- **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions, and the third is for more
+  documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.657, and 0.7 would lose it.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
 
 ## Open questions for B2
