@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements and the exercises of the library. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements and the exercises of the library, and the one about progression is not measured and not pushed yet. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -27,7 +27,8 @@ decisions: which are approved, which are only proposals, and which are still ope
   leaves test rows behind. A test server runs on its own port, never 3001, where the owner's dev
   server uses the real database. The test first checks that the process on that port is the one
   it started; the "listening" log line does not prove it, because Express 5 prints it also when
-  the port is taken. PGlite needs `?max=1&fetch_types=false` in the connection string: all its connections share one session, and
+  the port is taken. A test that must not call Gemini runs against a
+  made-up local server, with its address in `GOOGLE_GEMINI_BASE_URL`. PGlite needs `?max=1&fetch_types=false` in the connection string: all its connections share one session, and
   without the second option the first query with a `vector` breaks.
 
 ## Next steps
@@ -118,9 +119,19 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      real table. Done (2026-12-30), approved by the owner and pushed. The search was measured (see `knowledge.md`), and 6 questions about
      exercises were tried with `coach:ask`: each one searched and got a section about the right exercise. No question was asked on the live site.
 5. The other training topics, one document at a time:
-   - 5a **In progress:** progression and plateaus, `server/knowledge/progression-plateaus.md`, chosen by the owner to be first. The document is done (2026-12-30), approved by the
-     owner. It has 13 sections and 18 sources, read only as abstracts, and the links were checked. No study was found that took lifters who
-     were stuck and compared solutions, and the document says so. **Next:** the topic, the fixed questions, filling the table and measuring.
+   - 5a **In progress:** progression and plateaus, `server/knowledge/progression-plateaus.md`, chosen by the owner to be first:
+     - The document: done and committed (2026-12-30), approved by the owner. It has 13 sections and 18 sources, read only as abstracts, and the links were checked. No study was
+       found that took lifters who were stuck and compared solutions, and the document says so.
+     - Saving the embeddings of the fixed questions in `knowledge:check`: done and committed (2026-12-30), approved by the owner.
+     - Connecting it: written, **not measured, not approved and not committed.** It is the topic in `server/src/coach-tools.ts`, 13 questions in
+       `server/src/scripts/check-knowledge-search.ts`, both only in the owner's working folder. The docs already describe them. The real table is already filled. In three questions with `coach:ask`
+       the right section was among the 3 that the coach got.
+     - The search was not measured, because the daily limit of 1,000 embeddings ran out. It comes back on 2026-12-31 at about 10:00 in Israel.
+     - **Next, after that hour:** run `knowledge:check` (the first run asks for 220 embeddings), ask "אני תקוע בלחיצת חזה, מה לעשות?" again
+       (see "A stuck lift" in the open questions), write the results in `knowledge.md`, and show them to the owner. After the approval: a commit, and a
+       push when the owner says so. The document and the saved embeddings are pushed (2026-12-30).
+   - The bug with a swap of an exercise that is not in the plan (see the open questions). Claude proposed it as a separate session, which the owner has not
+     started. It touches `coach-tools.ts` too, so it is cleaner after 5a is committed.
    - 5b rest and closeness to failure, recovery and deload, and nutrition. Not started, and their order is open. The progression document already touches on
      a week off, sleep and a calorie deficit.
 
@@ -743,7 +754,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A `search_knowledge` tool that the model calls when it needs it,** and not a search before every question, which would cost time
   and tokens also when it is not needed. The limits stay 4 model calls and 30 seconds. The loop already runs several tools
   from one call. Building a new plan does not search for now, because it already uses all the calls.
-- **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions, and the third is for more
+- **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions at first, and for all but one with 92 sections. The third is for more
   documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.628 with 92 sections, and 0.7 would lose several.
 - **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
   were built and removed before they were live. This replaces the plan that answers cite their sources.
@@ -758,10 +769,16 @@ editor was never checked; `PUT` itself was checked with `curl`.
   sources. The two conflict for a license that requires it.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
+- **A stuck lift, answered without the user's numbers:** asked "I am stuck in the bench press", the coach read the workouts, which show the
+  same 90 kg for three weeks with fewer reps, and gave only general advice. Asked whether to raise the weight, it used them. One try each.
 - **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
   squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
 - **A swap of an exercise that is not in the plan (a bug, found on 2026-12-30):** told to replace the squat with a leg press, when the made-up plans have no squat, the
   coach proposed to replace the bench press, and said that it replaced the squat. The code before this step does the same. The user still has to approve it.
+  To see it: `coach:ask` with "תחליף לי את הסקוואט בלחיצת רגליים". The model sends the id of the bench press with `userNamedIt: true`, and then the server does not refuse
+  another muscle. A possible fix (proposal): the model also names the exercise that the user asked to replace, and the server compares it to the one at that id.
+- **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
+  time, during many test calls. The cause was not checked, and neither was whether it happens to one user on the live site.
 - **The order of the other training topics.** Progression comes first (the owner, 2026-12-30). The order of rest, recovery and nutrition was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
   answer.

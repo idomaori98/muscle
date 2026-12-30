@@ -1,8 +1,9 @@
 # Knowledge Documents (RAG)
 
-> Status: live (2026-12-30), with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`) and all 58
-> exercises of the library (`exercises-*.md`, 9 files). The decisions are in
+> Status: live (2026-12-30), with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`), progression
+> and plateaus (`progression-plateaus.md`), and all 58 exercises of the library (`exercises-*.md`, 9 files). The decisions are in
 > "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
+> The progression document is in the table, but the coach's tool on the live site does not name it yet, and the search was not measured with it.
 
 ## Purpose
 
@@ -21,8 +22,9 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **The exercise documents only explain how to do each exercise,** as common coaching practice, with no sources and no `## Sources` list. There is a file for
   each muscle group, and a section for each exercise under its exact name in the library: what it trains, "Setup:", "Movement:", "Common mistakes:" and
   "When to choose it:", and where it helps also "Safety:", "Easier or harder:" or "Changing the angle:". They are not checked against studies, so the
-  owner's reading is the main check. The tool still sends them as `findings`, so the coach may call them research.
-- **Written in English,** in our own words. The volume and supplement documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
+  owner's reading is the main check. The ones written after the chest were compared to the library's photos, so that
+  both show the same version. The photos of the Cable Lateral Raise show another exercise. The tool still sends them as `findings`, so the coach may call them research.
+- **Written in English,** in our own words. The volume, supplement and progression documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
 
 ## Adding a document
 
@@ -32,7 +34,7 @@ The path: a document, split into sections, an embedding for each one, a search b
    Name also the problems that a section answers, and not only its subject: asked about shoulder pain in the bench press, the coach did not search until the
    topic said so.
 4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (rest,
-   calories, a weight that is stuck) will get one.
+   calories) will get one.
 5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
    the free tier allows 100 embeddings a minute. Ask only a few questions at a time, for the same kind of reason.
 6. Commit, and push when the owner says so. The table is shared with the live site, so a changed section is live before the push.
@@ -51,8 +53,8 @@ The table is described in `data-model.md`.
 
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 97 fixed questions, each in English and in Hebrew: 92 with a section that answers, one for each
-  section, and 5 that no document answers. On 2026-12-30, with 92 sections, the right section was first in 179 of 184, and in the first 3 in 183,
+- **`npm run knowledge:check`** measures it on 110 fixed questions, each in English and in Hebrew: 105 with a section that answers, one for each
+  section, and 5 that no document answers. On 2026-12-30, before the progression document, with 92 sections, the right section was first in 179 of 184, and in the first 3 in 183,
   although the documents are in English.
 - **The free tier allows 1,000 embeddings a day,** and the live coach shares them with the scripts. On 2026-12-30 several runs of `knowledge:check`, with
   about 200 each, used them up, and until the next morning the coach answered from general knowledge.
@@ -85,7 +87,7 @@ The table is described in `data-model.md`.
 - **If the search fails, the coach still answers,** from general knowledge. The other tools read the user's data, so there a failure
   stops the answer.
 - **The answers can still differ from the document.** On 2026-12-30 the coach gave a weekly number of sets for strength that is not in it, in several tries, and
-  added small details of its own to an exercise. So write the numbers and positions that matter exactly.
+  added small details of its own to an exercise. Its Hebrew sometimes has broken words. So write the numbers and positions that matter exactly.
 
 ## Related documentation
 
