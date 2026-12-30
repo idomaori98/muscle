@@ -88,8 +88,12 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 **B5,** RAG on our own knowledge docs. See "Decisions for B5". No code yet. The steps so far:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
-2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool. Next. It is
-   not split into sub-steps yet.
+2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
+   - 2a the table `knowledge.chunks` (migration 0015). Done (2026-12-30): checked on a temporary database, then applied to the real one.
+     It is still empty.
+   - 2b the script that splits the documents, makes the embeddings and fills the table. Next.
+   - 2c the search, measured on fixed questions in Hebrew and English.
+   - 2d the `search_knowledge` tool, first only in `coach:ask`, then live, with the sources in the answer.
 3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -677,8 +681,15 @@ editor was never checked; `PUT` itself was checked with `curl`.
   in the search is found early. Then: progression in weight and plateaus, rest and closeness to failure, recovery and deload,
   and nutrition.
 - **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
-  so that the coach searches them for such questions. How they are built is still open: one file for each exercise or for each muscle
-  group, and what a technique text is based on, because most exercises have few studies.
+  so that the coach searches them for such questions. They are written after the whole path works: supplements first, then the exercises, from the chest.
+- **Exercises: one file for each muscle group, with a section for each of the 58 exercises.** Chosen over 58 files, which repeat themselves and are
+  slower to approve; for the search it is the same. A section says what the exercise trains, how to do it, common mistakes, how it differs from
+  similar ones and when to choose it. Most exercises have few studies, so technique is marked as common practice that the owner approved, and
+  a claim about what an exercise emphasizes needs a source or is left out.
+- **Supplements: one file, with a section for each one:** creatine, caffeine, protein powder, beta-alanine, citrulline, and common ones with weak
+  evidence, such as BCAA. Every dose needs a source, and illness, medication and pregnancy are sent to a doctor.
+- **A section is a chunk (Claude's choice, told to the owner).** The documents are written so that each section can be read alone, so there is
+  no splitting by length and no overlap.
 - **Claude writes, the owner approves each document.** They are in our own words and based on published reviews, with a link for each source.
   Chosen over the owner writing (slow) and over the model's own knowledge (nothing to check it against).
   For the volume document, four of the nine sources are not open, so only their abstracts were read: Pelland, Remmert, Schoenfeld 2019b and Spiering.

@@ -2,7 +2,7 @@
 
 > Status: concepts agreed in planning (2026-12-21). The `exercises`, `users` and plan tables
 > exist (A1), and so do the workout tables (A2), the coach's question counter (B1) and the plan proposals (B2). So do the coach's conversations (B3) and its memory (B4). The other entities below are still
-> conceptual. The code is the source of truth: `server/src/schema.ts`.
+> conceptual. The code is the source of truth: `server/src/schema.ts` and, for the `knowledge` schema, `server/src/knowledge-schema.ts`.
 
 ## Purpose
 
@@ -171,6 +171,20 @@ migration 0014: what the coach remembers about a user, one fact in a row. `serve
   two questions sent at once could pass it by a little, which does no harm.
 - Rows are deleted with their user. If a conversation is deleted its facts stay, with an empty `turn_id`.
 
+## Knowledge chunks
+
+**`knowledge.chunks`** (`document`, `heading`, `content`, `sources`, `embedding`, `embedding_model`), migration 0015: one section of a
+document in `server/knowledge/` in a row, which is what a search returns.
+
+- The files are the source of truth, so the table can be emptied and filled again. A document has one row for each heading.
+- `embedding` is a pgvector `vector(768)`. The size is fixed, so changing it needs a migration.
+- `embedding_model` is saved because numbers from two models cannot be compared.
+- `sources` is a list of labels and links, for the coach to cite. It is empty when the section is only our own advice.
+- There is no index on `embedding`: with a few hundred rows, comparing the question to all of them is fast and never misses a
+  match, while pgvector's indexes are approximate.
+- The migration first enables pgvector in the `extensions` schema, where Supabase keeps extensions. These lines were written by hand, because
+  Drizzle does not create extensions.
+
 ## Exercise photos
 
 Each exercise has up to two photos (start and end position). They come from the open
@@ -191,7 +205,7 @@ Lunges; Wrist Curl: Palms-Up Dumbbell Wrist Curl Over A Bench. No video or anima
 
 ## Migrations
 
-The schema is TypeScript (`server/src/schema.ts`). After a change run
+The schema is TypeScript (`server/src/schema.ts` and `server/src/knowledge-schema.ts`). After a change run
 `npm run db:generate -w @training/server` to write a SQL file into `server/drizzle/`,
 review it, then `npm run db:migrate -w @training/server` to apply it. The SQL files are
 committed, so the history of the schema is in git.

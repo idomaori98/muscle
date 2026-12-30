@@ -199,7 +199,7 @@ features:
     status: in_progress
     phase: B5
     related_docs: [docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/knowledge/training-volume.md]
+    source_files: [server/knowledge/training-volume.md, server/src/knowledge-schema.ts, server/drizzle/0015_knowledge_chunks.sql]
     dependencies: [agent-tools]
 
   - id: rag-exercise-search
