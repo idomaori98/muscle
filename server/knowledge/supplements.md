@@ -42,12 +42,13 @@ Sources: [Naeini 2025], [Antonio 2021]
 
 Caffeine gives a small improvement in strength and in the number of reps. In the bench press it added about 1 rep and about 2 kg to the
 maximum on average, while for the leg press the benefit was not clear. The usual dose in studies is 3 to 6 mg per kg of body weight,
-about 60 minutes before training. Much less also works: 1 to 2 mg per kg, about one or two cups of coffee, had a similar effect. Very
+about 60 minutes before training. For most people the top of this range is more than the daily limit of 400 mg, so stay below that limit
+in total. Much less also works: 1 to 2 mg per kg, about one or two cups of coffee, had a similar effect. Very
 high doses, such as 9 mg per kg, bring many side effects and are not needed. People respond differently.
 
 In practice: start with a cup of coffee before the workout, and take more only if you feel no effect and sleep well.
 
-Sources: [Guest 2021], [Grgic 2022], [Ferreira 2021]
+Sources: [Guest 2021], [Grgic 2022], [Ferreira 2021], [Wikoff 2017]
 
 ## Caffeine: daily limit, side effects and sleep
 

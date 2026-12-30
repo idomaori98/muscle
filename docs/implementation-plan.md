@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with its first document. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with two documents, about volume and supplements. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -86,7 +86,7 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next:**
 
-**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live, with one document. The steps:
+**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live, with two documents. The steps:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
@@ -99,10 +99,14 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 2e connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-30). Tried in the app with a temporary database, in a conversation, with a new plan
      and with a memory. On the live site only the deploy, the health checks and the refusal without a login were checked. The owner was
      asked to try "am I doing enough sets for chest?" and then "and for strength?", and has not reported yet.
-3. **In progress: the document about supplements,** `server/knowledge/supplements.md`. Approved by the owner (2026-12-30). It is not in
-   the table yet. Continue from step 3 of "Adding a document" in `knowledge.md`. The owner asked to add magnesium, omega-3, curcumin
-   and similar ones, so it also has vitamin D, ashwagandha, collagen and tart cherry (chosen by Claude). It has 23 sections and 54 sources. The
-   sources were read as abstracts, and for some of them also the relevant parts of the full text.
+3. The document about supplements, `server/knowledge/supplements.md`:
+   - 3a the document. Done (2026-12-30), approved by the owner. The owner asked to add magnesium, omega-3, curcumin and similar ones, so it also has
+     vitamin D, ashwagandha, collagen and tart cherry (chosen by Claude). It has 23 sections and 54 sources, read as abstracts, and for some of them
+     also the relevant parts of the full text.
+   - 3b the topic in `KNOWLEDGE_TOPICS`, the fixed questions about it, and filling the real table. Done (2026-12-30), approved by
+     the owner. The search was measured (see `knowledge.md`), and 11 questions were tried with `coach:ask`. The first time, four of them did not
+     finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The cause was not found.
+     The sections are already in the table that the live site uses, but its coach does not know the topic until the push.
 4. The exercise documents, one muscle group at a time, starting with the 9 chest exercises. First see "Open questions for B5".
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
@@ -234,7 +238,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live with one document, about volume (2026-12-30) |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live with two documents, about volume and supplements (2026-12-30) |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |

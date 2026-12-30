@@ -1,6 +1,7 @@
 // Measures the search in the knowledge documents: fixed questions, and the section that should be found for each one.
 // It reads the table in DATABASE_URL, changes nothing, and asks Gemini only for embeddings.
 // Usage: npm run knowledge:check -w @training/server
+import { setTimeout } from "node:timers/promises";
 import { db } from "../db.js";
 import { readKnowledge } from "../knowledge-files.js";
 import { type FoundSection, searchKnowledge } from "../knowledge-store.js";
@@ -19,10 +20,33 @@ const QUESTIONS: { sections: string[]; en: string; he: string }[] = [
   { sections: ["Keeping muscle and strength in a busy period"], en: "I have exams for two months, how do I not lose what I built?", he: "יש לי חודשיים של מבחנים, איך לא מאבדים את מה שבניתי?" },
   { sections: ["When to add or remove sets"], en: "I'm still sore when the next workout comes, should I cut back?", he: "אני עדיין תפוס כשמגיע האימון הבא, להוריד סטים?" },
   { sections: ["Limits of this evidence"], en: "Were these volume studies done on women too?", he: "המחקרים על נפח נעשו גם על נשים?" },
+  { sections: ["Which supplements are worth taking"], en: "I don't want to waste money, which supplements actually do something?", he: "לא רוצה לבזבז כסף, אילו תוספים באמת עוזרים?" },
+  { sections: ["Creatine: what it does and how much to take"], en: "How much creatine should I take?", he: "כמה קריאטין לקחת?" },
+  { sections: ["Creatine: kidneys, water weight and hair loss"], en: "Will creatine make me go bald or hurt my kidneys?", he: "קריאטין גורם להתקרחות או פוגע בכליות?" },
+  { sections: ["Caffeine before a workout"], en: "Does a coffee before the gym make me lift more?", he: "קפה לפני אימון עוזר להרים יותר?" },
+  { sections: ["Caffeine: daily limit, side effects and sleep"], en: "I train at 8 pm, will an espresso ruin my night?", he: "אני מתאמן בשמונה בערב, אספרסו יהרוס לי את הלילה?" },
+  { sections: ["Protein powder"], en: "How much protein do I need per day?", he: "כמה חלבון צריך ביום?" },
+  { sections: ["Beta-alanine"], en: "My skin tingles after beta-alanine, is that normal?", he: "יש לי עקצוצים בעור אחרי בטא אלנין, זה תקין?" },
+  { sections: ["Citrulline"], en: "Is citrulline malate good for getting more reps?", he: "ציטרולין עוזר לעשות יותר חזרות?" },
+  { sections: ["BCAA and essential amino acids (EAA)"], en: "Should I drink aminos during my workout?", he: "כדאי לשתות חומצות אמינו באימון?" },
+  { sections: ["Pre-workout powders"], en: "What is really inside those pre-workout tubs?", he: "מה באמת יש באבקות של לפני אימון?" },
+  { sections: ["HMB"], en: "Is HMB worth it for someone who has trained for years?", he: "שווה לקחת HMB אחרי שנים של אימונים?" },
+  { sections: ["Testosterone boosters and tribulus"], en: "Do natural test boosters work?", he: "תוספים טבעיים להעלאת טסטוסטרון עובדים?" },
+  { sections: ["Glutamine, CLA and arginine"], en: "Does glutamine build muscle?", he: "גלוטמין עוזר לבנות שריר?" },
+  { sections: ["Magnesium and ZMA"], en: "Will magnesium help my cramps and my sleep?", he: "מגנזיום יעזור לי להתכווצויות ולשינה?" },
+  { sections: ["Omega-3 (fish oil)"], en: "Should I take fish oil capsules?", he: "כדאי לקחת כמוסות של שמן דגים?" },
+  { sections: ["Curcumin (turmeric)"], en: "Does turmeric help with sore muscles?", he: "כורכום עוזר לשרירים תפוסים?" },
+  { sections: ["Vitamin D"], en: "I hardly see the sun, would vitamin D make me stronger?", he: "אני כמעט לא רואה שמש, ויטמין D יחזק אותי?" },
+  { sections: ["Ashwagandha"], en: "Is ashwagandha safe?", he: "אשווגנדה זה בטוח?" },
+  { sections: ["Collagen"], en: "Can collagen strengthen my tendons?", he: "קולגן יכול לחזק לי את הגידים?" },
+  { sections: ["Tart cherry"], en: "Does cherry juice speed up recovery?", he: "מיץ דובדבנים מזרז התאוששות?" },
+  { sections: ["How to choose a safe product"], en: "How do I know that a powder is not contaminated?", he: "איך יודעים שאבקה לא מזוהמת בחומרים אסורים?" },
+  { sections: ["How far to trust supplement research"], en: "Aren't these supplement studies paid for by the companies?", he: "המחקרים על תוספים לא ממומנים על ידי החברות?" },
+  { sections: ["Who should ask a doctor before taking supplements"], en: "I take blood pressure pills, can I use supplements?", he: "אני לוקח כדורים ללחץ דם, מותר לי לקחת תוספים?" },
   // About training, but in no document yet.
-  { sections: [], en: "How much creatine should I take?", he: "כמה קריאטין לקחת?" },
   { sections: [], en: "How long should I rest between heavy sets?", he: "כמה זמן לנוח בין סטים כבדים?" },
-  { sections: [], en: "How much protein do I need per day?", he: "כמה חלבון צריך ביום?" },
+  { sections: [], en: "How many calories should I eat to gain weight?", he: "כמה קלוריות לאכול כדי לעלות במשקל?" },
+  { sections: [], en: "Does stretching after a workout prevent soreness?", he: "מתיחות אחרי אימון מונעות שרירים תפוסים?" },
   { sections: [], en: "How do I keep my back straight in a deadlift?", he: "איך שומרים על גב ישר בדדליפט?" },
   // Not about training at all.
   { sections: [], en: "What will the weather be tomorrow?", he: "מה יהיה מזג האוויר מחר?" },
@@ -30,6 +54,8 @@ const QUESTIONS: { sections: string[]; en: string; he: string }[] = [
 const SHOWN = 5;
 // How many questions are sent at the same time.
 const GROUP = 4;
+// The free tier allows 100 embeddings a minute, and the live coach uses the same ones.
+const PER_MINUTE = 80;
 
 const headings = new Set(readKnowledge().map(({ heading }) => heading));
 for (const heading of QUESTIONS.flatMap(({ sections }) => sections)) {
@@ -43,6 +69,10 @@ try {
     QUESTIONS.map((q) => ({ language, question: q[language], sections: q.sections })),
   );
   for (let i = 0; i < all.length; i += GROUP) {
+    if (i > 0 && i % PER_MINUTE === 0) {
+      console.log(`Asked ${i} of ${all.length}. Waiting a minute, because of the free tier's limit.`);
+      await setTimeout(60_000);
+    }
     const group = all.slice(i, i + GROUP);
     asked.push(...(await Promise.all(group.map(async (q) => ({ ...q, found: await searchKnowledge(q.question, SHOWN) })))));
   }

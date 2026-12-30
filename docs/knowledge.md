@@ -1,6 +1,6 @@
 # Knowledge Documents (RAG)
 
-> Status: live (2026-12-30) with one document, `server/knowledge/training-volume.md`. The decisions are in
+> Status: live (2026-12-30) with two documents in `server/knowledge/`: `training-volume.md` and `supplements.md`. The decisions are in
 > "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
 
 ## Purpose
@@ -24,9 +24,10 @@ The path: a document, split into sections, an embedding for each one, a search b
 1. Write a draft with its sources. The owner reads and approves it, and only then does it go on.
 2. Look at the sections with `npm run knowledge:index -w @training/server -- --show`.
 3. Add its topics to `KNOWLEDGE_TOPICS` in `server/src/coach-tools.ts`. Otherwise the model does not search for them.
-4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (creatine,
-   protein, rest, deadlift technique) will get one.
-5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`.
+4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (rest,
+   calories, deadlift technique) will get one.
+5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
+   the free tier allows 100 embeddings a minute. Ask only a few questions at a time, for the same kind of reason.
 6. Commit, and push when the owner says so. The table is shared with the live site, so a changed section is live before the push.
 
 ## Embeddings and the table
@@ -42,12 +43,13 @@ The table is described in `data-model.md`.
 
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 16 fixed questions, each in English and in Hebrew: 11 with a section that answers, and 5 that no
-  document answers. On 2026-12-30 the right section was first in 20 of 22, and in the first 2 in all 22. All 11 in Hebrew were first,
-  although the documents are in English.
-- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.803, and the closest one to a question with no answer
-  0.484 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
-- **The form of the question** was compared on the same questions. "Question answering" had all in the first 2. "Search result" missed
+- **`npm run knowledge:check`** measures it on 39 fixed questions, each in English and in Hebrew: 34 with a section that answers, one for each
+  section, and 5 that no document answers. On 2026-12-30, with 34 sections, the right section was first in 66 of 68, and in the first 2 in all
+  68. All 34 in Hebrew were first, although the documents are in English. Adding the second document did not hurt the questions about the first.
+  Past 80 questions the script waits a minute, because of the free tier's limit.
+- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.837, and the closest one to a question with no answer
+  0.495 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
+- **The form of the question** was compared on the first document's questions. "Question answering" had all in the first 2. "Search result" missed
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 
 ## The coach's tool

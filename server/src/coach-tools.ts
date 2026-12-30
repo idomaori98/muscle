@@ -294,8 +294,10 @@ const newPlanTool = {
 
 // What the documents in server/knowledge/ are about. The model sees it, so that it does not spend a call on a search that
 // cannot find anything. Update it with every new document.
-const KNOWLEDGE_TOPICS =
-  "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets";
+const KNOWLEDGE_TOPICS = [
+  "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets",
+  "supplements: which are worth it, how much and when to take, side effects and safety, of creatine, caffeine, protein powder, beta-alanine, citrulline, BCAA, EAA, pre-workout, HMB, testosterone boosters, glutamine, magnesium, omega-3, curcumin, vitamin D, ashwagandha, collagen, tart cherry and any other supplement; also how much protein a day",
+].join("; and ");
 
 const KNOWLEDGE_TOOL = "search_knowledge";
 const knowledgeTool = {
