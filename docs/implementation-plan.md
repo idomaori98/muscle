@@ -105,9 +105,11 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      also the relevant parts of the full text.
    - 3b the topic in `KNOWLEDGE_TOPICS`, the fixed questions about it, and filling the real table. Done (2026-12-30), approved by
      the owner. The search was measured (see `knowledge.md`), and 11 questions were tried with `coach:ask`. The first time, four of them did not
-     finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The cause was not found.
-     The sections are already in the table that the live site uses, but its coach does not know the topic until the push.
-4. The exercise documents, one muscle group at a time, starting with the 9 chest exercises. First see "Open questions for B5".
+     finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The likely cause is the limit of 15 model calls a minute.
+     Live (2026-12-30). On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
+4. **In progress:** the exercise documents, one muscle group at a time:
+   - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Approved by the owner (2026-12-30). It is not in the table yet.
+   - 4b the other muscle groups, in the same form.
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -707,9 +709,10 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
   so that the coach searches them for such questions. They are written after the whole path works: supplements first, then the exercises, from the chest.
 - **Exercises: one file for each muscle group, with a section for each of the 58 exercises.** Chosen over 58 files, which repeat themselves and are
-  slower to approve; for the search it is the same. A section says what the exercise trains, how to do it, common mistakes, how it differs from
-  similar ones and when to choose it. Most exercises have few studies, so technique is marked as common practice that the owner approved, and
-  a claim about what an exercise emphasizes needs a source or is left out.
+  slower to approve; for the search it is the same.
+- **Exercise documents only explain how to do each exercise** (the owner, 2026-12-30): setup, movement, common mistakes and when to choose it. They are
+  common coaching practice, with no sources, also for what an exercise emphasizes (earlier, that needed a source). The owner first chose to mark technique apart from what studies found, and then dropped it
+  as not needed. The cost: asked what such an answer is based on, the coach may say that it is research.
 - **Supplements: one file, with a section for each one:** creatine, caffeine, protein powder, beta-alanine, citrulline, and common ones with weak
   evidence, such as BCAA. Every dose needs a source, and illness, medication and pregnancy are sent to a doctor.
 - **A section is a chunk (Claude's choice, told to the owner).** The documents are written so that each section can be read alone, so there is
@@ -731,8 +734,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 ## Open questions for B5
 
-- **How technique text reaches the model.** Exercise documents will have text with no source (see "Decisions for B5"), and the tool sends everything
-  before "In practice: " as `findings`. Without a change, the coach could present it as something that studies found.
 - **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
   sources. The two conflict for a license that requires it.
 - **The order of the other training topics.** The owner approved supplements and then the chest exercises. Whether topics such as progression and nutrition come after all
