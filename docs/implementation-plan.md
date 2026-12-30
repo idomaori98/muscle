@@ -111,8 +111,11 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
      the document, the topic, the fixed questions and filling the real table.
      On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
-   - 4b **Next (proposal):** a draft of the 12 back exercises, in the same form (see `knowledge.md`), and then the other 37. Not started. Claude
-     offered it, and the owner has not answered yet (see "Open questions for B5").
+   - 4b the other 49 exercises, all at once (the owner, 2026-12-30), in 8 files: `exercises-back.md`, `-shoulders`, `-biceps`, `-triceps`, `-quads`,
+     `-hamstrings-glutes`, `-calves` and `-abs-forearms`. Done (2026-12-30), approved by the owner. Checked: every
+     exercise in the library has one section under its exact name, and the script reads all 92 sections.
+   - 4c **Next:** the topics in `KNOWLEDGE_TOPICS`, a fixed question for each exercise in English and Hebrew, filling the real
+     table, and measuring the search again, because similar sections crowd each other (see `knowledge.md`).
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -720,6 +723,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   exercise emphasizes (earlier, that needed a source). The owner first chose to mark technique apart from what studies found, and then dropped it as
   not needed, so do not offer it again. Two costs, both told to the owner before the approval: the coach may say that such an answer is based on
   research, and a search does not save tokens but costs more (see `knowledge.md`).
+- **The other 49 exercises are written all at once** (the owner, 2026-12-30), and not one muscle group at a time as Claude recommended.
 - **Supplements: one file, with a section for each one:** creatine, caffeine, protein powder, beta-alanine, citrulline, and common ones with weak
   evidence, such as BCAA. Every dose needs a source, and illness, medication and pregnancy are sent to a doctor.
 - **A section is a chunk (Claude's choice, told to the owner).** The documents are written so that each section can be read alone, so there is
@@ -743,8 +747,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 - **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
   sources. The two conflict for a license that requires it.
-- **How to go on with the other 49 exercises.** One muscle group at a time (Claude's recommendation: easier to read, and a problem in the search is found
-  early), or all of them at once (fewer approvals). Asked, and not answered yet.
+- **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
+  regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
 - **The order of the other training topics.** The owner approved supplements and then the chest exercises. Whether topics such as progression and nutrition come after all
   the exercises or between them was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
