@@ -1,6 +1,6 @@
 # Knowledge Documents (RAG)
 
-> Status: live (2026-12-30) with two documents in `server/knowledge/`: `training-volume.md` and `supplements.md`. The decisions are in
+> Status: live (2026-12-30) with three documents in `server/knowledge/`: `training-volume.md`, `supplements.md` and `exercises-chest.md`. The decisions are in
 > "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
 
 ## Purpose
@@ -17,7 +17,8 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
 - **Our own advice comes after "In practice: "**, in the same section, and has no source. The rest of the section is what the sources found.
-- **Written in English,** in our own words, from published reviews. Every source was at least read as an abstract, and its link was checked.
+- **The exercise documents only explain how to do each exercise.** They are common coaching practice, with no sources and no `## Sources` list.
+- **Written in English,** in our own words, and the others from published reviews. Every source was at least read as an abstract, and its link was checked.
 
 ## Adding a document
 
@@ -43,10 +44,12 @@ The table is described in `data-model.md`.
 
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 39 fixed questions, each in English and in Hebrew: 34 with a section that answers, one for each
-  section, and 5 that no document answers. On 2026-12-30, with 34 sections, the right section was first in 66 of 68, and in the first 2 in all
-  68. All 34 in Hebrew were first, although the documents are in English. Adding the second document did not hurt the questions about the first.
-  Past 80 questions the script waits a minute, because of the free tier's limit.
+- **`npm run knowledge:check`** measures it on 48 fixed questions, each in English and in Hebrew: 43 with a section that answers, one for each
+  section, and 5 that no document answers. On 2026-12-30, with 43 sections, the right section was first in 83 of 86, and in the first 3 in all
+  86, although the documents are in English. Past 80 questions the script waits a minute, because of the free tier's limit.
+- **Exercise sections crowd each other.** They are similar, and only 3 are returned. After the chest exercises were added, the Hebrew question
+  whether the bench press counts for the triceps too found the right section only third, and before that it was first. In one try the coach
+  searched in other words, missed that section, and did not say that it counts as half a set. Measure this again with each new muscle group.
 - **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.837, and the closest one to a question with no answer
   0.495 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
 - **The form of the question** was compared on the first document's questions. "Question answering" had all in the first 2. "Search result" missed

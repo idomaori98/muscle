@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with two documents, about volume and supplements. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with three documents, about volume, supplements and the chest exercises. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -86,7 +86,7 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next:**
 
-**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live, with two documents. The steps:
+**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live. The steps:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
@@ -108,8 +108,9 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The likely cause is the limit of 15 model calls a minute.
      Live (2026-12-30). On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
 4. **In progress:** the exercise documents, one muscle group at a time:
-   - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Approved by the owner (2026-12-30). It is not in the table yet.
-   - 4b the other muscle groups, in the same form.
+   - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
+     the document, the topic, the fixed questions and filling the real table.
+   - 4b **Next:** the back exercises, and then the other muscle groups, in the same form. Not started.
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -240,7 +241,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live with two documents, about volume and supplements (2026-12-30) |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements and the chest exercises (2026-12-30) |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
