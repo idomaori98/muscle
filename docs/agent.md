@@ -5,7 +5,7 @@
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live. It has no screen of its own (see "Decisions for the memory" in `implementation-plan.md`). The search in our own documents (B5) is live with one document, about training volume. Everything after that is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live. It has no screen of its own (see "Decisions for the memory" in `implementation-plan.md`). The search in our own documents (B5) is live, and which documents exist is in `knowledge.md`. Everything after that is not built.
 
 ## Purpose
 

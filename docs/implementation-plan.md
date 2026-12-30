@@ -110,7 +110,9 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 4. **In progress:** the exercise documents, one muscle group at a time:
    - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
      the document, the topic, the fixed questions and filling the real table.
-   - 4b **Next:** the back exercises, and then the other muscle groups, in the same form. Not started.
+     On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
+   - 4b **Next (proposal):** a draft of the 12 back exercises, in the same form (see `knowledge.md`), and then the other 37. Not started. Claude
+     offered it, and the owner has not answered yet (see "Open questions for B5").
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -165,8 +167,10 @@ Known and not yet done:
 
 - Asked about strength, the coach gave a weekly number of sets in several tries (5 to 10, 6 to 12), which is not in the document. The document says only 2 to 3
   sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
+- Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
+  and not 3. The owner was told, and it was not decided.
 - Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried once.
-- In tests on 2026-12-30, five questions got no answer in 30 seconds, each time after many calls in a minute. The likely cause is the limit of 15 calls a minute. No
+- In tests on 2026-12-30, several questions got no answer in 30 seconds, each time after many calls in a minute. The likely cause is the limit of 15 calls a minute. No
   error was seen that proves it.
 - `coach:memory` was not run in full after the instructions got the part about the documents. It also runs without the search. Saving a fact worked in the
   conversations that were tried.
@@ -711,9 +715,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
   so that the coach searches them for such questions. They are written after the whole path works: supplements first, then the exercises, from the chest.
 - **Exercises: one file for each muscle group, with a section for each of the 58 exercises.** Chosen over 58 files, which repeat themselves and are
   slower to approve; for the search it is the same.
-- **Exercise documents only explain how to do each exercise** (the owner, 2026-12-30): setup, movement, common mistakes and when to choose it. They are
-  common coaching practice, with no sources, also for what an exercise emphasizes (earlier, that needed a source). The owner first chose to mark technique apart from what studies found, and then dropped it
-  as not needed. The cost: asked what such an answer is based on, the coach may say that it is research.
+- **Exercise documents only explain how to do each exercise** (the owner, 2026-12-30): setup, movement, common mistakes and when to choose it. The owner's reason: how to
+  do an exercise is a common question, and a document can save the model work. They are common coaching practice, with no sources, also for what an
+  exercise emphasizes (earlier, that needed a source). The owner first chose to mark technique apart from what studies found, and then dropped it as
+  not needed, so do not offer it again. Two costs, both told to the owner before the approval: the coach may say that such an answer is based on
+  research, and a search does not save tokens but costs more (see `knowledge.md`).
 - **Supplements: one file, with a section for each one:** creatine, caffeine, protein powder, beta-alanine, citrulline, and common ones with weak
   evidence, such as BCAA. Every dose needs a source, and illness, medication and pregnancy are sent to a doctor.
 - **A section is a chunk (Claude's choice, told to the owner).** The documents are written so that each section can be read alone, so there is
@@ -737,6 +743,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 - **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
   sources. The two conflict for a license that requires it.
+- **How to go on with the other 49 exercises.** One muscle group at a time (Claude's recommendation: easier to read, and a problem in the search is found
+  early), or all of them at once (fewer approvals). Asked, and not answered yet.
 - **The order of the other training topics.** The owner approved supplements and then the chest exercises. Whether topics such as progression and nutrition come after all
   the exercises or between them was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not

@@ -17,14 +17,19 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
 - **Our own advice comes after "In practice: "**, in the same section, and has no source. The rest of the section is what the sources found.
-- **The exercise documents only explain how to do each exercise.** They are common coaching practice, with no sources and no `## Sources` list.
-- **Written in English,** in our own words, and the others from published reviews. Every source was at least read as an abstract, and its link was checked.
+- **The exercise documents only explain how to do each exercise,** as common coaching practice, with no sources and no `## Sources` list. There is a file for
+  each muscle group, and a section for each exercise under its exact name in the library: what it trains, "Setup:", "Movement:", "Common mistakes:" and
+  "When to choose it:", and where it helps also "Safety:", "Easier or harder:" or "Changing the angle:". They are not checked against studies, so the
+  owner's reading is the main check. The tool still sends them as `findings`, so the coach may call them research.
+- **Written in English,** in our own words. The volume and supplement documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
 
 ## Adding a document
 
 1. Write a draft with its sources. The owner reads and approves it, and only then does it go on.
 2. Look at the sections with `npm run knowledge:index -w @training/server -- --show`.
 3. Add its topics to `KNOWLEDGE_TOPICS` in `server/src/coach-tools.ts`. Otherwise the model does not search for them.
+   Name also the problems that a section answers, and not only its subject: asked about shoulder pain in the bench press, the coach did not search until the
+   topic said so.
 4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (rest,
    calories, deadlift technique) will get one.
 5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
@@ -36,7 +41,8 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **The embedding** is made from the heading and the text (`server/src/embeddings.ts`). `gemini-embedding-2` has no setting for the kind of text, so it is
   written in the text itself, in the form that Google's docs give for a document. A question has its own form.
 - **`npm run knowledge:index`** fills `knowledge.chunks`. It compares the files to the table, sends only new and changed sections, and deletes
-  those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. The owner approves a document before it runs.
+  those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. It loads every file in `server/knowledge/`, also a draft, so it
+  runs only after the owner approved the document.
 
 The table is described in `data-model.md`.
 
@@ -66,9 +72,12 @@ The table is described in `data-model.md`.
 - **Our own advice is sent apart from the findings,** so that the model does not present it as something that studies found.
 - **A short follow-up needs its own search.** "And for strength?" after a question about growth was once answered with no search, and against the document. The
   instructions now say so.
+- **A search costs about twice as much as an answer without one:** 2 calls and about 12,000 tokens, against 1 call and about 6,000. What it gives is answers that
+  follow a text that the owner approved.
 - **If the search fails, the coach still answers,** from general knowledge. The other tools read the user's data, so there a failure
   stops the answer.
-- **The answers can still differ from the document.** On 2026-12-30 the coach gave a weekly number of sets for strength that is not in it, in several tries.
+- **The answers can still differ from the document.** On 2026-12-30 the coach gave a weekly number of sets for strength that is not in it, in several tries, and
+  added small details of its own to an exercise. So write the numbers and positions that matter exactly.
 
 ## Related documentation
 
