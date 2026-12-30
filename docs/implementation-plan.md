@@ -99,8 +99,10 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 2e connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-30). Tried in the app with a temporary database, in a conversation, with a new plan
      and with a memory. On the live site only the deploy, the health checks and the refusal without a login were checked. The owner was
      asked to try "am I doing enough sets for chest?" and then "and for strength?", and has not reported yet.
-3. **Next: the document about supplements.** Nothing was written. What is in it is in "Decisions for B5", and the steps are in "Adding a document" in
-   `knowledge.md`. The owner was asked whether to start and has not answered yet.
+3. **In progress: the document about supplements,** `server/knowledge/supplements.md`. Approved by the owner (2026-12-30). It is not in
+   the table yet. Continue from step 3 of "Adding a document" in `knowledge.md`. The owner asked to add magnesium, omega-3, curcumin
+   and similar ones, so it also has vitamin D, ashwagandha, collagen and tart cherry (chosen by Claude). It has 23 sections and 54 sources. The
+   sources were read as abstracts, and for some of them also the relevant parts of the full text.
 4. The exercise documents, one muscle group at a time, starting with the 9 chest exercises. First see "Open questions for B5".
 5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
