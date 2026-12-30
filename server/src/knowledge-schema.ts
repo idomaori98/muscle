@@ -7,7 +7,7 @@ export const knowledge = pgSchema("knowledge");
 // How many numbers an embedding has. The column has this fixed size, so changing it needs a migration.
 export const EMBEDDING_SIZE = 768;
 
-// A source that a section relies on, for the coach to cite.
+// A source that a section relies on, for whoever writes and checks the documents. The user does not see it.
 export interface KnowledgeSource {
   // As it is written in the document, such as "ACSM 2026".
   label: string;

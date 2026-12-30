@@ -33,7 +33,7 @@ const WITH_DATA =
 
 // Only when the coach can search the documents.
 const WITH_KNOWLEDGE =
-  "The app has its own documents, which you search with search_knowledge. When a section answers the question, base the answer on it and keep its numbers, and right after each claim that comes from its findings write their sources in parentheses, exactly as they are given, such as (ACSM 2026). Its own advice comes from the app and not from a study, so give it in a separate sentence with no source. Name a source only if it is in a section that you got for this question, and never from your own knowledge. If no section answers, answer from general knowledge with no source, and do not mention the search.";
+  "The app has its own documents, which you search with search_knowledge. Search them for every message about their topics, also for a short follow-up such as \"and for strength?\": the sections from earlier messages are not here any more, and the answer to the new question is in another section. When a section answers the question, base the answer on it and keep its numbers. If no section answers, answer from general knowledge. All this stays behind the scenes: answer as a coach who knows it, and do not mention the documents, the search or their names. Never name a study, a researcher or an organization as a source, not even when the user asks what an answer is based on: then say only that it is based on published research on training, or on general knowledge, whichever is true, and that you cannot point to a specific study.";
 
 // How many earlier questions, with their answers, are sent along with a new one. Every call sends them
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.

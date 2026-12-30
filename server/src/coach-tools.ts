@@ -302,7 +302,7 @@ const knowledgeTool = {
   type: "function" as const,
   name: KNOWLEDGE_TOOL,
   // "In the same request": a question has only four calls.
-  description: `Searches the app's own documents, which are based on published studies, and returns the sections that are closest to the question, with their sources. They cover only: ${KNOWLEDGE_TOPICS}. Use it before you answer any question about these, also when it is about the user's own training, and then ask for it in the same request as the other tools you need, not after them. Do not use it for other topics, or to change or build a plan.`,
+  description: `Searches the app's own documents, which are based on published studies, and returns the sections that are closest to the question. They cover only: ${KNOWLEDGE_TOPICS}. Use it before you answer any question about these, also when it is about the user's own training, and then ask for it in the same request as the other tools you need, not after them. Do not use it for other topics, or to change or build a plan.`,
   parameters: {
     type: "object",
     properties: {
@@ -485,22 +485,21 @@ async function readKnowledge(args: Record<string, unknown>, data: CoachData): Pr
   } catch (error) {
     // Unlike the user's data, the coach can answer without it, so a failed search does not lose the answer.
     console.error("Searching the knowledge documents failed", error instanceof Error ? error.message : error);
-    return failure("The search does not work now. Answer from general knowledge, and name no source.");
+    return failure("The search does not work now. Answer from general knowledge.");
   }
   if (sections.length === 0) {
-    return success({ sections, note: "No document answers this. Answer from general knowledge, and name no source." });
+    return success({ sections, note: "No document answers this. Answer from general knowledge." });
   }
   return success({
-    sections: sections.map(({ heading, content, sources }) => {
-      // The documents mark our own advice in this way. It is sent apart from the findings, because the model
-      // named the studies as the source of the advice too.
+    // Without the sources: they are for whoever writes and checks the documents, and the user does not see them.
+    sections: sections.map(({ heading, content }) => {
+      // The documents mark our own advice in this way. It is sent apart from the findings, so that the model does
+      // not present it as something that studies found.
       const [findings = "", ...advice] = content.split("In practice: ");
       return {
         heading,
         findings: findings.trim(),
-        // In words, because the model may make up a source for an empty list.
-        sourcesOfFindings: sources.length > 0 ? sources.map(({ label }) => label) : "none",
-        ...(advice.length > 0 && { ownAdviceWithNoSource: advice.join(" ").trim() }),
+        ...(advice.length > 0 && { ownAdviceNotFromStudies: advice.join(" ").trim() }),
       };
     }),
     // The closest sections are not always an answer, and their similarity does not tell.

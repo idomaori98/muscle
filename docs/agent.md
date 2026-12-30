@@ -39,7 +39,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 |---|---|---|
 | Tools | The only way the agent reads data or acts. A write tool only creates a pending proposal. | `get_exercise_history`, `get_recent_workouts`, `propose_plan_change`, `propose_new_plan` |
 | Memory | Lasting personal facts that the user said and the agent saves by itself. The user sees each change under the answer and can undo it. | "shoulder hurts on overhead press", "trains at home with dumbbells" |
-| RAG | General knowledge, the same for every user, that the agent searches and cites. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
+| RAG | General knowledge, the same for every user, that the agent searches and answers from. | Training-principle docs we write, a similar-exercise search, then licensed external sources |
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
@@ -185,7 +185,7 @@ no memory means that the model is not offered the memory tools.
 
 ## Knowledge documents
 
-The documents in `server/knowledge/` are the source of what the coach will search. The coach searches them with the `search_knowledge` tool, for now only in `coach:ask`.
+The documents in `server/knowledge/` are the source of what the coach will search. The coach searches them with the `search_knowledge` tool.
 
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
@@ -206,13 +206,17 @@ The documents in `server/knowledge/` are the source of what the coach will searc
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 - **The tool** returns at most 3 sections with a similarity of at least 0.6. Its description lists what the documents cover (`KNOWLEDGE_TOPICS` in
   `server/src/coach-tools.ts`), so that the model does not spend a call on a search that cannot help. **Update it with every new document.**
-- **Our own advice is sent apart from the findings.** In a document it is what comes after "In practice: ". When both were in one text, the model
-  named the studies as the source of our advice too.
-- **If the search fails, the coach still answers,** from general knowledge and with no source. The other tools read the user's data, so there a failure
+- **It all stays behind the scenes** (the owner, 2026-12-30). The user sees no links and no names of studies, so the model does not get the sources at all.
+  When it got them and was told to name them only if asked, it copied the names from earlier answers, and once made up researchers. Asked what an
+  answer is based on, it says that it is published research and that it cannot point to a specific study.
+- **The sources stay in the documents and in the table,** for whoever writes and checks a document.
+- **Our own advice is sent apart from the findings,** so that the model does not present it as something that studies found. In a document it is what comes
+  after "In practice: ".
+- **A short follow-up needs its own search.** "And for strength?" after a question about growth was once answered with no search, and against the document. The
+  instructions now say so.
+- **If the search fails, the coach still answers,** from general knowledge. The other tools read the user's data, so there a failure
   stops the answer.
-- **Checked on 2026-12-30** with 7 questions: 4 that the document covers were answered from it, with sources. Rest between sets and creatine,
-  which it does not cover, got no source. "Raise my bench press" was proposed with no search. Once the coach gave our range of 10 to 20
-  sets with a study that says 12 to 20, so a source shows where to check and does not prove the sentence.
+- **The answers can still differ from the document.** On 2026-12-30 the coach gave a weekly number of sets for strength that is not in it, in several tries.
 
 ## Constraints
 

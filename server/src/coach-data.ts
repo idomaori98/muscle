@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import type { CoachData } from "./coach-tools.js";
 import { db } from "./db.js";
+import { findKnowledge } from "./knowledge-store.js";
 import { listMemories } from "./memory-store.js";
 import { getNamedPlans } from "./plan-store.js";
 import { getProfile } from "./profile-store.js";
@@ -29,6 +30,8 @@ export function coachDataFor(userId: string): CoachData {
       getWaiting: async () => (await getWaitingNewPlan(userId))?.plan ?? null,
     },
     memory: { list: () => listMemories(userId) },
+    // The same for every user.
+    findKnowledge,
   };
 }
 

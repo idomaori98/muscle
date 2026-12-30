@@ -97,8 +97,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - 2c the search, measured on fixed questions in Hebrew and English (`knowledge:check`). Done (2026-12-30), see "Knowledge
      documents" in `agent.md`.
    - 2d the `search_knowledge` tool, only in `coach:ask`. Done (2026-12-30). See "Knowledge documents" in `agent.md`.
-     Not tried: in a conversation, together with a new plan, and with a memory.
-   - 2e showing the sources in the app, and connecting the tool in `server/src/coach-data.ts`, which makes it live.
+   - 2e connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-30). Tried in the app with a temporary database, in a conversation, with a new plan
+     and with a memory. Not checked: a question on the live site.
 3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
@@ -219,7 +219,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, cited answers | started (2026-12-30): the first document is approved |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | started (2026-12-30): the first document is approved |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -706,6 +706,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
   from one call. Building a new plan does not search for now, because it already uses all the calls.
 - **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions, and the third is for more
   documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.657, and 0.7 would lose it.
+- **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
+  were built and removed before they were live. This replaces the plan that answers cite their sources.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
 
 ## Open questions for B2

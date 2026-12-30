@@ -179,7 +179,7 @@ document in `server/knowledge/` in a row, which is what a search returns.
 - The files are the source of truth, so the table can be emptied and filled again. A document has one row for each heading.
 - `embedding` is a pgvector `vector(768)`. The size is fixed, so changing it needs a migration.
 - `embedding_model` is saved because numbers from two models cannot be compared.
-- `sources` is a list of labels and links, for the coach to cite. It is empty when the section is only our own advice.
+- `sources` is a list of labels and links, for whoever checks the documents. The coach does not get it. It is empty when the section is only our own advice.
 - There is no index on `embedding`: with a few hundred rows, comparing the question to all of them is fast and never misses a
   match, while pgvector's indexes are approximate.
 - The migration first enables pgvector in the `extensions` schema, where Supabase keeps extensions. These lines were written by hand, because
