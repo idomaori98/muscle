@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with three documents, about volume, supplements and the chest exercises. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements and the exercises of the library. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -107,16 +107,17 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      the owner. The search was measured (see `knowledge.md`), and 11 questions were tried with `coach:ask`. The first time, four of them did not
      finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The likely cause is the limit of 15 model calls a minute.
      Live (2026-12-30). On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
-4. **In progress:** the exercise documents, one muscle group at a time:
+4. The exercise documents. Done (2026-12-30):
    - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
      the document, the topic, the fixed questions and filling the real table.
      On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
    - 4b the other 49 exercises, all at once (the owner, 2026-12-30), in 8 files: `exercises-back.md`, `-shoulders`, `-biceps`, `-triceps`, `-quads`,
      `-hamstrings-glutes`, `-calves` and `-abs-forearms`. Done (2026-12-30), approved by the owner. Checked: every
      exercise in the library has one section under its exact name, and the script reads all 92 sections.
-   - 4c **Next:** the topics in `KNOWLEDGE_TOPICS`, a fixed question for each exercise in English and Hebrew, filling the real
-     table, and measuring the search again, because similar sections crowd each other (see `knowledge.md`).
-5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
+   - 4c connecting them: one topic in `KNOWLEDGE_TOPICS` for all the exercises, a fixed question for each one in English and Hebrew, and filling the
+     real table. Done (2026-12-30), approved by the owner and pushed. The search was measured (see `knowledge.md`), and 6 questions about
+     exercises were tried with `coach:ask`: each one searched and got a section about the right exercise. No question was asked on the live site.
+5. **Next:** the other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -248,7 +249,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements and the chest exercises (2026-12-30) |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements and the exercises (2026-12-30) |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -738,7 +739,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
   and tokens also when it is not needed. The limits stay 4 model calls and 30 seconds. The loop already runs several tools
   from one call. Building a new plan does not search for now, because it already uses all the calls.
 - **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions, and the third is for more
-  documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.657, and 0.7 would lose it.
+  documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.628 with 92 sections, and 0.7 would lose several.
 - **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
   were built and removed before they were live. This replaces the plan that answers cite their sources.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
@@ -749,8 +750,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
   sources. The two conflict for a license that requires it.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
-- **The order of the other training topics.** The owner approved supplements and then the chest exercises. Whether topics such as progression and nutrition come after all
-  the exercises or between them was not discussed.
+- **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
+  squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
+- **A swap of an exercise that is not in the plan (a bug, found on 2026-12-30):** told to replace the squat with a leg press, when the made-up plans have no squat, the
+  coach proposed to replace the bench press, and said that it replaced the squat. The code before this step does the same. The user still has to approve it.
+- **The order of the other training topics.** The exercises are written, and which topic comes first now (progression, rest, recovery or nutrition) was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
   answer.
 - **A topic about RAG in `learning-plan.md` (proposal):** the plan was written before this code. Not yet offered to the owner.

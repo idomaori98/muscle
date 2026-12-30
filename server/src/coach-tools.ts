@@ -297,7 +297,7 @@ const newPlanTool = {
 const KNOWLEDGE_TOPICS = [
   "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets",
   "supplements: which are worth it, how much and when to take, side effects and safety, of creatine, caffeine, protein powder, beta-alanine, citrulline, BCAA, EAA, pre-workout, HMB, testosterone boosters, glutamine, magnesium, omega-3, curcumin, vitamin D, ashwagandha, collagen, tart cherry and any other supplement; also how much protein a day",
-  "how to do the chest exercises (setup, movement, common mistakes, when to choose each one, and what to do instead when one bothers the shoulders): bench press and incline press with a barbell or dumbbells, machine chest press, cable fly, pec deck, dips and push-ups",
+  "how to do every exercise in the library, of all the muscle groups: setup, movement, common mistakes, safety, grip or foot position, making it easier or harder, which of two similar exercises to choose, and what to do when one hurts the shoulders, the back, the knees, the elbows or the wrists",
 ].join("; and ");
 
 const KNOWLEDGE_TOOL = "search_knowledge";

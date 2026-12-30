@@ -14,7 +14,7 @@ profile. That completes phase A. Guest mode is done too: without
 a login, the exercise library and ready-made plans can be viewed. Phase B has started: B1 is a
 first call to the model, with a Coach screen and a daily limit on questions, done and live. B2 (tools) is
 done too: the coach reads the user's workouts, plans and profile, and proposes new sets, and
-replacing, adding and removing exercises, that the user approves. B3 (chat) is done, on the same model: a conversation, and proposing a whole new plan that the user approves. The coach needs a login. B4 (memory) is built and live: the coach saves facts by itself and shows them with Undo; there is no memory screen, by the owner's decision. B5 (RAG) is live with documents about volume, supplements and the chest exercises: the coach searches documents that we write and the owner approves, and the user sees no sources. More documents are next. The next steps, the
+replacing, adding and removing exercises, that the user approves. B3 (chat) is done, on the same model: a conversation, and proposing a whole new plan that the user approves. The coach needs a login. B4 (memory) is built and live: the coach saves facts by itself and shows them with Undo; there is no memory screen, by the owner's decision. B5 (RAG) is live with documents about volume, supplements and all 58 exercises of the library: the coach searches documents that we write and the owner approves, and the user sees no sources. More documents are next. The next steps, the
 decisions and the open questions are in `docs/implementation-plan.md`; read its
 "Next steps" first. Anything in `docs/` beyond that is the agreed plan, not an implementation.
 
@@ -50,7 +50,7 @@ Run from the repo root (npm workspaces):
 - `npm run coach:ask -w @training/server -- "a question"`: ask the coach from the terminal, on made-up plans and workouts and the real knowledge table, and see the tools it used, the tokens and the cost. With `--chat` and no question it is a conversation, and with `--empty-profile` the made-up user has no profile.
 - `npm run coach:memory -w @training/server`: measure what the coach remembers, on fixed messages and a made-up user. It takes a few minutes, because of the free tier's limit; with words it runs only the messages whose name has one of them, and `x3` asks each one three times. A full run takes about 75 of the 500 free calls a day.
 - `npm run knowledge:index -w @training/server`: fill the coach's knowledge table from `server/knowledge/` (safe to repeat). With `-- --show` it only prints the sections.
-- `npm run knowledge:check -w @training/server`: measure the search in that table on fixed questions, in English and Hebrew. It takes a few seconds and changes nothing.
+- `npm run knowledge:check -w @training/server`: measure the search in that table on fixed questions, in English and Hebrew. It takes about 2 minutes, because of the free tier's limit, and changes nothing.
 
 Environment variables: `DATABASE_URL` (required, in `server/.env`; the Supabase
 Transaction pooler string), `JWT_SECRET` (required, at least 32 characters), `GEMINI_API_KEY` (only the coach needs it), and optional `PORT` and `CLIENT_ORIGIN`, all for the server. The client has none:

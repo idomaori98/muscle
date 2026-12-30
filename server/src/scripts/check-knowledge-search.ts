@@ -52,11 +52,60 @@ const QUESTIONS: { sections: string[]; en: string; he: string }[] = [
   { sections: ["Pec Deck Fly"], en: "How do I set up the butterfly machine?", he: "איך מכוונים את מכונת הפרפר?" },
   { sections: ["Dips"], en: "How deep should I go on parallel bars?", he: "כמה עמוק לרדת במקבילים?" },
   { sections: ["Push-Up"], en: "My hips sag when I do press-ups, what am I doing wrong?", he: "האגן שלי נופל בשכיבות סמיכה, מה אני עושה לא נכון?" },
+  { sections: ["Deadlift"], en: "How do I keep my back straight in a deadlift?", he: "איך שומרים על גב ישר בדדליפט?" },
+  { sections: ["Pull-Up"], en: "I can only do three pull-ups with my palms facing away, how do I get to more?", he: "אני מצליח רק שלושה מתח באחיזה עליונה, איך מתקדמים?" },
+  { sections: ["Chin-Up"], en: "Is it better for my biceps to do pull-ups with my palms facing me?", he: "מתח באחיזה תחתונה, עם כפות הידיים אליי, עובד יותר על היד הקדמית?" },
+  { sections: ["Lat Pulldown"], en: "Should I pull the pulldown bar behind my neck or to my chest?", he: "בפולי עליון, למשוך את המוט מאחורי הצוואר או לחזה?" },
+  { sections: ["Straight-Arm Pulldown"], en: "How do I do a pulldown with straight arms at the cable?", he: "איך עושים פולי עליון עם ידיים ישרות?" },
+  { sections: ["Barbell Row"], en: "How far should I bend over when I row with a barbell?", he: "כמה להתכופף קדימה בחתירה עם מוט?" },
+  { sections: ["Dumbbell Row"], en: "How do I row one arm at a time with my knee on a bench?", he: "איך עושים חתירה ביד אחת עם משקולת וברך על הספסל?" },
+  { sections: ["Seated Cable Row"], en: "Should I rock my body when I row at the low cable?", he: "בחתירה בכבל בישיבה, מותר להתנדנד עם הגוף?" },
+  { sections: ["Chest-Supported Row"], en: "Which row can I do when my lower back is tired from deadlifts?", he: "איזו חתירה לעשות כשהגב התחתון עייף מהדדליפט?" },
+  { sections: ["Back Extension"], en: "How high should I come up on the hyperextension bench?", he: "עד איזה גובה לעלות בפשיטת גב על הספסל?" },
+  { sections: ["Barbell Shrug"], en: "Should I roll my shoulders when I shrug a barbell?", he: "במשיכת כתפיים לטרפז עם מוט, צריך לסובב את הכתפיים?" },
+  { sections: ["Dumbbell Shrug"], en: "How do I train my traps with dumbbells?", he: "איך מאמנים טרפזים עם משקולות יד?" },
+  { sections: ["Overhead Press"], en: "I lean back when I press the bar overhead standing, how do I fix it?", he: "אני נשען אחורה בלחיצת כתפיים עם מוט בעמידה, איך מתקנים?" },
+  { sections: ["Dumbbell Shoulder Press"], en: "What bench angle for a seated shoulder press with dumbbells?", he: "באיזו זווית לשים את הספסל בלחיצת כתפיים עם משקולות יד?" },
+  { sections: ["Machine Shoulder Press"], en: "How do I set the seat on the shoulder press machine?", he: "איך מכוונים את המושב במכונת לחיצת כתפיים?" },
+  { sections: ["Dumbbell Lateral Raise"], en: "How high should I raise the dumbbells to the sides?", he: "עד איזה גובה להרים את המשקולות בהרחקה לצדדים?" },
+  { sections: ["Cable Lateral Raise"], en: "How do I do side raises with a cable?", he: "איך עושים הרחקה לצד בכבל?" },
+  { sections: ["Reverse Pec Deck"], en: "How do I use the butterfly machine for my rear delts?", he: "איך עובדים על כתף אחורית במכונת הפרפר ההפוכה?" },
+  { sections: ["Face Pull"], en: "Where should I pull the rope in face pulls?", he: "לאן למשוך את החבל בפייס פול?" },
+  { sections: ["Barbell Curl"], en: "I swing my body when I curl a straight bar, what should I do?", he: "אני מתנדנד בכפיפת מרפקים עם מוט ישר, מה לעשות?" },
+  { sections: ["EZ-Bar Curl"], en: "My wrists hurt when I curl a straight bar, is the bent bar better?", he: "כואבים לי שורשי כף היד בכפיפה עם מוט ישר, מוט W עדיף?" },
+  { sections: ["Dumbbell Curl"], en: "When do I turn my palms up in a dumbbell curl?", he: "מתי מסובבים את כף היד בכפיפת מרפקים עם משקולות יד?" },
+  { sections: ["Incline Dumbbell Curl"], en: "How do I do biceps curls lying back on an incline bench?", he: "איך עושים כפיפת מרפקים בשכיבה על ספסל משופע?" },
+  { sections: ["Hammer Curl"], en: "What do curls with the thumbs up train?", he: "על מה עובדת כפיפת פטישים?" },
+  { sections: ["Cable Curl"], en: "How far from the pulley should I stand for biceps curls?", he: "כמה רחוק מהפולי לעמוד בכפיפת מרפקים בכבל?" },
+  { sections: ["Preacher Curl"], en: "How do I sit at the preacher bench?", he: "איך יושבים נכון בכיסא כומר?" },
+  { sections: ["Close-Grip Bench Press"], en: "How narrow should my hands be on the bench press for triceps?", he: "כמה צרה צריכה להיות האחיזה בלחיצת חזה צרה ליד אחורית?" },
+  { sections: ["Triceps Pushdown"], en: "My elbows move when I push the rope down for triceps, is that bad?", he: "המרפקים שלי זזים בפשיטת מרפקים בפולי עליון, זה לא טוב?" },
+  { sections: ["Overhead Triceps Extension"], en: "How do I train the long head of the triceps with the arms over my head?", he: "איך עושים פשיטת מרפקים מעל הראש לראש הארוך?" },
+  { sections: ["Skull Crusher"], en: "Where do I lower the bar in a lying triceps extension?", he: "לאן מורידים את המוט בפשיטת מרפקים בשכיבה?" },
+  { sections: ["Barbell Back Squat"], en: "My knees cave in when I squat, what should I do?", he: "הברכיים שלי קורסות פנימה בסקוואט, מה לעשות?" },
+  { sections: ["Front Squat"], en: "The bar rolls off my shoulders in a front squat, why?", he: "המוט מתגלגל לי מהכתפיים בסקוואט קדמי, למה?" },
+  { sections: ["Leg Press"], en: "Where should I put my feet on the leg press?", he: "איפה לשים את הרגליים בלחיצת רגליים?" },
+  { sections: ["Hack Squat"], en: "How deep should I go on the hack squat machine?", he: "כמה עמוק לרדת במכונת האק סקוואט?" },
+  { sections: ["Leg Extension"], en: "My knees hurt when I straighten my legs on the machine, what can I change?", he: "כואבות לי הברכיים בפשיטת ברכיים במכונה, מה לשנות?" },
+  { sections: ["Bulgarian Split Squat"], en: "How far from the bench should I stand with my back foot on it?", he: "בסקוואט בולגרי, כמה רחוק מהספסל לעמוד?" },
+  { sections: ["Walking Lunge"], en: "How long should my steps be in lunges?", he: "כמה ארוכים צריכים להיות הצעדים במכרעים בהליכה?" },
+  { sections: ["Romanian Deadlift"], en: "How low should the bar go in an RDL?", he: "עד לאן להוריד את המוט בדדליפט רומני?" },
+  { sections: ["Lying Leg Curl"], en: "My hips lift off the pad when I curl my legs lying face down, why?", he: "האגן עולה לי מהכרית בכפיפת ברכיים בשכיבה, למה?" },
+  { sections: ["Seated Leg Curl"], en: "How do I set up the seated hamstring curl machine?", he: "איך מכוונים את מכונת כפיפת הברכיים בישיבה?" },
+  { sections: ["Hip Thrust"], en: "Where should the bench touch my back in a hip thrust?", he: "איפה הספסל צריך לגעת בגב בהיפ תראסט?" },
+  { sections: ["Hip Abduction"], en: "How do I use the machine where you push your knees apart?", he: "איך עובדים במכונה שפותחים בה את הרגליים לצדדים?" },
+  { sections: ["Standing Calf Raise"], en: "If I do one calf exercise, which one?", he: "אם עושים רק תרגיל אחד לתאומים, איזה?" },
+  { sections: ["Seated Calf Raise"], en: "What does the calf machine with bent knees train?", he: "על מה עובדת הרמת עקבים בישיבה?" },
+  { sections: ["Hanging Leg Raise"], en: "How do I stop swinging when I lift my legs from the bar?", he: "איך מפסיקים להתנדנד בהרמת רגליים בתלייה על מתח?" },
+  { sections: ["Cable Crunch"], en: "How do I do kneeling crunches with a rope?", he: "איך עושים כפיפות בטן בכבל על הברכיים?" },
+  { sections: ["Ab Wheel Rollout"], en: "My lower back hurts with the ab wheel, what am I doing wrong?", he: "כואב לי הגב התחתון עם גלגל הבטן, מה אני עושה לא נכון?" },
+  { sections: ["Plank"], en: "How long should I hold a plank?", he: "כמה זמן להחזיק פלאנק?" },
+  { sections: ["Wrist Curl"], en: "How do I get bigger forearms?", he: "איך מגדילים את האמות?" },
   // About training, but in no document yet.
   { sections: [], en: "How long should I rest between heavy sets?", he: "כמה זמן לנוח בין סטים כבדים?" },
   { sections: [], en: "How many calories should I eat to gain weight?", he: "כמה קלוריות לאכול כדי לעלות במשקל?" },
   { sections: [], en: "Does stretching after a workout prevent soreness?", he: "מתיחות אחרי אימון מונעות שרירים תפוסים?" },
-  { sections: [], en: "How do I keep my back straight in a deadlift?", he: "איך שומרים על גב ישר בדדליפט?" },
+  { sections: [], en: "My bench has been stuck at the same weight for a month, what now?", he: "אני תקוע על אותו משקל בלחיצת חזה כבר חודש, מה עכשיו?" },
   // Not about training at all.
   { sections: [], en: "What will the weather be tomorrow?", he: "מה יהיה מזג האוויר מחר?" },
 ];
@@ -77,10 +126,12 @@ try {
   const all = (["en", "he"] as const).flatMap((language) =>
     QUESTIONS.map((q) => ({ language, question: q[language], sections: q.sections })),
   );
+  let minuteStart = Date.now();
   for (let i = 0; i < all.length; i += GROUP) {
     if (i > 0 && i % PER_MINUTE === 0) {
-      console.log(`Asked ${i} of ${all.length}. Waiting a minute, because of the free tier's limit.`);
-      await setTimeout(60_000);
+      console.log(`Asked ${i} of ${all.length}. Waiting for the next minute, because of the free tier's limit.`);
+      await setTimeout(Math.max(0, minuteStart + 60_000 - Date.now()));
+      minuteStart = Date.now();
     }
     const group = all.slice(i, i + GROUP);
     asked.push(...(await Promise.all(group.map(async (q) => ({ ...q, found: await searchKnowledge(q.question, SHOWN) })))));

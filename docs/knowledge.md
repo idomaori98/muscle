@@ -1,6 +1,7 @@
 # Knowledge Documents (RAG)
 
-> Status: live (2026-12-30) with three documents in `server/knowledge/`: `training-volume.md`, `supplements.md` and `exercises-chest.md`. The decisions are in
+> Status: live (2026-12-30), with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`) and all 58
+> exercises of the library (`exercises-*.md`, 9 files). The decisions are in
 > "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
 
 ## Purpose
@@ -31,7 +32,7 @@ The path: a document, split into sections, an embedding for each one, a search b
    Name also the problems that a section answers, and not only its subject: asked about shoulder pain in the bench press, the coach did not search until the
    topic said so.
 4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (rest,
-   calories, deadlift technique) will get one.
+   calories, a weight that is stuck) will get one.
 5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
    the free tier allows 100 embeddings a minute. Ask only a few questions at a time, for the same kind of reason.
 6. Commit, and push when the owner says so. The table is shared with the live site, so a changed section is live before the push.
@@ -50,14 +51,15 @@ The table is described in `data-model.md`.
 
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 48 fixed questions, each in English and in Hebrew: 43 with a section that answers, one for each
-  section, and 5 that no document answers. On 2026-12-30, with 43 sections, the right section was first in 83 of 86, and in the first 3 in all
-  86, although the documents are in English. Past 80 questions the script waits a minute, because of the free tier's limit.
-- **Exercise sections crowd each other.** They are similar, and only 3 are returned. After the chest exercises were added, the Hebrew question
-  whether the bench press counts for the triceps too found the right section only third, and before that it was first. In one try the coach
-  searched in other words, missed that section, and did not say that it counts as half a set. Measure this again with each new muscle group.
-- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.837, and the closest one to a question with no answer
-  0.495 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
+- **`npm run knowledge:check`** measures it on 97 fixed questions, each in English and in Hebrew: 92 with a section that answers, one for each
+  section, and 5 that no document answers. On 2026-12-30, with 92 sections, the right section was first in 179 of 184, and in the first 3 in 183,
+  although the documents are in English. It takes about 2 minutes, because after every 80 questions it waits for the free tier's next minute.
+- **Exercise sections crowd each other.** They are similar, and only 3 are returned. The one miss is the Hebrew question whether the bench press counts for
+  the triceps too: the section about counting sets was first with the volume document alone, third with the chest exercises, and is fifth now.
+  The coach searches in its own words, usually in English. Asked about counting weekly sets it found the section. Asked only whether it
+  counts, it did not, and answered yes without saying that it counts as half a set.
+- **The similarity alone cannot tell that there is no answer.** The right section got 0.628 to 0.837, and the closest one to a question with no answer
+  0.507 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
 - **The form of the question** was compared on the first document's questions. "Question answering" had all in the first 2. "Search result" missed
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 
