@@ -1,11 +1,11 @@
 # Agent
 
-> Status: agreed design (2026-12-21, updated 2026-12-28). Built in phase B. So far there
+> Status: agreed design (2026-12-21, updated 2026-12-30). Built in phase B. So far there
 > is the Coach screen (B1, live), and the agent loop
 > with four tools that read the user's workouts, plans and profile, and one that proposes plan
 > changes (B2, live), which the user approves on the Coach screen. A proposal can change the sets of
 > an exercise that is already in the plan, and replace, add or remove an exercise.
-> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live. It has no screen of its own (see "Decisions for the memory" in `implementation-plan.md`). Everything after B4 is not built.
+> The conversation (B3) is built and live, with a tool that proposes a whole new plan. It needs a login: a guest who opens the Coach tab is asked to log in. The memory (B4) is built and live. It has no screen of its own (see "Decisions for the memory" in `implementation-plan.md`). The search in our own documents (B5) is live with one document, about training volume. Everything after that is not built.
 
 ## Purpose
 
@@ -43,7 +43,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 | Skills | One instruction file per task, loaded only when the task matches. The agent's general instructions stay short. | `build-program`, `workout-review`, `handle-plateau`, `injury-swap` |
 | MCP server | The same tools over a standard protocol. | In Claude Desktop: "how was my training week?" |
 
-`get_exercise_history`, `get_recent_workouts`, `get_plans`, `get_profile` and `propose_plan_change` exist. The other tool and skill names are examples from planning.
+`get_exercise_history`, `get_recent_workouts`, `get_plans`, `get_profile`, `propose_plan_change`, `propose_new_plan`, `search_knowledge` and the memory tools exist. The other tool and skill names are examples from planning.
 
 ## Important design decisions
 
@@ -185,43 +185,14 @@ no memory means that the model is not offered the memory tools.
 
 ## Knowledge documents
 
-The documents in `server/knowledge/` are the source of what the coach will search. The coach searches them with the `search_knowledge` tool.
-
-- **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
-  to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
-- **The form of a document:** a title, a note about its status, the sections, and last a `## Sources` list. A section ends with the sources that it
-  relies on. The title, the status and the list are not saved as sections.
-- **The embedding** is made from the heading and the text (`server/src/embeddings.ts`). `gemini-embedding-2` has no setting for the kind of text, so it is
-  written in the text itself, in the form that Google's docs give for a document. A question has its own form.
-- **`npm run knowledge:index`** fills `knowledge.chunks`. It compares the files to the table, sends only new and changed sections, and deletes
-  those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. The owner approves a document before it runs.
-- **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
-  their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 16 fixed questions, each in English and in Hebrew: 11 with a section that answers, and 5 that no
-  document answers. On 2026-12-30 the right section was first in 20 of 22, and in the first 2 in all 22. All 11 in Hebrew were first,
-  although the documents are in English.
-- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.803, and the closest one to a question with no answer
-  0.484 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
-- **The form of the question** was compared on the same questions. "Question answering" had all in the first 2. "Search result" missed
-  one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
-- **The tool** returns at most 3 sections with a similarity of at least 0.6. Its description lists what the documents cover (`KNOWLEDGE_TOPICS` in
-  `server/src/coach-tools.ts`), so that the model does not spend a call on a search that cannot help. **Update it with every new document.**
-- **It all stays behind the scenes** (the owner, 2026-12-30). The user sees no links and no names of studies, so the model does not get the sources at all.
-  When it got them and was told to name them only if asked, it copied the names from earlier answers, and once made up researchers. Asked what an
-  answer is based on, it says that it is published research and that it cannot point to a specific study.
-- **The sources stay in the documents and in the table,** for whoever writes and checks a document.
-- **Our own advice is sent apart from the findings,** so that the model does not present it as something that studies found. In a document it is what comes
-  after "In practice: ".
-- **A short follow-up needs its own search.** "And for strength?" after a question about growth was once answered with no search, and against the document. The
-  instructions now say so.
-- **If the search fails, the coach still answers,** from general knowledge. The other tools read the user's data, so there a failure
-  stops the answer.
-- **The answers can still differ from the document.** On 2026-12-30 the coach gave a weekly number of sets for strength that is not in it, in several tries.
+For questions about training in general, the coach searches documents that we write, with the `search_knowledge` tool, and answers from what it
+found. The user sees no sources. How the documents are written, split, searched and measured is in [knowledge.md](knowledge.md).
 
 ## Constraints
 
 - External RAG sources are used only when their license allows it, and always
-  with attribution.
+  with attribution. (B6). Since 2026-12-30 the user sees no sources, so where the attribution would be is open (see "Open questions for B5" in
+  `implementation-plan.md`).
 - The embedding model must stay the same for documents and for queries. Changing
   it means re-indexing everything.
 - Long agent calls may hit Vercel limits. See the hosting fallback in
@@ -230,5 +201,6 @@ The documents in `server/knowledge/` are the source of what the coach will searc
 ## Related documentation
 
 - [architecture.md](architecture.md)
+- [knowledge.md](knowledge.md)
 - [data-model.md](data-model.md)
 - [implementation-plan.md](implementation-plan.md)

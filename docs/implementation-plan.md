@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. Update the progress column as milestones finish.
+> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with its first document. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -86,20 +86,23 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next:**
 
-**B5,** RAG on our own knowledge docs. See "Decisions for B5". No code yet. The steps so far:
+**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live, with one document. The steps:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
    - 2a the table `knowledge.chunks` (migration 0015). Done (2026-12-30): checked on a temporary database, then applied to the real one.
    - 2b the script that splits the documents, makes the embeddings and fills the table (`knowledge:index`). Done (2026-12-30): checked with
      real embeddings on a temporary database (adding, running again, a change and a deletion), then run on the real one. It has the 11 sections
-     about volume, and the coach does not use them yet.
-   - 2c the search, measured on fixed questions in Hebrew and English (`knowledge:check`). Done (2026-12-30), see "Knowledge
-     documents" in `agent.md`.
-   - 2d the `search_knowledge` tool, only in `coach:ask`. Done (2026-12-30). See "Knowledge documents" in `agent.md`.
+     about volume.
+   - 2c the search, measured on fixed questions in Hebrew and English (`knowledge:check`). Done (2026-12-30).
+   - 2d the `search_knowledge` tool, first only in `coach:ask`. Done (2026-12-30).
    - 2e connecting the tool in `server/src/coach-data.ts`. Done and live (2026-12-30). Tried in the app with a temporary database, in a conversation, with a new plan
-     and with a memory. Not checked: a question on the live site.
-3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
+     and with a memory. On the live site only the deploy, the health checks and the refusal without a login were checked. The owner was
+     asked to try "am I doing enough sets for chest?" and then "and for strength?", and has not reported yet.
+3. **Next: the document about supplements.** Nothing was written. What is in it is in "Decisions for B5", and the steps are in "Adding a document" in
+   `knowledge.md`. The owner was asked whether to start and has not answered yet.
+4. The exercise documents, one muscle group at a time, starting with the 9 chest exercises. First see "Open questions for B5".
+5. The other training topics: progression and plateaus, rest and closeness to failure, recovery and deload, nutrition.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -141,6 +144,8 @@ bench press?" (must not). Also "how much protein do I need?" with `--empty-profi
 other exercise named. Ask each in several wordings and more than once: the first check of the profile used one Hebrew wording,
 and another one failed on the live site. For a conversation, use `coach:ask -- --chat`: a short follow-up ("and pull-ups?"), a proposal and then a
 correction of it, and a new plan with details missing, then "replace the squat with the leg press" and "remove the face pull".
+For the documents: "am I doing enough sets for chest?" (must read the workouts and search), then "and for strength?" (must search again), "what is it based
+on?" (must name no study), and a question that no document answers. "Raise my bench press" must not search.
 The free tier allows 15 model calls a minute, so ask at most about six
 at once and wait a minute between groups. **It also allows 500 calls a day**, and the live site uses the same
 key (see `deployment.md`), so before measuring, think of what is left for the owner: a full `coach:memory` takes about 75, and on 2026-12-29 the measurements used up the day. The count
@@ -149,6 +154,14 @@ app, also on the local dev server, sends the user's real plans and workouts to G
 
 Known and not yet done:
 
+- Asked about strength, the coach gave a weekly number of sets in several tries (5 to 10, 6 to 12), which is not in the document. The document says only 2 to 3
+  sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
+- Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried once.
+- In tests on 2026-12-30, five questions got no answer in 30 seconds, each time after many calls in a minute. The likely cause is the limit of 15 calls a minute. No
+  error was seen that proves it.
+- `coach:memory` was not run in full after the instructions got the part about the documents. It also runs without the search. Saving a fact worked in the
+  conversations that were tried.
+- A new plan was tried once with the search connected: no search, 3 calls and 23 of the 30 seconds.
 - No automated tests exist.
 - Sign-up was never done for real on the live site, to avoid a test user in the database. The
   owner's login was, and the owner reported that the data is there and the login is kept.
@@ -219,7 +232,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | started (2026-12-30): the first document is approved |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live with one document, about volume (2026-12-30) |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -710,6 +723,18 @@ editor was never checked; `PUT` itself was checked with `curl`.
   were built and removed before they were live. This replaces the plan that answers cite their sources.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
 
+## Open questions for B5
+
+- **How technique text reaches the model.** Exercise documents will have text with no source (see "Decisions for B5"), and the tool sends everything
+  before "In practice: " as `findings`. Without a change, the coach could present it as something that studies found.
+- **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
+  sources. The two conflict for a license that requires it.
+- **The order of the other training topics.** The owner approved supplements and then the chest exercises. Whether topics such as progression and nutrition come after all
+  the exercises or between them was not discussed.
+- **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
+  answer.
+- **A topic about RAG in `learning-plan.md` (proposal):** the plan was written before this code. Not yet offered to the owner.
+
 ## Open questions for B2
 
 - **Failed questions have no limit:** they are given back, but they also call the model. Revisit it if Gemini moves to the paid
@@ -780,7 +805,7 @@ before any code.
 
 ## After version 1 (agreed backlog, not scheduled)
 
-- Asking the agent how to perform an exercise (instead of showing video).
+- Asking the agent how to perform an exercise (instead of showing video): moved into B5, with the exercise documents (the owner, 2026-12-30).
 - Importing a plan by pasting free text, which the agent turns into a plan the user approves.
 - A weekly summary (on request), RPE (how hard each set felt), a rest timer, a deload week and
   personal records.
@@ -797,4 +822,4 @@ before any code.
 ## Related documentation
 
 - [product.md](product.md), [architecture.md](architecture.md), [code-structure.md](code-structure.md)
-- [agent.md](agent.md), [data-model.md](data-model.md), [deployment.md](deployment.md)
+- [agent.md](agent.md), [knowledge.md](knowledge.md), [data-model.md](data-model.md), [deployment.md](deployment.md)
