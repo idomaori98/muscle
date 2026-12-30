@@ -185,7 +185,7 @@ no memory means that the model is not offered the memory tools.
 
 ## Knowledge documents
 
-The documents in `server/knowledge/` are the source of what the coach will search. The search is built, and the coach does not use it yet.
+The documents in `server/knowledge/` are the source of what the coach will search. The coach searches them with the `search_knowledge` tool, for now only in `coach:ask`.
 
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
@@ -204,6 +204,15 @@ The documents in `server/knowledge/` are the source of what the coach will searc
   0.484 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
 - **The form of the question** was compared on the same questions. "Question answering" had all in the first 2. "Search result" missed
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
+- **The tool** returns at most 3 sections with a similarity of at least 0.6. Its description lists what the documents cover (`KNOWLEDGE_TOPICS` in
+  `server/src/coach-tools.ts`), so that the model does not spend a call on a search that cannot help. **Update it with every new document.**
+- **Our own advice is sent apart from the findings.** In a document it is what comes after "In practice: ". When both were in one text, the model
+  named the studies as the source of our advice too.
+- **If the search fails, the coach still answers,** from general knowledge and with no source. The other tools read the user's data, so there a failure
+  stops the answer.
+- **Checked on 2026-12-30** with 7 questions: 4 that the document covers were answered from it, with sources. Rest between sets and creatine,
+  which it does not cover, got no source. "Raise my bench press" was proposed with no search. Once the coach gave our range of 10 to 20
+  sets with a study that says 12 to 20, so a source shows where to check and does not prove the sentence.
 
 ## Constraints
 

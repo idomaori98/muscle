@@ -82,12 +82,18 @@ export function madeUpMemory(start: Omit<Memory, "id">[] = []): MemoryStore & { 
   };
 }
 
-export function madeUpUser({ emptyProfile = false, memory = madeUpMemory() as MemoryStore } = {}): CoachData {
+interface MadeUpOptions extends Pick<CoachData, "findKnowledge"> {
+  emptyProfile?: boolean;
+  memory?: MemoryStore;
+}
+
+export function madeUpUser({ emptyProfile = false, memory = madeUpMemory(), findKnowledge }: MadeUpOptions = {}): CoachData {
   // The new plan that waits, kept only while the script runs, so that a conversation can correct it.
   let waitingPlan: ProposedPlan | null = null;
 
   return {
     memory,
+    findKnowledge,
     getProfile: async () => (emptyProfile ? EMPTY_PROFILE : FULL_PROFILE),
     getPlans: async () => PLANS,
     // Nothing is saved. The request itself is printed with the tools.

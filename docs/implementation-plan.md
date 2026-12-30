@@ -96,8 +96,9 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      about volume, and the coach does not use them yet.
    - 2c the search, measured on fixed questions in Hebrew and English (`knowledge:check`). Done (2026-12-30), see "Knowledge
      documents" in `agent.md`.
-   - 2d the `search_knowledge` tool, first only in `coach:ask`, then live, with the sources in the answer. To check there: a question that no document answers must
-     not get a source that is not related.
+   - 2d the `search_knowledge` tool, only in `coach:ask`. Done (2026-12-30). See "Knowledge documents" in `agent.md`.
+     Not tried: in a conversation, together with a new plan, and with a memory.
+   - 2e showing the sources in the app, and connecting the tool in `server/src/coach-data.ts`, which makes it live.
 3. The other documents, one at a time, also about the exercises and supplements (see "Decisions for B5").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The

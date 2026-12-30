@@ -8,10 +8,11 @@ export const EMBEDDING_MODEL = "gemini-embedding-2";
 
 // The model has no setting for the kind of text. Google's docs ask to write it in the text itself, in one form for
 // a document and another for a question, so that a question gets close to its answer and not to similar questions.
-export const embedSection = (heading: string, content: string) => embed(`title: ${heading} | text: ${content}`);
-export const embedQuestion = (question: string) => embed(`task: question answering | query: ${question}`);
+export const embedSection = (heading: string, content: string) => embed(`title: ${heading} | text: ${content}`, 20_000);
+// It gets less time, because a user waits for it and the whole answer has 30 seconds.
+export const embedQuestion = (question: string) => embed(`task: question answering | query: ${question}`, 5_000);
 
-async function embed(text: string): Promise<number[]> {
+async function embed(text: string, timeout: number): Promise<number[]> {
   // Read here and not when the file loads, so a missing key fails only what needs it.
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -21,7 +22,7 @@ async function embed(text: string): Promise<number[]> {
     model: EMBEDDING_MODEL,
     // One text in a call: this model makes one embedding out of everything it gets.
     contents: text,
-    config: { outputDimensionality: EMBEDDING_SIZE, httpOptions: { timeout: 20_000 } },
+    config: { outputDimensionality: EMBEDDING_SIZE, httpOptions: { timeout } },
   });
   const values = embeddings?.[0]?.values;
   if (values?.length !== EMBEDDING_SIZE) {

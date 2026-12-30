@@ -4,6 +4,12 @@ import { db } from "./db.js";
 import { EMBEDDING_MODEL, embedQuestion } from "./embeddings.js";
 import { type KnowledgeSource, knowledgeChunks } from "./knowledge-schema.js";
 
+// What the coach gets. Two sections were enough in every fixed question of knowledge:check, and the third is for
+// wider questions. The similarity drops only what is clearly unrelated: a right section got as low as 0.657, and
+// a question that no document answers got up to 0.711, so the coach must judge the rest by reading them.
+const MAX_SECTIONS = 3;
+const MIN_SIMILARITY = 0.6;
+
 export interface FoundSection {
   document: string;
   heading: string;
@@ -32,3 +38,6 @@ export async function searchKnowledge(question: string, limit: number): Promise<
     .limit(limit);
   return rows.map(({ distance, ...section }) => ({ ...section, similarity: 1 - distance }));
 }
+
+export const findKnowledge = async (question: string): Promise<FoundSection[]> =>
+  (await searchKnowledge(question, MAX_SECTIONS)).filter(({ similarity }) => similarity >= MIN_SIMILARITY);

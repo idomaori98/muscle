@@ -31,6 +31,10 @@ const WITHOUT_DATA =
 const WITH_DATA =
   "You can read the user's plans, logged workouts and profile with your tools, and only with them. When the user asks about themselves or their training, in any language, read the data that fits before you answer, even if the question could also be a general one, and base the answer on the numbers and dates you got. If there is nothing there, say so. Never invent data. When the answer depends on the user's body weight, height or training experience, read the profile before you answer: always for how much they should eat (protein, calories) and for how strong they are. Do not answer with a formula per kg without reading it. If the field you need is missing, say so and that they can fill it in on the Account screen, and never guess it. You cannot change anything in the app yourself: when the user explicitly tells you to change their plan or to build one, propose it with your tool, and say that it waits for their approval. When they only ask whether to change something, answer and propose nothing.";
 
+// Only when the coach can search the documents.
+const WITH_KNOWLEDGE =
+  "The app has its own documents, which you search with search_knowledge. When a section answers the question, base the answer on it and keep its numbers, and right after each claim that comes from its findings write their sources in parentheses, exactly as they are given, such as (ACSM 2026). Its own advice comes from the app and not from a study, so give it in a separate sentence with no source. Name a source only if it is in a section that you got for this question, and never from your own knowledge. If no section answers, answer from general knowledge with no source, and do not mention the search.";
+
 // How many earlier questions, with their answers, are sent along with a new one. Every call sends them
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.
 export const MAX_EARLIER_TURNS = 10;
@@ -56,13 +60,15 @@ export const coachInstructions = (
   hasData: boolean,
   // What the coach remembers, or nothing when it has no memory.
   memories?: Memory[],
+  hasKnowledge = false,
 ) => `You are the coach in Muscle, a strength-training app for experienced lifters.
 
 - Answer questions about strength training: exercises, technique, programming, recovery and nutrition for training. For anything else, say in one sentence that you only help with training.
 - Be short and practical: a few sentences, or a short list. Skip beginner basics unless asked.
 - Reply in the language of the question. Write plain text, with no Markdown.
 - ${hasData ? WITH_DATA : WITHOUT_DATA}
-- ${CONVERSATION}
+${hasKnowledge ? `- ${WITH_KNOWLEDGE}
+` : ""}- ${CONVERSATION}
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.${memories ? `\n- ${describeMemories(memories)}` : ""}`;
 
@@ -186,14 +192,14 @@ async function runLoop(
     const interaction: Interactions.Interaction = await client.interactions.create(
       {
         model: COACH_MODEL,
-        system_instruction: coachInstructions(data !== undefined, memories) + lastCallNote,
+        system_instruction: coachInstructions(data !== undefined, memories, data?.findKnowledge !== undefined) + lastCallNote,
         input: steps,
         // By default Google keeps the question and answer so a later call can continue them.
         // We send the whole exchange ourselves, so they are not kept for that.
         store: false,
         // None in the last call, so the model has to answer with what it has. Forbidding them with
         // `tool_choice` was not enough. Even with none it may ask for one (see the end of the loop).
-        ...(data && !lastCall && { tools: heldAnswer ? memoryDecisionTools : coachTools(memories !== undefined) }),
+        ...(data && !lastCall && { tools: heldAnswer ? memoryDecisionTools : coachTools(data) }),
         generation_config: {
           // The limit is a cap on the cost of one call. It includes the thinking. An answer is much shorter,
           // but a whole new plan is one long tool request.

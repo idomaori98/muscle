@@ -1,6 +1,7 @@
 // Asks the coach a question, or holds a conversation, from the terminal and shows everything about the call: what was
 // sent, which tools the model asked for, what came back, how many tokens and what they cost. For
-// trying out the instructions and the tools. The user is made up (made-up-user.ts).
+// trying out the instructions and the tools. The user is made up (made-up-user.ts). Only the knowledge documents are read from
+// the real database, and they hold nothing about users.
 // Usage: npm run coach:ask -w @training/server -- "your question"
 // With --chat and no question, it is a conversation: write a message, read the answer and reply.
 // With --empty-profile, the user did not fill in the profile.
@@ -12,6 +13,8 @@ import {
   type EarlierTurn,
   explainCoachError,
 } from "../coach.js";
+import { db } from "../db.js";
+import { findKnowledge } from "../knowledge-store.js";
 import { madeUpMemory, madeUpUser } from "./made-up-user.js";
 
 // Dollars per million tokens on the paid tier, checked on 2026-12-26. The free tier costs
@@ -23,7 +26,7 @@ const words = process.argv.slice(2);
 const isChat = words.includes("--chat");
 const emptyProfile = words.includes("--empty-profile");
 const memory = madeUpMemory();
-const data = madeUpUser({ emptyProfile, memory });
+const data = madeUpUser({ emptyProfile, memory, findKnowledge });
 
 // Asks one question and prints everything about it. Returns the answer, or null if there was none.
 async function ask(question: string, earlier?: EarlierTurn[]): Promise<string | null> {
@@ -76,7 +79,7 @@ if (!question && !isChat) {
   process.exitCode = 1;
 } else {
   console.log(`--- Model\n${COACH_MODEL}\n`);
-  console.log(`--- Instructions\n${coachInstructions(true, await memory.list())}\n`);
+  console.log(`--- Instructions\n${coachInstructions(true, await memory.list(), true)}\n`);
   if (isChat) {
     await chat();
   } else {
@@ -84,3 +87,6 @@ if (!question && !isChat) {
     await ask(question);
   }
 }
+
+// Otherwise the script would never exit.
+await db.$client.end();

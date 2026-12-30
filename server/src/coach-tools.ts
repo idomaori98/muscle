@@ -26,6 +26,7 @@ import {
   type MemoryStore,
   memoryTools,
 } from "./coach-memory.js";
+import type { FoundSection } from "./knowledge-store.js";
 import type { NamedPlan } from "./plan-store.js";
 import type { NewProposal } from "./proposal-store.js";
 import { type ExerciseSeed, exerciseSeeds } from "./seed/exercises.js";
@@ -56,6 +57,8 @@ export interface CoachData {
   };
   // What the coach remembers about the user. Without it the coach has no memory.
   memory?: MemoryStore;
+  // The sections of the knowledge documents that are closest to a question. Without it the coach cannot search them.
+  findKnowledge?(question: string): Promise<FoundSection[]>;
 }
 
 // Everything returned to the model is paid for as input, so a long result is cut.
@@ -65,6 +68,8 @@ const MAX_EXERCISES = 6;
 const MAX_PLANS = 10;
 const MAX_CHANGES = 10;
 const MAX_REASON_LENGTH = 300;
+
+const MAX_SEARCH_LENGTH = 300;
 
 const slugs = exerciseSeeds.map((exercise) => exercise.slug);
 
@@ -287,11 +292,36 @@ const newPlanTool = {
   },
 };
 
+// What the documents in server/knowledge/ are about. The model sees it, so that it does not spend a call on a search that
+// cannot find anything. Update it with every new document.
+const KNOWLEDGE_TOPICS =
+  "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets";
+
+const KNOWLEDGE_TOOL = "search_knowledge";
+const knowledgeTool = {
+  type: "function" as const,
+  name: KNOWLEDGE_TOOL,
+  // "In the same request": a question has only four calls.
+  description: `Searches the app's own documents, which are based on published studies, and returns the sections that are closest to the question, with their sources. They cover only: ${KNOWLEDGE_TOPICS}. Use it before you answer any question about these, also when it is about the user's own training, and then ask for it in the same request as the other tools you need, not after them. Do not use it for other topics, or to change or build a plan.`,
+  parameters: {
+    type: "object",
+    properties: {
+      question: {
+        type: "string",
+        description:
+          "What to look for, as one full question that can be understood without the conversation, in any language.",
+      },
+    },
+    required: ["question"],
+  },
+};
+
 // Everything the model is offered.
-export const coachTools = (hasMemory: boolean) => [
+export const coachTools = ({ memory, findKnowledge }: CoachData) => [
   ...TOOLS,
   newPlanTool,
-  ...(hasMemory ? memoryTools : []),
+  ...(findKnowledge ? [knowledgeTool] : []),
+  ...(memory ? memoryTools : []),
 ];
 
 // What a tool may need to know about the question itself.
@@ -333,6 +363,8 @@ export async function runCoachTool(
       return proposePlanChange(args, data);
     case NEW_PLAN_TOOL:
       return proposeNewPlan(args, data);
+    case KNOWLEDGE_TOOL:
+      return readKnowledge(args, data);
     case MEMORY_TOOL:
     case FORGET_TOOL:
       return changeMemory(args, data, context);
@@ -437,6 +469,42 @@ async function readProfile(data: CoachData): Promise<ToolResult> {
     ...((bodyWeight === null || heightCm === null || experience === null) && {
       note: "If a missing field would have helped, also with estimating a weight, tell the user which one, and that they can fill it in on the Account screen.",
     }),
+  });
+}
+
+const searchArgs = z.object({ question: z.string().trim().min(1).max(MAX_SEARCH_LENGTH) });
+
+async function readKnowledge(args: Record<string, unknown>, data: CoachData): Promise<ToolResult> {
+  if (!data.findKnowledge) return failure("There are no documents to search");
+  const parsed = searchArgs.safeParse(args);
+  if (!parsed.success) return failure(`Send one question of up to ${MAX_SEARCH_LENGTH} characters`);
+
+  let sections: FoundSection[];
+  try {
+    sections = await data.findKnowledge(parsed.data.question);
+  } catch (error) {
+    // Unlike the user's data, the coach can answer without it, so a failed search does not lose the answer.
+    console.error("Searching the knowledge documents failed", error instanceof Error ? error.message : error);
+    return failure("The search does not work now. Answer from general knowledge, and name no source.");
+  }
+  if (sections.length === 0) {
+    return success({ sections, note: "No document answers this. Answer from general knowledge, and name no source." });
+  }
+  return success({
+    sections: sections.map(({ heading, content, sources }) => {
+      // The documents mark our own advice in this way. It is sent apart from the findings, because the model
+      // named the studies as the source of the advice too.
+      const [findings = "", ...advice] = content.split("In practice: ");
+      return {
+        heading,
+        findings: findings.trim(),
+        // In words, because the model may make up a source for an empty list.
+        sourcesOfFindings: sources.length > 0 ? sources.map(({ label }) => label) : "none",
+        ...(advice.length > 0 && { ownAdviceWithNoSource: advice.join(" ").trim() }),
+      };
+    }),
+    // The closest sections are not always an answer, and their similarity does not tell.
+    note: "These are the closest sections, and some may not answer the question. Use only those that do.",
   });
 }
 
