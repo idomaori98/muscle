@@ -108,6 +108,8 @@ Tests and lint commands are added when those exist.
   and the problems met on the first deploy.
 - `docs/implementation-plan.md`: the milestones and their order, progress, next steps,
   approved decisions, open questions and the post-v1 backlog.
+- `docs/learning-plan.md`: the owner's walk through the code: the topics covered, the ones
+  that remain, and how a topic is taught.
 - `features-index.yaml`: a machine-readable map of features with status, phase
   and dependencies.
 
