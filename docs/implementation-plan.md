@@ -130,8 +130,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      - **Next, after that hour:** run `knowledge:check` (the first run asks for 220 embeddings), ask "אני תקוע בלחיצת חזה, מה לעשות?" again
        (see "A stuck lift" in the open questions), write the results in `knowledge.md`, and show them to the owner. After the approval: a commit, and a
        push when the owner says so. The document and the saved embeddings are pushed (2026-12-30).
-   - The bug with a swap of an exercise that is not in the plan (see the open questions). Claude proposed it as a separate session, which the owner has not
-     started. It touches `coach-tools.ts` too, so it is cleaner after 5a is committed.
+   - The bug with a swap of an exercise that is not in the plan: fixed (2026-12-31), approved by the owner and pushed. See
+     "Known and not yet done".
    - 5b rest and closeness to failure, recovery and deload, and nutrition. Not started, and their order is open. The progression document already touches on
      a week off, sleep and a calorie deficit.
 
@@ -185,6 +185,9 @@ app, also on the local dev server, sends the user's real plans and workouts to G
 
 Known and not yet done:
 
+- A swap of an exercise that is in no plan is prevented only by the description of `propose_plan_change` (2026-12-30), and the server does not check
+  it (why is in `agent.md`). The ambiguous Hebrew "תחליף את התרגיל הראשון במתח" was refused twice, because the coach read the new exercise as the old
+  one. The code before the fix did not refuse it. Two clear wordings of the same request work.
 - Asked about strength, the coach gave a weekly number of sets in several tries (5 to 10, 6 to 12), which is not in the document. The document says only 2 to 3
   sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
 - Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
@@ -773,10 +776,6 @@ editor was never checked; `PUT` itself was checked with `curl`.
   same 90 kg for three weeks with fewer reps, and gave only general advice. Asked whether to raise the weight, it used them. One try each.
 - **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
   squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
-- **A swap of an exercise that is not in the plan (a bug, found on 2026-12-30):** told to replace the squat with a leg press, when the made-up plans have no squat, the
-  coach proposed to replace the bench press, and said that it replaced the squat. The code before this step does the same. The user still has to approve it.
-  To see it: `coach:ask` with "תחליף לי את הסקוואט בלחיצת רגליים". The model sends the id of the bench press with `userNamedIt: true`, and then the server does not refuse
-  another muscle. A possible fix (proposal): the model also names the exercise that the user asked to replace, and the server compares it to the one at that id.
 - **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
   time, during many test calls. The cause was not checked, and neither was whether it happens to one user on the live site.
 - **The order of the other training topics.** Progression comes first (the owner, 2026-12-30). The order of rest, recovery and nutrition was not discussed.

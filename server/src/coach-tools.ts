@@ -155,7 +155,7 @@ const TOOLS = [
     type: "function" as const,
     name: CHANGE_TOOL,
     // The owner's rule: a proposal only on an explicit request, not when the user wants an opinion.
-    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose one yourself, and say in the answer what you chose. The user can reject it. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
+    description: `Proposes changes to one of the user's plans: new sets for an exercise in it (other weights or reps, more sets or fewer sets), another exercise instead of it (replaceWith), one more exercise in a day (additions), or taking an exercise out (removals). It does not change the plan: the user sees the proposal and approves or rejects it. Use it only when the user explicitly tells you to change their plan, such as "raise my bench press" "replace the bench press", "add curls" or "remove the curls". Never use it for a question or an opinion, such as "should I raise my bench press?". Call get_plans first, for the ids and the current sets. If the user wants to replace or add an exercise and does not say which one, or which day, do not ask: choose one yourself, and say in the answer what you chose. The user can reject it. The exercise that you change, replace or remove must be the one the user means. If they name one that is in no plan ("replace the squat", "a hack squat instead of the squat", and there is no squat), propose nothing: do not change another exercise, do not add one, and say that it is not in the plan. The new exercise does not have to be in the plan. Before replacing or adding an exercise, also read get_exercise_history for the new one and get_profile, both in one request, and base its weight on what was logged, or on similar exercises and the profile if nothing was. Put all the changes in one request. It cannot add days.`,
     parameters: {
       type: "object",
       properties: {
@@ -603,7 +603,9 @@ async function proposePlanChange(
     return { exercise, place };
   };
   const notFound = (id: string, name: string) =>
-    failure(`No exercise "${name}" with the id ${id}. Take both from get_plans`);
+    failure(
+      `No exercise "${name}" with the id ${id}. Take both from get_plans. If it is not there, propose nothing and tell the user that it is not in the plan`,
+    );
 
   const changes: PlanChange[] = [];
   // The names in each day after the changes, and null where an exercise is removed.

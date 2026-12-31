@@ -132,6 +132,10 @@ against a clock of ours, and starts no new call after the time is over.
   - An exercise that the coach chose as a replacement must have the same main muscle as the old one. The server checks it, because the
     model once replaced an ab exercise with a chest press. `get_plans` returns the muscle of each exercise and the library
     by muscle. Any exercise is allowed when the user named it, which the model reports in `userNamedIt`.
+  - If the exercise that the user wants to change, replace or remove is in no plan, the coach proposes nothing and says so. Told to replace
+    a squat that was not there, the model used to replace the bench press and call it the squat. Only the tool's description
+    prevents it, and the server does not check. A text field with the name that the user said was tried and dropped: it blocked
+    valid requests, and with it the model often sent a broken request.
   - A new proposal replaces the waiting one of the same plan.
   - The user decides through `/proposals` (see `code-structure.md`), without the model.
 - **`propose_new_plan`** proposes a whole new plan. It is saved in `plan_proposals`, like a change,
