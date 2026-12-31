@@ -1,9 +1,8 @@
 # Knowledge Documents (RAG)
 
-> Status: live (2026-12-30), with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`), progression
+> Status: live (2027-01-01), with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`), progression
 > and plateaus (`progression-plateaus.md`), and all 58 exercises of the library (`exercises-*.md`, 9 files). The decisions are in
 > "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
-> The progression document is in the table, but the coach's tool on the live site does not name it yet, and the search was not measured with it.
 
 ## Purpose
 
@@ -54,8 +53,9 @@ The table is described in `data-model.md`.
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
 - **`npm run knowledge:check`** measures it on 110 fixed questions, each in English and in Hebrew: 105 with a section that answers, one for each
-  section, and 5 that no document answers. On 2026-12-30, before the progression document, with 92 sections, the right section was first in 179 of 184, and in the first 3 in 183,
-  although the documents are in English.
+  section, and 5 that no document answers. On 2027-01-01 the right section was first in 203 of 210, and in the first 3 in 209,
+  although the documents are in English. For the 26 about progression it was first in 24 and second in 2. Adding that document
+  pushed no other section out of the first 3.
 - **The free tier allows 1,000 embeddings a day,** and the live coach shares them with the scripts. On 2026-12-30 several runs of `knowledge:check`, with
   about 200 each, used them up, and until the next morning the coach answered from general knowledge.
 - **So the script saves the embeddings of its questions** in `server/.cache/question-embeddings.json`, which is not in git. The same text gets
@@ -66,8 +66,8 @@ The table is described in `data-model.md`.
   the triceps too: the section about counting sets was first with the volume document alone, third with the chest exercises, and is fifth now.
   The coach searches in its own words, usually in English. Asked about counting weekly sets it found the section. Asked only whether it
   counts, it did not, and answered yes without saying that it counts as half a set.
-- **The similarity alone cannot tell that there is no answer.** The right section got 0.628 to 0.837, and the closest one to a question with no answer
-  0.507 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
+- **The similarity alone cannot tell that there is no answer.** The right section got 0.628 to 0.860, and the closest one to a question with no answer
+  0.528 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
 - **The form of the question** was compared on the first document's questions. "Question answering" had all in the first 2. "Search result" missed
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 

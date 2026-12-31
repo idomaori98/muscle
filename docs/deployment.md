@@ -71,8 +71,8 @@ function. The file keeps `app.listen` so local development still works.
 
 It runs in Dublin (`dub1` in `server/vercel.json`), next to the database, which is in AWS `eu-west-1`. Vercel's default is Virginia, where
 every query crossed the ocean, and opening an encrypted connection crossed it several times. If the database moves, change the region too.
-The Hobby plan allows one region. Measured from the owner's machine when it ran in Virginia (2027-01-01): `GET /exercises` took 0.38 seconds, and 0.83
-after a pause, when the connection has to be opened again.
+The Hobby plan allows one region. Measured from the owner's machine on 2027-01-01, `GET /exercises` went from 0.38 seconds in Virginia to 0.24
+in Dublin, and after a pause, when the connection has to be opened again, from 0.83 to 0.29.
 
 ## Problems met
 

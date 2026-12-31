@@ -195,7 +195,7 @@ features:
 
   - id: rag-knowledge-docs
     name: RAG on Knowledge Docs
-    description: Search over documents we write about training principles, exercises and supplements. The user does not see the sources.
+    description: Search over documents we write about training volume, progression, exercises and supplements. The user does not see the sources.
     status: in_progress
     phase: B5
     related_docs: [docs/knowledge.md, docs/agent.md, docs/data-model.md, docs/implementation-plan.md]

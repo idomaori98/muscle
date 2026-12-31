@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2026-12-30: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements and the exercises of the library, and the one about progression is not measured and not pushed yet. Update the progress column as milestones finish.
+> Status as of 2027-01-01: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression and the exercises of the library. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -81,8 +81,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
        model wrote a broken tool request.
      - The second try for a broken request was added last. It was checked only with made-up replies. On 2026-12-30 `goal-en` was asked 6
        times: 5 were right, and once the coach answered but did not save the goal. No answer was missing.
-     - On the live site only the deploy, the health checks and the refusal without a login were checked. Not checked: a question there, and
-       a real phone. The owner was asked to try both, and has not reported yet.
+     - On the live site only the deploy, the health checks and the refusal without a login were checked. Later the owner used it there: a goal was
+       saved and shown with Undo (2027-01-01). Not checked: a real phone.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
 **Next:**
@@ -119,19 +119,17 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      real table. Done (2026-12-30), approved by the owner and pushed. The search was measured (see `knowledge.md`), and 6 questions about
      exercises were tried with `coach:ask`: each one searched and got a section about the right exercise. No question was asked on the live site.
 5. The other training topics, one document at a time:
-   - 5a **In progress:** progression and plateaus, `server/knowledge/progression-plateaus.md`, chosen by the owner to be first:
-     - The document: done and committed (2026-12-30), approved by the owner. It has 13 sections and 18 sources, read only as abstracts, and the links were checked. No study was
+   - 5a progression and plateaus, `server/knowledge/progression-plateaus.md`, chosen by the owner to be first. Done (2027-01-01), approved by the owner
+     and pushed. No question about progression was asked on the live site:
+     - The document: done (2026-12-30), approved by the owner. It has 13 sections and 18 sources, read only as abstracts, and the links were checked. No study was
        found that took lifters who were stuck and compared solutions, and the document says so.
-     - Saving the embeddings of the fixed questions in `knowledge:check`: done and committed (2026-12-30), approved by the owner.
-     - Connecting it: written, **not measured, not approved and not committed.** It is the topic in `server/src/coach-tools.ts`, 13 questions in
-       `server/src/scripts/check-knowledge-search.ts`, both only in the owner's working folder. The docs already describe them. The real table is already filled. In three questions with `coach:ask`
-       the right section was among the 3 that the coach got.
-     - The search was not measured, because the daily limit of 1,000 embeddings ran out. It comes back on 2026-12-31 at about 10:00 in Israel.
-     - **Next, after that hour:** run `knowledge:check` (the first run asks for 220 embeddings), ask "אני תקוע בלחיצת חזה, מה לעשות?" again
-       (see "A stuck lift" in the open questions), write the results in `knowledge.md`, and show them to the owner. After the approval: a commit, and a
-       push when the owner says so. The document and the saved embeddings are pushed (2026-12-30).
+     - Connecting it: the topic in `server/src/coach-tools.ts` and 13 questions in `server/src/scripts/check-knowledge-search.ts`. The real table is
+       already filled. The search was measured (see `knowledge.md`), and 3 questions were tried with `coach:ask`: each one searched, got the right section
+       first, and answered by the document.
    - The bug with a swap of an exercise that is not in the plan: fixed (2026-12-31), approved by the owner and pushed. See
      "Known and not yet done".
+   - **Next:** 5b. **Recommended by Claude, not agreed:** start with rest and closeness to failure. The proposal about "A stuck lift" (see the open
+     questions) is a separate change, and the owner has not answered it.
    - 5b rest and closeness to failure, recovery and deload, and nutrition. Not started, and their order is open. The progression document already touches on
      a week off, sleep and a calorie deficit.
 
@@ -185,8 +183,9 @@ app, also on the local dev server, sends the user's real plans and workouts to G
 
 Known and not yet done:
 
-- The hanging requests of 2027-01-01 are fixed (see "Problems met" in `deployment.md`), approved by the owner and pushed. A question
-  to the coach on the live site was not asked after it.
+- Requests that waited forever for the database were fixed on 2027-01-01 (see "Problems met" in `deployment.md`). On the live site 90 of 90 parallel
+  requests were answered, and the owner reported that the coach works, also from the new region. The same cause may explain some of the earlier
+  questions with no answer in 30 seconds, but that was not checked.
 - A swap of an exercise that is in no plan is prevented only by the description of `propose_plan_change` (2026-12-30), and the server does not check
   it (why is in `agent.md`). The ambiguous Hebrew "תחליף את התרגיל הראשון במתח" was refused twice, because the coach read the new exercise as the old
   one. The code before the fix did not refuse it. Two clear wordings of the same request work.
@@ -194,7 +193,7 @@ Known and not yet done:
   sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
 - Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
   and not 3. The owner was told, and it was not decided.
-- Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried once.
+- Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried twice.
 - In tests on 2026-12-30, several questions got no answer in 30 seconds, each time after many calls in a minute. The likely cause is the limit of 15 calls a minute. No
   error was seen that proves it.
 - `coach:memory` was not run in full after the instructions got the part about the documents. It also runs without the search. Saving a fact worked in the
@@ -222,7 +221,8 @@ Known and not yet done:
 - A proposal takes 3 or 4 model calls, usually 3 to 9 seconds. When the free tier's limit was reached, some took over 20, and some
   failed after 30. Whether Vercel cuts off a
   question that takes close to 30 seconds was never tested.
-- The owner has not reported trying the chat, the memory, or asking for a whole new plan, on the live site or on a phone.
+- The owner used the chat and the memory on the live site (2027-01-01). Whether a whole new plan was proposed and approved there was not reported,
+  and neither was a try on a phone.
 - A new plan can take almost all of the 30 seconds. On 2026-12-28 each call to Gemini took about 7 seconds, and a plan needs 3 or 4:
   the measured questions took 17 to 21 seconds, and two did not finish in time. Then the plan is saved and shown, but with
   the fixed English sentence instead of the coach's answer. The limit was not changed.
@@ -270,7 +270,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements and the exercises (2026-12-30) |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements, the exercises and progression (2027-01-01) |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -768,6 +768,16 @@ editor was never checked; `PUT` itself was checked with `curl`.
   which the live coach shares (see `knowledge.md`). Tested with a made-up Gemini server: stopping at the limit, continuing, and a run with no
   calls. The first run with the real one is still to come.
 
+## Decisions for the database connection (the owner, 2027-01-01)
+
+How each one works is in `deployment.md`.
+
+- **The driver stays `postgres`.** The owner first approved a move to `pg`, because Claude said that Vercel's fix does not support `postgres`. It
+  does, so the move was not needed. The real cause of the hanging requests was found after that, and it is one setting of the same driver.
+- **The connection is encrypted, and the server is verified by Supabase's root certificate.** Encrypting without verifying was not
+  chosen, because then someone in the middle can pretend to be the database.
+- **The server runs in Dublin,** next to the database.
+
 ## Open questions for B5
 
 - **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
@@ -775,7 +785,8 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
 - **A stuck lift, answered without the user's numbers:** asked "I am stuck in the bench press", the coach read the workouts, which show the
-  same 90 kg for three weeks with fewer reps, and gave only general advice. Asked whether to raise the weight, it used them. One try each.
+  same 90 kg for three weeks with fewer reps, and gave only general advice, in both tries (2026-12-30 and 2027-01-01). Asked whether to raise the
+  weight, it used them, in one try. **Proposal:** an instruction to compare the last workouts first, and to name the numbers in the answer.
 - **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
   squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
 - **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
@@ -816,6 +827,11 @@ the confirmation on the card. Both are unchanged so far.
 Nothing below is decided; options and a recommendation are presented to the owner
 before any code.
 
+- **Gemini's free tier and users in Europe:** by Google's terms (read on 2027-01-01), an app that is available to users in the European Economic Area, Switzerland
+  or the UK may use only the paid tier. The site is public and sign-up is open. It depends on where the users are, and not on where the server
+  runs. The owner was told. Decide before sharing the app there.
+- **Refusing connections with no encryption in Supabase:** "Enforce SSL on incoming connections" in Database Settings. Only the owner can turn it on, and
+  has not reported it. The app already connects with encryption. Turning it on closes all the open connections once, so check the live site right after.
 - **Day names in the editor (A2):** new days are called "Day 1", "Day 2". Whether to call
   them "A", "B" instead, now that the order has no meaning.
 - **Editing a saved workout:** A3 adds deleting only. Whether editing is needed too is left
