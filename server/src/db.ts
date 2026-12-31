@@ -1,6 +1,7 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { SUPABASE_ROOTS } from "./supabase-ca.js";
 
 // Supabase's Transaction pooler connection string (port 6543). See docs/deployment.md.
 const connectionString = process.env.DATABASE_URL;
@@ -9,7 +10,12 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set. Set it in server/.env (see docs/deployment.md).");
 }
 
+// Only a temporary database for tests runs on this machine, and it has no encryption.
+const isLocal = ["localhost", "127.0.0.1"].includes(new URL(connectionString).hostname);
+
 const client = postgres(connectionString, {
+  // Encrypted, and only with a server that proves with its certificate that it is Supabase. The driver's default is no encryption.
+  ssl: isLocal ? false : { ca: SUPABASE_ROOTS, rejectUnauthorized: true },
   // Required in the pooler's Transaction mode, which does not support prepared statements.
   prepare: false,
   // One query at a time on each connection. By default the driver sends the next ones without waiting for the answer,

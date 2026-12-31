@@ -45,6 +45,10 @@ change it there. The reason for the cookie is in `implementation-plan.md`.
   Transaction mode prepared statements are unsupported, so the driver runs with
   `prepare: false`. The driver also sends one query at a time on each connection (see "Problems met").
   `GET /health/db` checks that the database is reachable.
+- **The connection to the database is encrypted and verified** (2027-01-01), in `server/src/db.ts` and in `server/drizzle.config.ts` for the
+  migrations. The driver's default is no encryption. Supabase signs its certificates by itself, so its public root certificates are in
+  `server/src/supabase-ca.ts`: the one in use, which ends on 2031-04-26, and the next one. A server that does not prove that it is Supabase is
+  refused, and not only encrypted, because otherwise someone in the middle could pretend to be the database. Only a database on `localhost`, for tests, has no encryption.
 - Server (`muscle`): `JWT_SECRET` signs the login tokens, at least 32 random characters. It is
   required: the server stops at startup without it. Production and `server/.env` use different
   values. Changing it logs everyone out. A new required variable must be in Vercel before the
