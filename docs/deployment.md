@@ -69,6 +69,11 @@ Vercel dashboard and in `server/.env`, never by the assistant.
 Vercel detects Express from `server/src/index.ts` and runs the default export as a
 function. The file keeps `app.listen` so local development still works.
 
+It runs in Dublin (`dub1` in `server/vercel.json`), next to the database, which is in AWS `eu-west-1`. Vercel's default is Virginia, where
+every query crossed the ocean, and opening an encrypted connection crossed it several times. If the database moves, change the region too.
+The Hobby plan allows one region. Measured from the owner's machine when it ran in Virginia (2027-01-01): `GET /exercises` took 0.38 seconds, and 0.83
+after a pause, when the connection has to be opened again.
+
 ## Problems met
 
 - **TS2688 "Cannot find type definition file for 'node'":** Vercel runs its own

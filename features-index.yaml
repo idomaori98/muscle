@@ -10,7 +10,7 @@ features:
     status: implemented
     phase: A0
     related_docs: [docs/architecture.md, docs/deployment.md, docs/implementation-plan.md]
-    source_files: [package.json, client/package.json, client/vite.config.ts, client/src/main.tsx, client/src/App.tsx, server/package.json, server/tsconfig.json, server/src/index.ts, server/src/db.ts, server/src/supabase-ca.ts, server/drizzle.config.ts]
+    source_files: [package.json, client/package.json, client/vite.config.ts, client/src/main.tsx, client/src/App.tsx, server/package.json, server/tsconfig.json, server/src/index.ts, server/src/db.ts, server/src/supabase-ca.ts, server/drizzle.config.ts, server/vercel.json]
     api_endpoints: ["GET /health", "GET /health/db"]
     dependencies: []
 
