@@ -54,8 +54,11 @@ function CoachScreen() {
     },
     onError: (_error, asked) => giveBack(asked),
     // The coach may have proposed something. Also after an error, because the answer can fail after the
-    // proposal was already saved.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: proposalsKey }),
+    // proposal was already saved. Not returned: the question would count as waiting until the proposals
+    // arrive, and "Thinking…" once stayed on the screen after the question had failed.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: proposalsKey });
+    },
   });
 
   // Puts a question with no answer back in the box, before anything written while waiting.

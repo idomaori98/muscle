@@ -185,6 +185,8 @@ app, also on the local dev server, sends the user's real plans and workouts to G
 
 Known and not yet done:
 
+- The hanging requests of 2027-01-01 are fixed (see "Problems met" in `deployment.md`), approved by the owner and pushed. A question
+  to the coach on the live site was not asked after it.
 - A swap of an exercise that is in no plan is prevented only by the description of `propose_plan_change` (2026-12-30), and the server does not check
   it (why is in `agent.md`). The ambiguous Hebrew "תחליף את התרגיל הראשון במתח" was refused twice, because the coach read the new exercise as the old
   one. The code before the fix did not refuse it. Two clear wordings of the same request work.

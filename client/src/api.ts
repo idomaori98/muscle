@@ -28,6 +28,12 @@ const apiUrl = "/api";
 // every request in one place.
 export class UnauthorizedError extends Error {}
 
+// Every request has a time limit. Without one, a request that the server never answers keeps the screen
+// waiting for ever, with no error and nothing to retry.
+function request(path: string, init?: RequestInit, timeLimit = 20_000): Promise<Response> {
+  return fetch(`${apiUrl}${path}`, { ...init, signal: AbortSignal.timeout(timeLimit) });
+}
+
 function requestError(res: Response): Error {
   const message = `Request failed with status ${res.status}`;
   return res.status === 401 ? new UnauthorizedError(message) : new Error(message);
@@ -36,7 +42,7 @@ function requestError(res: Response): Error {
 // The whole library is small (about 60 rows), so it is fetched once and filtered
 // in the browser (see LibraryScreen).
 export async function fetchExercises(): Promise<Exercise[]> {
-  const res = await fetch(`${apiUrl}/exercises`);
+  const res = await request("/exercises");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -46,7 +52,7 @@ export async function fetchExercises(): Promise<Exercise[]> {
 
 // The user's plans for the Plans screen: id, name and number of days, newest first.
 export async function fetchPlans(): Promise<PlanSummary[]> {
-  const res = await fetch(`${apiUrl}/plans`);
+  const res = await request("/plans");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -57,7 +63,7 @@ export async function fetchPlans(): Promise<PlanSummary[]> {
 // One whole plan for the editor. A missing plan (404) is reported as `null`, so the
 // screen can say "not found" instead of showing a generic error.
 export async function fetchPlan(id: string): Promise<Plan | null> {
-  const res = await fetch(`${apiUrl}/plans/${id}`);
+  const res = await request(`/plans/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) {
     throw requestError(res);
@@ -69,7 +75,7 @@ export async function fetchPlan(id: string): Promise<Plan | null> {
 // Saves a whole plan: POST /plans for a new one, PUT /plans/:id to replace an existing
 // one (the server replaces the days and exercises in one transaction).
 export async function savePlan(id: string | undefined, input: PlanInput): Promise<Plan> {
-  const res = await fetch(id ? `${apiUrl}/plans/${id}` : `${apiUrl}/plans`, {
+  const res = await request(id ? `/plans/${id}` : "/plans", {
     method: id ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
@@ -84,7 +90,7 @@ export async function savePlan(id: string | undefined, input: PlanInput): Promis
 // Deletes a plan. A plan that is already gone (404) counts as deleted, so a retry after a
 // lost reply succeeds.
 export async function deletePlan(id: string): Promise<void> {
-  const res = await fetch(`${apiUrl}/plans/${id}`, { method: "DELETE" });
+  const res = await request(`/plans/${id}`, { method: "DELETE" });
   if (!res.ok && res.status !== 404) {
     throw requestError(res);
   }
@@ -94,7 +100,7 @@ export async function deletePlan(id: string): Promise<void> {
 // never done is missing from the result.
 export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> {
   const ids = [...new Set(exerciseIds)].join(",");
-  const res = await fetch(`${apiUrl}/workouts/last-sets?exerciseIds=${ids}`);
+  const res = await request(`/workouts/last-sets?exerciseIds=${ids}`);
   if (!res.ok) {
     throw requestError(res);
   }
@@ -103,13 +109,12 @@ export async function fetchLastSets(exerciseIds: string[]): Promise<LastSets[]> 
 }
 
 // Saves a finished workout. Safe to call again with the same workout: the server keeps one
-// per id. The time limit turns a very weak connection into an error the user can retry.
+// per id.
 export async function saveWorkout(input: WorkoutInput): Promise<void> {
-  const res = await fetch(`${apiUrl}/workouts`, {
+  const res = await request("/workouts", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
-    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
     throw requestError(res);
@@ -118,7 +123,7 @@ export async function saveWorkout(input: WorkoutInput): Promise<void> {
 
 // The saved workouts for the history list, newest first.
 export async function fetchWorkouts(): Promise<WorkoutSummary[]> {
-  const res = await fetch(`${apiUrl}/workouts`);
+  const res = await request("/workouts");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -128,7 +133,7 @@ export async function fetchWorkouts(): Promise<WorkoutSummary[]> {
 
 // One saved workout for the details screen. A missing workout (404) is `null`.
 export async function fetchWorkout(id: string): Promise<Workout | null> {
-  const res = await fetch(`${apiUrl}/workouts/${id}`);
+  const res = await request(`/workouts/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) {
     throw requestError(res);
@@ -139,7 +144,7 @@ export async function fetchWorkout(id: string): Promise<Workout | null> {
 
 // Deletes a saved workout. One that is already gone (404) counts as deleted, as for a plan.
 export async function deleteWorkout(id: string): Promise<void> {
-  const res = await fetch(`${apiUrl}/workouts/${id}`, { method: "DELETE" });
+  const res = await request(`/workouts/${id}`, { method: "DELETE" });
   if (!res.ok && res.status !== 404) {
     throw requestError(res);
   }
@@ -147,7 +152,7 @@ export async function deleteWorkout(id: string): Promise<void> {
 
 // Every workout that included one exercise, oldest first, for its chart.
 export async function fetchExerciseHistory(exerciseId: string): Promise<ExerciseSession[]> {
-  const res = await fetch(`${apiUrl}/workouts/exercise-history/${exerciseId}`);
+  const res = await request(`/workouts/exercise-history/${exerciseId}`);
   if (!res.ok) {
     throw requestError(res);
   }
@@ -157,7 +162,7 @@ export async function fetchExerciseHistory(exerciseId: string): Promise<Exercise
 
 // The logged-in user, or `null` when nobody is logged in (401), which is not an error.
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
-  const res = await fetch(`${apiUrl}/auth/me`);
+  const res = await request("/auth/me");
   if (res.status === 401) return null;
   if (!res.ok) {
     throw requestError(res);
@@ -171,11 +176,10 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
 export type AuthResult = { user: AuthUser } | { refused: "wrong-credentials" | "email-taken" };
 
 async function sendCredentials(path: string, input: LoginInput | SignupInput): Promise<AuthResult> {
-  const res = await fetch(`${apiUrl}/auth/${path}`, {
+  const res = await request(`/auth/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
-    signal: AbortSignal.timeout(20_000),
   });
   if (res.status === 401) return { refused: "wrong-credentials" };
   if (res.status === 409) return { refused: "email-taken" };
@@ -197,7 +201,7 @@ export function signUp(input: SignupInput): Promise<AuthResult> {
 
 // Only the server can remove the cookie, because JavaScript cannot touch it.
 export async function logOut(): Promise<void> {
-  const res = await fetch(`${apiUrl}/auth/logout`, { method: "POST" });
+  const res = await request("/auth/logout", { method: "POST" });
   if (!res.ok) {
     throw requestError(res);
   }
@@ -205,7 +209,7 @@ export async function logOut(): Promise<void> {
 
 // The logged-in user's profile. A field that was never filled in is null.
 export async function fetchProfile(): Promise<Profile> {
-  const res = await fetch(`${apiUrl}/profile`);
+  const res = await request("/profile");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -215,11 +219,10 @@ export async function fetchProfile(): Promise<Profile> {
 
 // Replaces the whole profile, so all three fields are always sent.
 export async function saveProfile(profile: Profile): Promise<Profile> {
-  const res = await fetch(`${apiUrl}/profile`, {
+  const res = await request("/profile", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(profile),
-    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
     throw requestError(res);
@@ -235,12 +238,11 @@ export type CoachResult = CoachReply | { refused: "daily-limit" };
 // One question to the coach. The time limit is longer than the server's own limit on a question
 // (30 seconds), so the server normally answers first.
 export async function askCoach(question: string): Promise<CoachResult> {
-  const res = await fetch(`${apiUrl}/coach/ask`, {
+  const res = await request("/coach/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ question }),
-    signal: AbortSignal.timeout(40_000),
-  });
+  }, 40_000);
   if (res.status === 429) return { refused: "daily-limit" };
   if (!res.ok) {
     throw requestError(res);
@@ -250,7 +252,7 @@ export async function askCoach(question: string): Promise<CoachResult> {
 
 // The current conversation with the coach, oldest first.
 export async function fetchConversation(): Promise<CoachConversation> {
-  const res = await fetch(`${apiUrl}/coach/conversation`);
+  const res = await request("/coach/conversation");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -259,9 +261,8 @@ export async function fetchConversation(): Promise<CoachConversation> {
 
 // "New chat": the next question starts another conversation.
 export async function endConversation(): Promise<void> {
-  const res = await fetch(`${apiUrl}/coach/conversation/end`, {
+  const res = await request("/coach/conversation/end", {
     method: "POST",
-    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
     throw requestError(res);
@@ -274,11 +275,10 @@ export async function undoMemoryChange({
   id,
   kind,
 }: Pick<MemoryChange, "id" | "kind">): Promise<"undone" | "changed-since"> {
-  const res = await fetch(`${apiUrl}/coach/memories/${id}/undo`, {
+  const res = await request(`/coach/memories/${id}/undo`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ kind }),
-    signal: AbortSignal.timeout(20_000),
   });
   if (res.status === 409) return "changed-since";
   if (!res.ok) {
@@ -296,7 +296,7 @@ export interface WaitingProposals {
 }
 
 export async function fetchProposals(): Promise<WaitingProposals> {
-  const res = await fetch(`${apiUrl}/proposals`);
+  const res = await request("/proposals");
   if (!res.ok) {
     throw requestError(res);
   }
@@ -312,9 +312,8 @@ export async function decideProposal(
   id: string,
   decision: Decision,
 ): Promise<{ createdPlanId: string | null } | "out-of-date"> {
-  const res = await fetch(`${apiUrl}/proposals/${id}/${decision}`, {
+  const res = await request(`/proposals/${id}/${decision}`, {
     method: "POST",
-    signal: AbortSignal.timeout(20_000),
   });
   if (res.status === 409 || res.status === 404) return "out-of-date";
   if (!res.ok) {

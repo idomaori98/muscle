@@ -43,7 +43,8 @@ change it there. The reason for the cookie is in `implementation-plan.md`.
   The pooler, not the direct connection, because on Vercel every function call may open
   its own connection and Postgres limits them; the pooler shares a few real ones. In
   Transaction mode prepared statements are unsupported, so the driver runs with
-  `prepare: false`. `GET /health/db` checks that the database is reachable.
+  `prepare: false`. The driver also sends one query at a time on each connection (see "Problems met").
+  `GET /health/db` checks that the database is reachable.
 - Server (`muscle`): `JWT_SECRET` signs the login tokens, at least 32 random characters. It is
   required: the server stops at startup without it. Production and `server/.env` use different
   values. Changing it logs everyone out. A new required variable must be in Vercel before the
@@ -70,6 +71,13 @@ function. The file keeps `app.listen` so local development still works.
   type-check after `npm run build`. With `"types": ["node"]` in the server tsconfig
   it failed, although local `tsc` passed. Removing that line fixed it. The exact
   cause on Vercel's side was not confirmed.
+- **Queries that never got an answer (2027-01-01):** the coach stayed on "Thinking…", and requests with no AI hung too, while the database
+  was idle. The driver (`postgres`) sends more queries on a connection before the first is answered (pipelining), and Supabase's
+  pooler then stops answering. From the owner's machine, 9 of 20 parallel queries never came back, and none with `max_pipeline: 1` in
+  `server/src/db.ts`. The driver has no time limit on a query, so check parallel requests after a change to the driver or the pooler.
+- **A connection that dies while Vercel suspends the server:** the next query on it would wait too. `attachDatabasePool` from
+  `@vercel/functions`, together with `idle_timeout`, keeps the server awake until its idle connections are closed. This was reproduced only in
+  a simulation, and never seen for certain on the live site. `idle_timeout` alone does not help, because timers stop during the suspension.
 - **Per-deployment URLs are protected** by Vercel Authentication and return a login
   redirect. Only the production domains are public.
 

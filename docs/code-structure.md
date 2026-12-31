@@ -209,6 +209,8 @@ API change would need two commits).
 
 ## API conventions
 
+- Every request of the client goes through `request` in `client/src/api.ts`, which gives it a time limit: 20 seconds, and 40 for a
+  question to the coach. A request that is never answered becomes an error that the user can retry.
 - Routes live in `server/src/routes/`, one router per area, mounted in `index.ts`.
 - Every input (query string now, request bodies later) is parsed with a zod schema
   before it is used. The allowed values come from the same lists the database seed
