@@ -85,9 +85,18 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
        saved and shown with Undo (2027-01-01). Not checked: a real phone.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
-**Next:**
+**Next: the owner chooses the next milestone.** B5 is done, and asked on 2027-01-02 which one comes next, the owner has not answered yet.
 
-**B5,** RAG on our own knowledge docs. See "Decisions for B5" and `knowledge.md`. The whole path is live. The steps:
+- **Proposal (Claude, not agreed): B7, skills.** All the general instructions and tools are sent with every model call, about 6,000 tokens also for a simple
+  question, so loading only what a task needs should make it shorter, and may make the answers more exact. Neither was measured. The first step is to
+  give the owner options for how to split, with pros, cons and a recommendation, before any code.
+- **B8, MCP:** good to show in a portfolio, but it changes nothing for the user. How a client such as Claude Desktop logs in safely is not decided.
+- **B6:** Claude suggested to drop or postpone it. The external sources conflict with the decision that the user sees no sources (see "Open questions for
+  B5"). Claude also said that the exercise documents already cover its first part. That was wrong: they explain how to do an exercise, and the first part is a
+  search for similar exercises, which does not exist.
+- **C1, offline,** is planned last.
+
+**B5,** RAG on our own knowledge docs, is done and live (2027-01-02). See "Decisions for B5" and `knowledge.md`. The steps:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
@@ -130,11 +139,12 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      "Known and not yet done".
    - 5b nutrition, `server/knowledge/nutrition.md`, the last training topic (the owner, 2027-01-02, see "Decisions for B5"):
      - The document: done (2027-01-02), approved by the owner. It has 25 sections and 34 sources, read only as abstracts, and the links were checked.
-     - Connecting it: done (2027-01-02), approved by the owner and pushed. No question about nutrition was asked on the live site. The topic in `server/src/coach-tools.ts`, and 25 questions in
+     - Connecting it: done (2027-01-02), approved by the owner, pushed and live. The topic in `server/src/coach-tools.ts`, and 25 questions in
        `server/src/scripts/check-knowledge-search.ts`. The real table is already filled. The search was measured (see `knowledge.md`). 20 questions were
        asked with `coach:ask`, in Hebrew and English: 19 about food or supplements searched, and "raise my bench press" proposed and did not search.
        The topic was split into short ones on the way (see `knowledge.md`).
-   - **Next:** this was the last training document, so the next milestone is for the owner to choose (see "Milestones").
+     - On the live site only the deploy, the health checks and the refusal without a login were checked. The owner was asked to try a question about
+       calories for a bulk and one about a weight that does not move in a cut, and has not reported.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -177,7 +187,8 @@ other exercise named. Ask each in several wordings and more than once: the first
 and another one failed on the live site. For a conversation, use `coach:ask -- --chat`: a short follow-up ("and pull-ups?"), a proposal and then a
 correction of it, and a new plan with details missing, then "replace the squat with the leg press" and "remove the face pull".
 For the documents: "am I doing enough sets for chest?" (must read the workouts and search), then "and for strength?" (must search again), "what is it based
-on?" (must name no study), and a question that no document answers. "Raise my bench press" must not search.
+on?" (must name no study), and a question that no document answers. For nutrition: calories for a bulk and for a cut, protein a day, and a period that
+stopped on a diet (must say to see a doctor), in Hebrew and English. "Raise my bench press" must not search.
 The free tier allows 15 model calls a minute, so ask at most about six
 at once and wait a minute between groups. **It also allows 500 calls a day**, and the live site uses the same
 key (see `deployment.md`), so before measuring, think of what is left for the owner: a full `coach:memory` takes about 75, and on 2026-12-29 the measurements used up the day. The count
@@ -741,8 +752,9 @@ editor was never checked; `PUT` itself was checked with `curl`.
 
 - **One document first, then the rest.** Training volume goes through the whole path before others are written, so that a problem
   in the search is found early. Then progression in weight and plateaus, and then nutrition.
-- **No documents about rest and closeness to failure, or about recovery and deload** (the owner, 2027-01-02). They were in the plan, and the owner
-  chose nutrition and said that the rest is not needed. The coach answers about them from general knowledge.
+- **No documents about rest and closeness to failure, or about recovery and deload** (the owner, 2027-01-02). They were in the plan. Asked which topic
+  comes next, the owner chose nutrition and said that the rest is not needed.
+  Claude told the owner that it is written here as dropped, and not as postponed. The coach answers about them from general knowledge.
 - **The coach's answer about a stuck lift stays as it is** (the owner, 2027-01-02). Claude offered an instruction to compare the last workouts first and to
   name the numbers, because the coach gave only general advice although the workouts showed the same weight for three weeks.
 - **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
@@ -775,7 +787,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
 - **`knowledge:check` saves the embeddings of its questions in a local file** (the owner, 2026-12-30), because a run used 220 of the 1,000 free ones a day,
   which the live coach shares (see `knowledge.md`). Tested with a made-up Gemini server: stopping at the limit, continuing, and a run with no
-  calls. The first run with the real one is still to come.
+  calls.
 
 ## Decisions for the database connection (the owner, 2027-01-01)
 
@@ -789,6 +801,8 @@ How each one works is in `deployment.md`.
 
 ## Open questions for B5
 
+- **Two ranges for protein a day:** the supplement document says 1.4 to 2.0 g per kg, and the nutrition document 1.6 to 2.2 in studies and 1.6 to 2 as our
+  advice. Each has its own source, and a search can return both. Whether to make them the same was not offered to the owner, who approves every change in a document.
 - **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
   sources. The two conflict for a license that requires it.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the

@@ -24,6 +24,8 @@ The path: a document, split into sections, an embedding for each one, a search b
   owner's reading is the main check. The ones written after the chest were compared to the library's photos, so that
   both show the same version. The photos of the Cable Lateral Raise show another exercise. The tool still sends them as `findings`, so the coach may call them research.
 - **Written in English,** in our own words. The volume, supplement, progression and nutrition documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
+- **A source that has a correction we cannot read is left out.** So the nutrition document does not say that a low-fat diet lowers testosterone: the review
+  of it (Whittaker 2021) got an official correction in 2026, and what was corrected was not found.
 
 ## Adding a document
 
