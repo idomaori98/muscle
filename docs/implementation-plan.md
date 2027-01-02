@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression, nutrition and the exercises of the library. Update the progress column as milestones finish.
+> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression, nutrition and the exercises of the library, and is being changed (see "Next steps for B5"). Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -85,18 +85,30 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
        saved and shown with Undo (2027-01-01). Not checked: a real phone.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
-**Next: the owner chooses the next milestone.** B5 is done, and asked on 2027-01-02 which one comes next, the owner has not answered yet.
+**Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next:
+
+1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules-draft.md`.
+2. Put the rules in the instructions (`server/src/coach.ts`), and ask with `coach:ask` in Hebrew and English, in several wordings, that the numbers stay the same.
+3. One short document about pain in an exercise and what to replace it with. The owner approves it, and then it is connected and measured.
+4. Disconnect the 9 `exercises-*` documents from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
+   `server/knowledge/`, and the table is shared with the live site. The topic and the fixed questions about exercises change with it.
+5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
+
+**Waits for the owner: what to do with the nutrition document.** The owner's decision calls it a draft that is not committed. It is not: it was approved,
+committed, pushed and is live, with 25 sections in the table (checked 2027-01-02). Claude's proposal: disconnect it in step 4, in the same way as the
+exercise documents and only after the rules work, and keep the file. Until the owner answers, the file and the table stay as they are, and `knowledge:index` is not run.
+
+**After B5: the owner chooses the next milestone.** Asked on 2027-01-02, the owner has not answered yet.
 
 - **Proposal (Claude, not agreed): B7, skills.** All the general instructions and tools are sent with every model call, about 6,000 tokens also for a simple
   question, so loading only what a task needs should make it shorter, and may make the answers more exact. Neither was measured. The first step is to
   give the owner options for how to split, with pros, cons and a recommendation, before any code.
 - **B8, MCP:** good to show in a portfolio, but it changes nothing for the user. How a client such as Claude Desktop logs in safely is not decided.
-- **B6:** Claude suggested to drop or postpone it. The external sources conflict with the decision that the user sees no sources (see "Open questions for
-  B5"). Claude also said that the exercise documents already cover its first part. That was wrong: they explain how to do an exercise, and the first part is a
+- **B6:** Claude suggested to drop or postpone it. Its external sources now start in B5, with supplements (see "The change of B5"). Claude also said that the exercise documents already cover its first part. That was wrong: they explain how to do an exercise, and the first part is a
   search for similar exercises, which does not exist.
 - **C1, offline,** is planned last.
 
-**B5,** RAG on our own knowledge docs, is done and live (2027-01-02). See "Decisions for B5" and `knowledge.md`. The steps:
+**B5,** RAG on our own knowledge docs, is live (2027-01-02). See "Decisions for B5" and `knowledge.md`. The steps so far:
 
 1. The first document, `server/knowledge/training-volume.md`. Done (2026-12-30), approved by the owner.
 2. The whole path on this one document: the `knowledge` schema, chunks and embeddings, the search, and the coach's tool:
@@ -287,7 +299,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | done (2027-01-02): live, with documents about volume, supplements, the exercises, progression and nutrition |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, the exercises, progression and nutrition. Being changed, see "Next steps for B5" |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -748,20 +760,43 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **All the facts are sent with every question,** because the model must see them to avoid saving one twice.
 - **Privacy:** injuries are saved too, and sent to Google with every question. The free tier may use them to improve its products.
 
+## The change of B5 (the owner, 2027-01-02)
+
+Replaces earlier decisions about which documents there are. Those are marked in "Decisions for B5".
+
+**What was checked,** in a side conversation: 12 questions about topics that have documents, with the search and without it, and 6 about rest, failure, deload, sore
+muscles, bulking and cutting, only without it. Each was asked twice, on a made-up user. Claude judged the answers, with no blind rating by the owner,
+so it is a small sample and not a proof. The questions about nutrition were not asked with the search.
+
+- **Cost:** a median of 3.4 seconds with the search and 1.3 without it, and about twice the tokens. One try with the search got no answer in 30 seconds.
+- **It helped with:** ashwagandha (without it the harm to the liver was not mentioned), counting the bench press for the triceps, sets for strength
+  (without it once 3 to 6 and once 6 to 12), and shoulder pain (without it dips were once suggested).
+- **It hardly helped with** how to do an exercise.
+- **On the 6 questions** the model alone was reasonable and consistent, except for some points about deload, sore muscles and the size of a surplus.
+
+**What was decided:**
+
+- **The search keeps volume, supplements, and progression and plateaus.**
+- **No documents about rest and closeness to failure, recovery and deload, or nutrition.** Instead, a few short, fixed rules in the coach's instructions.
+- **How to do an exercise moves to the model's own knowledge.** The 9 `exercises-*` documents leave the search, and the files stay. Before that, one short document
+  about pain in an exercise and what to replace it with.
+- **Real sources with an open license (such as CC BY) may be used, with credit,** for example on one "Sources" page. The answers themselves still show no
+  sources. Supplements come first, and only after a comparison with the summaries that exist.
+
 ## Decisions for B5 (the owner, 2026-12-30)
 
 - **One document first, then the rest.** Training volume goes through the whole path before others are written, so that a problem
   in the search is found early. Then progression in weight and plateaus, and then nutrition.
 - **No documents about rest and closeness to failure, or about recovery and deload** (the owner, 2027-01-02). They were in the plan. Asked which topic
   comes next, the owner chose nutrition and said that the rest is not needed.
-  Claude told the owner that it is written here as dropped, and not as postponed. The coach answers about them from general knowledge.
+  Claude told the owner that it is written here as dropped, and not as postponed. Later that day the owner chose short rules for them, and for nutrition too (see "The change of B5").
 - **The coach's answer about a stuck lift stays as it is** (the owner, 2027-01-02). Claude offered an instruction to compare the last workouts first and to
   name the numbers, because the coach gave only general advice although the workouts showed the same weight for three weeks.
-- **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
+- **Replaced for the exercises (see "The change of B5"). Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
   so that the coach searches them for such questions. They are written after the whole path works: supplements first, then the exercises, from the chest.
 - **Exercises: one file for each muscle group, with a section for each of the 58 exercises.** Chosen over 58 files, which repeat themselves and are
   slower to approve; for the search it is the same.
-- **Exercise documents only explain how to do each exercise** (the owner, 2026-12-30): setup, movement, common mistakes and when to choose it. The owner's reason: how to
+- **Replaced (see "The change of B5"). Exercise documents only explain how to do each exercise** (the owner, 2026-12-30): setup, movement, common mistakes and when to choose it. The owner's reason: how to
   do an exercise is a common question, and a document can save the model work. They are common coaching practice, with no sources, also for what an
   exercise emphasizes (earlier, that needed a source). The owner first chose to mark technique apart from what studies found, and then dropped it as
   not needed, so do not offer it again. Two costs, both told to the owner before the approval: the coach may say that such an answer is based on
@@ -783,7 +818,7 @@ editor was never checked; `PUT` itself was checked with `curl`.
 - **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions at first, and for all but one with 92 sections. The third is for more
   documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.628 with 92 sections, and 0.7 would lose several.
 - **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
-  were built and removed before they were live. This replaces the plan that answers cite their sources.
+  were built and removed before they were live. This replaces the plan that answers cite their sources. A page with credit for licensed sources is allowed since 2027-01-02.
 - **Chosen by Claude, told to the owner:** the documents are in `server/knowledge/` and not in `docs/`, because they are content of the app.
 - **`knowledge:check` saves the embeddings of its questions in a local file** (the owner, 2026-12-30), because a run used 220 of the 1,000 free ones a day,
   which the live coach shares (see `knowledge.md`). Tested with a made-up Gemini server: stopping at the limit, continuing, and a run with no
@@ -803,8 +838,6 @@ How each one works is in `deployment.md`.
 
 - **Two ranges for protein a day:** the supplement document says 1.4 to 2.0 g per kg, and the nutrition document 1.6 to 2.2 in studies and 1.6 to 2 as our
   advice. Each has its own source, and a search can return both. Whether to make them the same was not offered to the owner, who approves every change in a document.
-- **Attribution for external sources (B6).** The plan says that licensed sources are used with attribution, and the owner decided that the user sees no
-  sources. The two conflict for a license that requires it.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
 - **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
@@ -907,4 +940,4 @@ before any code.
 ## Related documentation
 
 - [product.md](product.md), [architecture.md](architecture.md), [code-structure.md](code-structure.md)
-- [agent.md](agent.md), [knowledge.md](knowledge.md), [data-model.md](data-model.md), [deployment.md](deployment.md)
+- [agent.md](agent.md), [knowledge.md](knowledge.md), [coach-rules-draft.md](coach-rules-draft.md), [data-model.md](data-model.md), [deployment.md](deployment.md)
