@@ -95,7 +95,10 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - One Hebrew question was answered in English, 1 of 5 times, so the rules now say to answer in the language of the question. After that it was
      in Hebrew 4 of 4 times. On this final wording 16 questions were asked: 15 kept the numbers, and one got no answer (see "Known and not yet done").
    - 10 regular questions (the week, technique, a change in the plan, pain, off topic, a period that stopped on a diet) were also asked, and no answer had a problem that comes from the rules.
-3. One short document about pain in an exercise and what to replace it with. The owner approves it, and then it is connected and measured.
+3. One short document about pain in an exercise and what to replace it with, `server/knowledge/exercise-pain.md`:
+   - The document: done (2027-01-02), approved by the owner. It has 10 sections and 13 sources: studies read as abstracts, and public health pages for when to see a
+     doctor. No study was found that compared replacements for lifters with pain, or that looked at the wrist in lifters, and the document says so.
+   - Connecting and measuring it: not started. `knowledge:index` was not run, so the live coach does not have it.
 4. Disconnect the 9 `exercises-*` documents from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
    `server/knowledge/`, and the table is shared with the live site. The topic and the fixed questions about exercises change with it.
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
