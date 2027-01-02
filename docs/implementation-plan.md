@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2027-01-01: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression and the exercises of the library. Update the progress column as milestones finish.
+> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression, nutrition and the exercises of the library. Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -130,8 +130,11 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
      "Known and not yet done".
    - 5b nutrition, `server/knowledge/nutrition.md`, the last training topic (the owner, 2027-01-02, see "Decisions for B5"):
      - The document: done (2027-01-02), approved by the owner. It has 25 sections and 34 sources, read only as abstracts, and the links were checked.
-     - **Next:** the topic in `KNOWLEDGE_TOPICS`, the fixed questions (the one about calories to gain weight now has an answer), filling
-       the real table, and measuring the search. Protein a day is also in the section "Protein powder", so check which of the two is found.
+     - Connecting it: done (2027-01-02), approved by the owner and pushed. No question about nutrition was asked on the live site. The topic in `server/src/coach-tools.ts`, and 25 questions in
+       `server/src/scripts/check-knowledge-search.ts`. The real table is already filled. The search was measured (see `knowledge.md`). 20 questions were
+       asked with `coach:ask`, in Hebrew and English: 19 about food or supplements searched, and "raise my bench press" proposed and did not search.
+       The topic was split into short ones on the way (see `knowledge.md`).
+   - **Next:** this was the last training document, so the next milestone is for the owner to choose (see "Milestones").
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -191,6 +194,9 @@ Known and not yet done:
   one. The code before the fix did not refuse it. Two clear wordings of the same request work.
 - Asked about strength, the coach gave a weekly number of sets in several tries (5 to 10, 6 to 12), which is not in the document. The document says only 2 to 3
   sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
+- Small mistakes in the answers about nutrition (2027-01-02): once the coach wrote a rate of weight gain for a week as one for a month. It often gives the wider
+  range of the studies (1.6 to 2.2 g of protein, 0.5 to 1% a week in a cut) and not our narrower advice. Asked about a diet and a period that stopped,
+  once in 3 tries it said to see a doctor only if it does not return quickly, although the document says to see one.
 - Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
   and not 3. The owner was told, and it was not decided.
 - Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried twice.
@@ -270,7 +276,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | in progress: the whole path is live, with documents about volume, supplements, the exercises and progression (2027-01-01) |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | done (2027-01-02): live, with documents about volume, supplements, the exercises, progression and nutrition |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |

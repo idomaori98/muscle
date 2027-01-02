@@ -296,9 +296,10 @@ const newPlanTool = {
 // cannot find anything. Update it with every new document.
 const KNOWLEDGE_TOPICS = [
   "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets",
-  "supplements: which are worth it, how much and when to take, side effects and safety, of creatine, caffeine, protein powder, beta-alanine, citrulline, BCAA, EAA, pre-workout, HMB, testosterone boosters, glutamine, magnesium, omega-3, curcumin, vitamin D, ashwagandha, collagen, tart cherry and any other supplement; also how much protein a day",
+  "supplements: which are worth it, how much and when to take, side effects and safety, of creatine, caffeine, protein powder, beta-alanine, citrulline, BCAA, EAA, pre-workout, HMB, testosterone boosters, glutamine, magnesium, omega-3, curcumin, vitamin D, ashwagandha, collagen, tart cherry and any other supplement",
   "how to do every exercise in the library, of all the muscle groups: setup, movement, common mistakes, safety, grip or foot position, making it easier or harder, which of two similar exercises to choose, and what to do when one hurts the shoulders, the back, the knees, the elbows or the wrists",
   "progression and plateaus: adding weight or reps, when to raise the weight and by how much, percentages or reps in reserve, how fast to expect progress, a bad day or a real plateau, what to do when a lift is stuck, a week off, progress in a calorie deficit, and coming back after a break",
+  "nutrition: calories to maintain weight, calories for a bulk, how fast to gain weight, calories for a cut, how fast to lose fat, building muscle and losing fat together, protein a day, protein in a cut, protein in one meal, protein timing, carbs, fat and macros, what to eat before a workout, training fasted, vegan diets, keto, intermittent fasting, diet breaks, a weight that does not go down, hunger and food choice, water, alcohol, and eating too little",
 ].join("; and ");
 
 const KNOWLEDGE_TOOL = "search_knowledge";

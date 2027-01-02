@@ -195,11 +195,11 @@ features:
 
   - id: rag-knowledge-docs
     name: RAG on Knowledge Docs
-    description: Search over documents we write about training volume, progression, exercises and supplements. The user does not see the sources.
-    status: in_progress
+    description: Search over documents we write about training volume, progression, nutrition, exercises and supplements. The user does not see the sources.
+    status: implemented
     phase: B5
     related_docs: [docs/knowledge.md, docs/agent.md, docs/data-model.md, docs/implementation-plan.md]
-    source_files: [server/knowledge/training-volume.md, server/knowledge/supplements.md, server/knowledge/progression-plateaus.md, server/knowledge/exercises-chest.md, server/knowledge/exercises-back.md, server/knowledge/exercises-shoulders.md, server/knowledge/exercises-biceps.md, server/knowledge/exercises-triceps.md, server/knowledge/exercises-quads.md, server/knowledge/exercises-hamstrings-glutes.md, server/knowledge/exercises-calves.md, server/knowledge/exercises-abs-forearms.md, server/src/knowledge-schema.ts, server/drizzle/0015_knowledge_chunks.sql, server/src/knowledge-files.ts, server/src/embeddings.ts, server/src/scripts/index-knowledge.ts, server/src/knowledge-store.ts, server/src/scripts/check-knowledge-search.ts, server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/made-up-user.ts, server/src/scripts/ask-coach.ts, server/src/coach-data.ts]
+    source_files: [server/knowledge/training-volume.md, server/knowledge/supplements.md, server/knowledge/progression-plateaus.md, server/knowledge/nutrition.md, server/knowledge/exercises-chest.md, server/knowledge/exercises-back.md, server/knowledge/exercises-shoulders.md, server/knowledge/exercises-biceps.md, server/knowledge/exercises-triceps.md, server/knowledge/exercises-quads.md, server/knowledge/exercises-hamstrings-glutes.md, server/knowledge/exercises-calves.md, server/knowledge/exercises-abs-forearms.md, server/src/knowledge-schema.ts, server/drizzle/0015_knowledge_chunks.sql, server/src/knowledge-files.ts, server/src/embeddings.ts, server/src/scripts/index-knowledge.ts, server/src/knowledge-store.ts, server/src/scripts/check-knowledge-search.ts, server/src/coach-tools.ts, server/src/coach.ts, server/src/scripts/made-up-user.ts, server/src/scripts/ask-coach.ts, server/src/coach-data.ts]
     api_endpoints: ["POST /coach/ask"]
     dependencies: [agent-tools]
 
