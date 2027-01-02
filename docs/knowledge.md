@@ -1,8 +1,8 @@
 # Knowledge Documents (RAG)
 
 > Status: live. The coach searches four documents in `server/knowledge/`: volume (`training-volume.md`), supplements (`supplements.md`), progression
-> and plateaus (`progression-plateaus.md`) and pain in an exercise (`exercise-pain.md`). The others are in `server/knowledge/disconnected/`. Disconnecting them
-> reaches the live site only with the next push and index (see "Next steps for B5" in `implementation-plan.md`). The decisions are in "Decisions for B5" there. The code is the source of truth.
+> and plateaus (`progression-plateaus.md`) and pain in an exercise (`exercise-pain.md`). The others are in `server/knowledge/disconnected/`. The decisions are in
+> "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
 
 ## Purpose
 

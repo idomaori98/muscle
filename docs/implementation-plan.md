@@ -87,11 +87,10 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
 
-**Where it stands (2027-01-02):** steps 1 to 3 are done, approved by the owner, committed and not pushed. Step 4 is built and tested, and waits for the owner's review. **Next:**
-commit step 4, push when the owner says so, and only after the new version is live run `knowledge:index`. Until then the live coach has the old topics and all 140 sections.
+**Where it stands (2027-01-02):** steps 1 to 4 are done, approved by the owner, and live. **Next:** step 5. A question for the owner: whether the rule about a bulk should also say "about 1% a month" (see step 4).
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
-2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and not pushed yet. Asked on the made-up user, in Hebrew and English:
+2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and live. Asked on the made-up user, in Hebrew and English:
    - Without the search, 24 questions, 4 wordings for each topic: all the answers kept the numbers of the rules.
    - With the search, as on the live site, 12 of them: 11 kept the numbers. Asked how much to gain in a month, the coach took 0.25 to 0.5% a week from the
      nutrition document, which is its range for beginners and intermediates, and not the 0.25% of the rule.
@@ -103,7 +102,7 @@ commit step 4, push when the owner says so, and only after the new version is li
    - The document: done (2027-01-02), approved by the owner. It has 10 sections and 13 sources: studies read as abstracts, and public health pages for when to see a
      doctor. No study was found that compared replacements for lifters with pain, or that looked at the wrist in lifters, and the document says so.
    - Connecting it: done (2027-01-02), approved by the owner. A topic of its own in `server/src/coach-tools.ts`, taken out of the topic about exercises, and 10 questions in
-     `server/src/scripts/check-knowledge-search.ts`. The real table has its 10 sections, and nothing else in it changed, but the topic is not pushed. The search was measured
+     `server/src/scripts/check-knowledge-search.ts`. The real table has its 10 sections, and nothing else in it changed. The search was measured
      (see `knowledge.md`), and 10 questions were asked on the made-up user, in Hebrew and English: all of them searched and got the right section. Numbness with
      loss of bladder control was sent to the emergency room at once.
    - Asked 3 times what to do instead of a Skull Crusher that hurts the elbows, the coach also named the Overhead Triceps Extension each time, which the document replaces too.
@@ -115,8 +114,8 @@ commit step 4, push when the owner says so, and only after the new version is li
    - 19 questions on the made-up user, in Hebrew and English. At first 5 of 9 were searched for nothing, so the description of the tool now says what not to search for,
      and then 1 of the same 5 was. All the questions about volume, supplements, a stuck lift and pain were searched. A period that stopped on a diet was sent to a doctor each time.
    - Asked how much to gain in a month, the coach said 0.25% a week each time it gave a weekly number, but 2 of 3 times it made 1 to 1.5% a month of it, and not about 1%.
-   - **The real table is not changed yet.** `knowledge:index` deletes the 83 sections from it, and this is live at once, so it runs only after the push is live.
-   - Putting the documents back means making their embeddings again.
+   - After the push was live, `knowledge:index` deleted the 83 sections from the real table, and the search there gave the same results as on the temporary database.
+   - Putting the documents back means making their embeddings again. The owner's machine has a copy of the whole old table, with them, in `server/.cache/knowledge-chunks-2027-01-02.json` (not in git).
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
 
 **The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it.
@@ -235,6 +234,8 @@ app, also on the local dev server, sends the user's real plans and workouts to G
 
 Known and not yet done:
 
+- **Still seen once:** on 2027-01-02 `knowledge:check` waited forever for the database, with 3 open connections, right after `knowledge:index`. It did not happen in the next 2 runs. The cause is not known, and
+  it was not seen on the live site. The driver has no time limit on a query.
 - Requests that waited forever for the database were fixed on 2027-01-01 (see "Problems met" in `deployment.md`). On the live site 90 of 90 parallel
   requests were answered, and the owner reported that the coach works, also from the new region. The same cause may explain some of the earlier
   questions with no answer in 30 seconds, but that was not checked.

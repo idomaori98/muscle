@@ -1,7 +1,7 @@
 # Fixed Rules for the Coach
 
-> Status: in the code (2027-01-02), approved by the owner. The text of the rules is `FIXED_RULES` in `server/src/coach.ts`, which is the source of
-> truth. Not pushed yet, so not live. This file explains where their numbers come from.
+> Status: live (2027-01-02), approved by the owner. The text of the rules is `FIXED_RULES` in `server/src/coach.ts`, which is the source of
+> truth. This file explains where their numbers come from.
 
 ## Purpose
 
