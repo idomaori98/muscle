@@ -4,9 +4,9 @@ import { db } from "./db.js";
 import { EMBEDDING_MODEL, embedQuestion } from "./embeddings.js";
 import { type KnowledgeSource, knowledgeChunks } from "./knowledge-schema.js";
 
-// What the coach gets. Two sections were enough in all the fixed questions of knowledge:check but one, and the third is for
-// wider questions. The similarity drops only what is clearly unrelated: a right section got as low as 0.628, and
-// a question that no document answers got up to 0.711, so the coach must judge the rest by reading them.
+// What the coach gets. Two sections were enough in all the fixed questions of knowledge:check, and the third is for
+// wider questions. The similarity drops only what is clearly unrelated: a right section got as low as 0.657, and
+// a question that no document answers got up to 0.716, so the coach must judge the rest by reading them.
 const MAX_SECTIONS = 3;
 const MIN_SIMILARITY = 0.6;
 

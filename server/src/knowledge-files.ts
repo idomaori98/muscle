@@ -56,6 +56,7 @@ export function splitDocument(document: string, markdown: string): KnowledgeSect
     });
 }
 
+// Only the files directly in the folder. Those in its subfolder `disconnected/` are kept, but the coach does not search them.
 const folder = new URL("../knowledge/", import.meta.url);
 
 export const readKnowledge = (): KnowledgeSection[] =>

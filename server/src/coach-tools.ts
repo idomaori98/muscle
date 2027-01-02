@@ -297,10 +297,8 @@ const newPlanTool = {
 const KNOWLEDGE_TOPICS = [
   "training volume: how many sets, for muscle or for strength, a week or a workout, how to count and split them, the minimum, maintaining, and when to add or remove sets",
   "supplements: which are worth it, how much and when to take, side effects and safety, of creatine, caffeine, protein powder, beta-alanine, citrulline, BCAA, EAA, pre-workout, HMB, testosterone boosters, glutamine, magnesium, omega-3, curcumin, vitamin D, ashwagandha, collagen, tart cherry and any other supplement",
-  "how to do every exercise in the library, of all the muscle groups: setup, movement, common mistakes, safety, grip or foot position, making it easier or harder, and which of two similar exercises to choose",
   "pain in training: what to do when an exercise hurts, and which exercise to do instead, for pain in the shoulder, the elbow, the wrist, the lower back or the knee, how to come back to an exercise that hurt, and when to see a doctor",
   "progression and plateaus: adding weight or reps, when to raise the weight and by how much, percentages or reps in reserve, how fast to expect progress, a bad day or a real plateau, what to do when a lift is stuck, a week off, progress in a calorie deficit, and coming back after a break",
-  "nutrition: calories to maintain weight, calories for a bulk, how fast to gain weight, calories for a cut, how fast to lose fat, building muscle and losing fat together, protein a day, protein in a cut, protein in one meal, protein timing, carbs, fat and macros, what to eat before a workout, training fasted, vegan diets, keto, intermittent fasting, diet breaks, a weight that does not go down, hunger and food choice, water, alcohol, and eating too little",
 ].join("; and ");
 
 const KNOWLEDGE_TOOL = "search_knowledge";
@@ -308,7 +306,7 @@ const knowledgeTool = {
   type: "function" as const,
   name: KNOWLEDGE_TOOL,
   // "In the same request": a question has only four calls.
-  description: `Searches the app's own documents, which are based on published studies, and returns the sections that are closest to the question. They cover only: ${KNOWLEDGE_TOPICS}. Use it before you answer any question about these, also when it is about the user's own training, and then ask for it in the same request as the other tools you need, not after them. Do not use it for other topics, or to change or build a plan.`,
+  description: `Searches the app's own documents, which are based on published studies, and returns the sections that are closest to the question. They cover only: ${KNOWLEDGE_TOPICS}. Use it before you answer any question about these, also when it is about the user's own training, and then ask for it in the same request as the other tools you need, not after them. Do not use it for other topics, such as how to do an exercise when nothing hurts, calories, gaining or losing weight, and diets, or to change or build a plan.`,
   parameters: {
     type: "object",
     properties: {

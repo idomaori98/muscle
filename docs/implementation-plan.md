@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression, nutrition and the exercises of the library, and is being changed (see "Next steps for B5"). Update the progress column as milestones finish.
+> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression and pain in an exercise, and is being changed (see "Next steps for B5"). Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -87,9 +87,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
 
-**Where it stands (2027-01-02):** steps 1 to 3 are done, approved by the owner, committed and not pushed. **Next:** step 4, starting with showing the owner how. The owner
-was not asked about a push yet. The live coach already finds the sections about pain, because the table is shared and its old topic about exercises also mentions pain.
-The rules and the new topic reach it only with a push.
+**Where it stands (2027-01-02):** steps 1 to 3 are done, approved by the owner, committed and not pushed. Step 4 is built and tested, and waits for the owner's review. **Next:**
+commit step 4, push when the owner says so, and only after the new version is live run `knowledge:index`. Until then the live coach has the old topics and all 140 sections.
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
 2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and not pushed yet. Asked on the made-up user, in Hebrew and English:
@@ -110,18 +109,17 @@ The rules and the new topic reach it only with a push.
    - Asked 3 times what to do instead of a Skull Crusher that hurts the elbows, the coach also named the Overhead Triceps Extension each time, which the document replaces too.
      So the section now says not to replace one of these two with the other (approved by the owner; our own advice, with no source). After that 5 of 5 answers, in Hebrew and
      English, named only the Triceps Pushdown, also when asked directly about the Overhead Triceps Extension.
-4. Disconnect the 9 `exercises-*` documents and `nutrition.md` from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
-   `server/knowledge/`, and the table is shared with the live site. The topic and the fixed questions about exercises change with it.
-   Nothing was shown to the owner yet. What is known for it:
-   - `knowledge:index` deletes from the table every section that is no longer in the folder, and this is live at once, before a push. So until the push, the live topic would
-     still send the coach to search for exercises that are not there.
-   - `knowledge:check` stops when a question names a section that does not exist, so the questions about exercises must leave it too. Those about a topic that stays can stay.
-   - Some exercise sections have a sentence about pain of their own. The document about pain was written to cover the shoulder, the elbow, the wrist, the lower back and the knee without them.
-   - Putting the documents back means making their 58 embeddings again.
+4. Disconnect the 9 `exercises-*` documents and `nutrition.md` from the search and keep the files. Done (2027-01-02), approved by the owner:
+   - The files moved to `server/knowledge/disconnected/`, which is not loaded (the owner's choice, over a list in the code of the connected documents). The topics and 81 fixed questions about them are gone.
+   - Checked on a temporary database with a copy of the table: `knowledge:index` left 57 sections as they were, deleted 83 and made no embedding. The search is measured in `knowledge.md`.
+   - 19 questions on the made-up user, in Hebrew and English. At first 5 of 9 were searched for nothing, so the description of the tool now says what not to search for,
+     and then 1 of the same 5 was. All the questions about volume, supplements, a stuck lift and pain were searched. A period that stopped on a diet was sent to a doctor each time.
+   - Asked how much to gain in a month, the coach said 0.25% a week each time it gave a weekly number, but 2 of 3 times it made 1 to 1.5% a month of it, and not about 1%.
+   - **The real table is not changed yet.** `knowledge:index` deletes the 83 sections from it, and this is live at once, so it runs only after the push is live.
+   - Putting the documents back means making their embeddings again.
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
 
-**The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it. It is
-live until then, with 25 sections in the table. The one answer that did not follow the rules took its number from it (see step 2).
+**The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it.
 
 **After B5: the owner chooses the next milestone.** Asked on 2027-01-02, the owner has not answered yet.
 
@@ -155,7 +153,7 @@ live until then, with 25 sections in the table. The one answer that did not foll
      finish in 30 seconds, right after many other calls. Asked again, all four were answered in a few seconds. The likely cause is the limit of 15 model calls a minute.
      Live (2026-12-30). On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
 4. The exercise documents. Done (2026-12-30):
-   - 4a `server/knowledge/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
+   - 4a `server/knowledge/disconnected/exercises-chest.md`, the 9 chest exercises. Done (2026-12-30), approved by the owner and pushed:
      the document, the topic, the fixed questions and filling the real table.
      On the live site only the deploy, the health checks and the refusal without a login were checked, and not a question.
    - 4b the other 49 exercises, all at once (the owner, 2026-12-30), in 8 files: `exercises-back.md`, `-shoulders`, `-biceps`, `-triceps`, `-quads`,
@@ -174,7 +172,7 @@ live until then, with 25 sections in the table. The one answer that did not foll
        first, and answered by the document.
    - The bug with a swap of an exercise that is not in the plan: fixed (2026-12-31), approved by the owner and pushed. See
      "Known and not yet done".
-   - 5b nutrition, `server/knowledge/nutrition.md`, the last training topic (the owner, 2027-01-02, see "Decisions for B5"):
+   - 5b nutrition, `server/knowledge/disconnected/nutrition.md`, the last training topic (the owner, 2027-01-02, see "Decisions for B5"):
      - The document: done (2027-01-02), approved by the owner. It has 25 sections and 34 sources, read only as abstracts, and the links were checked.
      - Connecting it: done (2027-01-02), approved by the owner, pushed and live. The topic in `server/src/coach-tools.ts`, and 25 questions in
        `server/src/scripts/check-knowledge-search.ts`. The real table is already filled. The search was measured (see `knowledge.md`). 20 questions were
@@ -330,7 +328,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, the exercises, progression and nutrition. Being changed, see "Next steps for B5" |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, progression and pain in an exercise. Being changed, see "Next steps for B5" |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |

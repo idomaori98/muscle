@@ -1,8 +1,8 @@
 # Knowledge Documents (RAG)
 
-> Status: live, with documents in `server/knowledge/` about volume (`training-volume.md`), supplements (`supplements.md`), progression
-> and plateaus (`progression-plateaus.md`), nutrition (`nutrition.md`), pain in an exercise (`exercise-pain.md`), and all 58 exercises of the library (`exercises-*.md`, 9 files). The decisions are in
-> "Decisions for B5" in `implementation-plan.md`. The code is the source of truth.
+> Status: live. The coach searches four documents in `server/knowledge/`: volume (`training-volume.md`), supplements (`supplements.md`), progression
+> and plateaus (`progression-plateaus.md`) and pain in an exercise (`exercise-pain.md`). The others are in `server/knowledge/disconnected/`. Disconnecting them
+> reaches the live site only with the next push and index (see "Next steps for B5" in `implementation-plan.md`). The decisions are in "Decisions for B5" there. The code is the source of truth.
 
 ## Purpose
 
@@ -18,11 +18,11 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **A section is a chunk.** A document is split at its `## ` headings, with no splitting by length and no overlap, because each section is written
   to be understood alone. `server/src/knowledge-files.ts` does it, and stops on a mistake in the document, such as a source that is cited and not listed.
 - **Our own advice comes after "In practice: "**, in the same section, and has no source. The rest of the section is what the sources found.
-- **The exercise documents only explain how to do each exercise,** as common coaching practice, with no sources and no `## Sources` list. There is a file for
-  each muscle group, and a section for each exercise under its exact name in the library: what it trains, "Setup:", "Movement:", "Common mistakes:" and
-  "When to choose it:", and where it helps also "Safety:", "Easier or harder:" or "Changing the angle:". They are not checked against studies, so the
-  owner's reading is the main check. The ones written after the chest were compared to the library's photos, so that
-  both show the same version. The photos of the Cable Lateral Raise show another exercise. The tool still sends them as `findings`, so the coach may call them research.
+- **`server/knowledge/disconnected/` holds documents that the coach does not search:** nutrition (`nutrition.md`) and all 58 exercises of the library (`exercises-*.md`, 9 files).
+  Short fixed rules replaced the first (see `coach-rules.md`), and the search hardly helped with the second. The files are kept, and only files directly in
+  `server/knowledge/` are loaded. To connect one again, move it back and follow "Adding a document". Its embeddings are made again. The fixed questions about them are in git, before this change.
+- **The exercise documents** are common coaching practice, with no sources. They are not checked against studies. The ones written after the chest were compared to the
+  library's photos, and the photos of the Cable Lateral Raise show another exercise.
 - **Written in English,** in our own words. The volume, supplement, progression, nutrition and pain documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
   The signs that need a doctor come from public health pages of the NHS.
 - **The document about pain says which exercise to do instead,** and when to see a doctor. The replacements are our own advice, because no study was found that compared
@@ -43,14 +43,15 @@ The path: a document, split into sections, an embedding for each one, a search b
    may get one from the new document.
 5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
    the free tier allows 100 embeddings a minute. Ask only a few questions at a time, for the same kind of reason.
-6. Commit, and push when the owner says so. The table is shared with the live site, so a changed section is live before the push.
+6. Commit, and push when the owner says so. To take a document out, push first and run `knowledge:index` after the new version is live, or the live coach
+   looks for sections that are gone. The table is shared with the live site, so a changed section is live before the push.
 
 ## Embeddings and the table
 
 - **The embedding** is made from the heading and the text (`server/src/embeddings.ts`). `gemini-embedding-2` has no setting for the kind of text, so it is
   written in the text itself, in the form that Google's docs give for a document. A question has its own form.
 - **`npm run knowledge:index`** fills `knowledge.chunks`. It compares the files to the table, sends only new and changed sections, and deletes
-  those that are gone. Each section is saved at once, so a run that failed continues from where it stopped. It loads every file in `server/knowledge/`, also a draft, so it
+  those that are gone, or were moved to `disconnected/`. Each section is saved at once, so a run that failed continues from where it stopped. It loads every file directly in `server/knowledge/`, also a draft, so it
   runs only after the owner approved the document.
 
 The table is described in `data-model.md`.
@@ -59,29 +60,28 @@ The table is described in `data-model.md`.
 
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
-- **`npm run knowledge:check`** measures it on 144 fixed questions, each in English and in Hebrew: 140 with a section that answers, one for each
-  section, and 4 that no document answers. On 2027-01-02 the right section was first in 268 of 280, and in the first 3 in 279,
-  although the documents are in English. All 50 about nutrition were first, and adding that document pushed no other section out of the
-  first 3. The same holds for the document about pain: 19 of its 20 questions were first, and one was second. A question about protein a day has two right sections, in the nutrition document and in "Protein powder".
+- **`npm run knowledge:check`** measures it on 65 fixed questions, each in English and in Hebrew: 59 with a section that answers and 6 that no document
+  answers, 2 of them about the disconnected documents. On 2027-01-02, on a temporary database with only the four documents, the right section was first in 113 of 118
+  and in the first 2 in all of them, although the documents are in English.
 - **The free tier allows 1,000 embeddings a day,** and the live coach shares them with the scripts. On 2026-12-30 several runs of `knowledge:check`, with
   about 200 each, used them up, and until the next morning the coach answered from general knowledge.
 - **So the script saves the embeddings of its questions** in `server/.cache/question-embeddings.json`, which is not in git. The same text gets
   the same embedding, so each question is asked for once, and again only after a change in its text, in its form or in the model. The first run
   takes about 2 minutes, because after every 80 questions it waits for the free tier's next minute, and continues from where it stopped if it
   fails. A run with nothing new takes about 10 seconds.
-- **Exercise sections crowd each other.** They are similar, and only 3 are returned. The one miss is the Hebrew question whether the bench press counts for
-  the triceps too: the section about counting sets was first with the volume document alone, third with the chest exercises, and is fifth now.
-  The coach searches in its own words, usually in English. Asked about counting weekly sets it found the section. Asked only whether it
-  counts, it did not, and answered yes without saying that it counts as half a set.
-- **The similarity alone cannot tell that there is no answer.** The right section got 0.628 to 0.868, and the closest one to a question with no answer
-  0.528 to 0.711. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
+- **Similar sections crowd each other,** and only 3 are returned. With the exercises connected, the Hebrew question whether the bench press counts for the triceps too had the
+  right section only fifth. Without them it is first. The coach searches in its own words, usually in English. Asked only whether it counts, it once did not
+  find the section, and answered yes without saying that it counts as half a set.
+- **The similarity alone cannot tell that there is no answer.** The right section got 0.657 to 0.868, and the closest one to a question with no answer
+  0.528 to 0.716. So a limit can only drop what is clearly unrelated, and the model has to judge the rest.
 - **The form of the question** was compared on the first document's questions. "Question answering" had all in the first 2. "Search result" missed
   one, and the question as it is missed one and was weaker in Hebrew. The differences are small, and so is the test.
 
 ## The coach's tool
 
 - **The tool** returns at most 3 sections with a similarity of at least 0.6. Its description lists what the documents cover (`KNOWLEDGE_TOPICS` in
-  `server/src/coach-tools.ts`), so that the model does not spend a call on a search that cannot help.
+  `server/src/coach-tools.ts`), so that the model does not spend a call on a search that cannot help. It also names what not to search for (how to do an exercise when nothing
+  hurts, calories, weight and diets). Without that, 5 of 9 questions about these were searched for nothing, and with it 1 of the same 5.
 - **It all stays behind the scenes** (the owner, 2026-12-30). The user sees no links and no names of studies, so the model does not get the sources at all.
   When it got them and was told to name them only if asked, it copied the names from earlier answers, and once made up researchers. Asked what an
   answer is based on, it says that it is published research and that it cannot point to a specific study.

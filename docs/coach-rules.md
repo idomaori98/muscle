@@ -63,4 +63,4 @@ Then ask about it with `coach:ask`, in Hebrew and English and in several wording
 - [Nosaka 2002]: repeated sessions on a damaged muscle. https://pubmed.ncbi.nlm.nih.gov/11834116/
 - [Chen 2000]: the same, after 3 and 6 days. https://doi.org/10.1080/02701367.2000.10608906
 - [Cheung 2003]: a review of muscle soreness. https://doi.org/10.2165/00007256-200333020-00005
-- [Iraki 2019], [Helms 2014a], [Helms 2014b], [Helms 2023], [Garthe 2011], [Murphy 2022]: listed in `server/knowledge/nutrition.md`.
+- [Iraki 2019], [Helms 2014a], [Helms 2014b], [Helms 2023], [Garthe 2011], [Murphy 2022]: listed in `server/knowledge/disconnected/nutrition.md`.
