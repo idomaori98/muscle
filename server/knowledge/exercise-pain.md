@@ -50,8 +50,8 @@ We found no study of replacements for lifters with elbow pain. In people with te
 lowering reduced pain in the short term, and the long term is not clear.
 
 In practice: the elbow usually needs less load, and not complete rest. Use less weight, more reps and a slow way down, and do not straighten the elbow hard at the end. For curls, replace a straight bar with the EZ-Bar
-Curl, the Hammer Curl or the Cable Curl. For the triceps, replace the Skull Crusher and the Overhead Triceps Extension with the Triceps Pushdown. For the
-back, use a grip with the palms facing each other, and straps if a hard grip hurts.
+Curl, the Hammer Curl or the Cable Curl. For the triceps, replace the Skull Crusher and the Overhead Triceps Extension with the Triceps Pushdown. Do not replace one
+of these two with the other, because both load a deeply bent elbow. For the back, use a grip with the palms facing each other, and straps if a hard grip hurts.
 
 Sources: [Chen 2021]
 

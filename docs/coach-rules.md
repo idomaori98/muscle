@@ -1,11 +1,11 @@
 # Fixed Rules for the Coach
 
 > Status: in the code (2027-01-02), approved by the owner. The text of the rules is `FIXED_RULES` in `server/src/coach.ts`, which is the source of
-> truth. This file explains where their numbers come from.
+> truth. Not pushed yet, so not live. This file explains where their numbers come from.
 
 ## Purpose
 
-Short rules for topics that have no document in the search by the owner's decision: rest between sets, closeness to failure, deload, sore muscles, bulking and
+Short rules, and not documents in the search, for these topics, by the owner's decision: rest between sets, closeness to failure, deload, sore muscles, bulking and
 cutting. They are part of the coach's instructions, so they need no search, and the numbers stay the same from one answer to the next. Without
 them the model knew these topics, but advised too large a surplus and waiting until soreness is gone.
 

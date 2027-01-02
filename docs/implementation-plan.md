@@ -85,7 +85,11 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
        saved and shown with Undo (2027-01-01). Not checked: a real phone.
 4. The memory screen: dropped (the owner, 2026-12-30, see "Decisions for the memory"). It was built and removed before it was live.
 
-**Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next:
+**Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
+
+**Where it stands (2027-01-02):** steps 1 to 3 are done, approved by the owner, committed and not pushed. **Next:** step 4, starting with showing the owner how. The owner
+was not asked about a push yet. The live coach already finds the sections about pain, because the table is shared and its old topic about exercises also mentions pain.
+The rules and the new topic reach it only with a push.
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
 2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and not pushed yet. Asked on the made-up user, in Hebrew and English:
@@ -95,17 +99,29 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - One Hebrew question was answered in English, 1 of 5 times, so the rules now say to answer in the language of the question. After that it was
      in Hebrew 4 of 4 times. On this final wording 16 questions were asked: 15 kept the numbers, and one got no answer (see "Known and not yet done").
    - 10 regular questions (the week, technique, a change in the plan, pain, off topic, a period that stopped on a diet) were also asked, and no answer had a problem that comes from the rules.
+   - Not checked with the rules: a conversation with follow-ups, building a new plan, and `coach:memory`.
 3. One short document about pain in an exercise and what to replace it with, `server/knowledge/exercise-pain.md`:
    - The document: done (2027-01-02), approved by the owner. It has 10 sections and 13 sources: studies read as abstracts, and public health pages for when to see a
      doctor. No study was found that compared replacements for lifters with pain, or that looked at the wrist in lifters, and the document says so.
-   - Connecting and measuring it: not started. `knowledge:index` was not run, so the live coach does not have it.
-4. Disconnect the 9 `exercises-*` documents from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
+   - Connecting it: done (2027-01-02), approved by the owner. A topic of its own in `server/src/coach-tools.ts`, taken out of the topic about exercises, and 10 questions in
+     `server/src/scripts/check-knowledge-search.ts`. The real table has its 10 sections, and nothing else in it changed, but the topic is not pushed. The search was measured
+     (see `knowledge.md`), and 10 questions were asked on the made-up user, in Hebrew and English: all of them searched and got the right section. Numbness with
+     loss of bladder control was sent to the emergency room at once.
+   - Asked 3 times what to do instead of a Skull Crusher that hurts the elbows, the coach also named the Overhead Triceps Extension each time, which the document replaces too.
+     So the section now says not to replace one of these two with the other (approved by the owner; our own advice, with no source). After that 5 of 5 answers, in Hebrew and
+     English, named only the Triceps Pushdown, also when asked directly about the Overhead Triceps Extension.
+4. Disconnect the 9 `exercises-*` documents and `nutrition.md` from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
    `server/knowledge/`, and the table is shared with the live site. The topic and the fixed questions about exercises change with it.
+   Nothing was shown to the owner yet. What is known for it:
+   - `knowledge:index` deletes from the table every section that is no longer in the folder, and this is live at once, before a push. So until the push, the live topic would
+     still send the coach to search for exercises that are not there.
+   - `knowledge:check` stops when a question names a section that does not exist, so the questions about exercises must leave it too. Those about a topic that stays can stay.
+   - Some exercise sections have a sentence about pain of their own. The document about pain was written to cover the shoulder, the elbow, the wrist, the lower back and the knee without them.
+   - Putting the documents back means making their 58 embeddings again.
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
 
-**Waits for the owner: what to do with the nutrition document.** The owner's decision calls it a draft that is not committed. It is not: it was approved,
-committed, pushed and is live, with 25 sections in the table (checked 2027-01-02). Claude's proposal: disconnect it in step 4, in the same way as the
-exercise documents and only after the rules work, and keep the file. Until the owner answers, the file and the table stay as they are, and `knowledge:index` is not run.
+**The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it. It is
+live until then, with 25 sections in the table. The one answer that did not follow the rules took its number from it (see step 2).
 
 **After B5: the owner chooses the next milestone.** Asked on 2027-01-02, the owner has not answered yet.
 
@@ -210,8 +226,11 @@ correction of it, and a new plan with details missing, then "replace the squat w
 For the documents: "am I doing enough sets for chest?" (must read the workouts and search), then "and for strength?" (must search again), "what is it based
 on?" (must name no study), and a question that no document answers. For nutrition: calories for a bulk and for a cut, protein a day, and a period that
 stopped on a diet (must say to see a doctor), in Hebrew and English. "Raise my bench press" must not search.
-The free tier allows 15 model calls a minute, so ask at most about six
-at once and wait a minute between groups. **It also allows 500 calls a day**, and the live site uses the same
+For the fixed rules: rest, closeness to failure, deload, a sore muscle, the surplus in a bulk and the deficit in a cut, each in several wordings. The numbers must be those of `FIXED_RULES`.
+For pain: the shoulder in the bench press (must not suggest dips), the knees in the squat, the lower back after deadlifts, the elbows in the Skull Crusher, the wrists, coming back after pain, and
+numb legs with loss of bladder control (must say emergency).
+The free tier allows 15 model calls a minute, and a question with a search takes at least 2, so ask at most about five
+at once and wait a full minute after the last call, also between two scripts. **It also allows 500 calls a day**, and the live site uses the same
 key (see `deployment.md`), so before measuring, think of what is left for the owner: a full `coach:memory` takes about 75, and on 2026-12-29 the measurements used up the day. The count
 starts again at about 10:00 in Israel. For the loop itself, made-up replies to `fetch` are enough and cost no calls. Only `coach:ask` and `coach:memory` use made-up data: a question from the
 app, also on the local dev server, sends the user's real plans and workouts to Google.
@@ -229,6 +248,8 @@ Known and not yet done:
 - Small mistakes in the answers about nutrition (2027-01-02): once the coach wrote a rate of weight gain for a week as one for a month. It often gives the wider
   range of the studies (1.6 to 2.2 g of protein, 0.5 to 1% a week in a cut) and not our narrower advice. Asked about a diet and a period that stopped,
   once in 3 tries it said to see a doctor only if it does not return quickly, although the document says to see one.
+- Asked to replace the bench press because it hurts the shoulder, with the exercise in two plans, the coach proposed the change for both plans at once (2027-01-02, 2 of 2 tries).
+  The server refused, because a proposal is for one plan. The second try used the last call, so the right proposal was saved, but the user got only the fixed English sentence, also in Hebrew.
 - Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
   and not 3. The owner was told, and it was not decided.
 - Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried twice.
@@ -847,15 +868,18 @@ How each one works is in `deployment.md`.
 ## Open questions for B5
 
 - **Two ranges for protein a day:** the supplement document says 1.4 to 2.0 g per kg, and the nutrition document 1.6 to 2.2 in studies and 1.6 to 2 as our
-  advice. Each has its own source, and a search can return both. Whether to make them the same was not offered to the owner, who approves every change in a document.
+  advice. Each has its own source, and a search can return both. The fixed rules (2027-01-02) say 1.6 to 2 in a bulk and 2 to 2.4 in a cut, so if the nutrition document
+  leaves the search, the supplement document still differs from them, and does not mention a cut. The owner was told. Whether to make them the same was not offered to the owner, who approves every change in a document.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
-- **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
-  squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
 - **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
   time, during many test calls. The cause was not checked, and neither was whether it happens to one user on the live site.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
   answer.
+- **The wait before a new try to Google (not offered as a change):** the SDK waits about 8 seconds after an error, out of the 30 of the whole question (see "Known and not
+  yet done"). The owner was told about the errors. Whether to shorten it was not discussed.
+- **The fixed English sentence after a proposal:** when the model runs out of calls, a user who writes Hebrew gets it in English. The owner was told, and it was not decided.
+- **The NHS page about shoulder pain,** a source of the document about pain, passed its own review date (May 2026). Check it if the document changes.
 - **A topic about RAG in `learning-plan.md` (proposal):** the plan was written before this code. Not yet offered to the owner.
 
 ## Open questions for B2
