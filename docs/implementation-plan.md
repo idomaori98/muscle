@@ -29,7 +29,8 @@ decisions: which are approved, which are only proposals, and which are still ope
   it started; the "listening" log line does not prove it, because Express 5 prints it also when
   the port is taken. A test that must not call Gemini runs against a
   made-up local server, with its address in `GOOGLE_GEMINI_BASE_URL`. PGlite needs `?max=1&fetch_types=false` in the connection string: all its connections share one session, and
-  without the second option the first query with a `vector` breaks.
+  without the second option the first query with a `vector` breaks. To test the search or the coach on other documents, run PGlite inside the
+  same process instead, with a module hook that replaces `server/src/db.ts` (also outside the repo). Over a connection, without `fetch_types=false`, the long search queries failed.
 
 ## Next steps
 
@@ -87,7 +88,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
 
-**Where it stands (2027-01-02):** all 5 steps are done and approved by the owner. **Next:** the owner chooses the next milestone (see "After B5").
+**Where it stands (2027-01-02):** all 5 steps are done, approved by the owner, pushed and live, and nothing is half done. **Next:** the owner chooses the next milestone (see "After B5").
+Not checked: the coach on the live site after the change, because it needs a login. The owner was asked to try one question there, and has not reported it.
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
 2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and live. Asked on the made-up user, in Hebrew and English:
@@ -124,14 +126,14 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it.
 
-**After B5: the owner chooses the next milestone.** Asked on 2027-01-02, the owner has not answered yet.
+**After B5: the owner chooses the next milestone.** Asked several times on 2027-01-02, the owner has not answered yet.
 
-- **Proposal (Claude, not agreed): B7, skills.** All the general instructions and tools are sent with every model call, about 6,000 tokens also for a simple
-  question, so loading only what a task needs should make it shorter, and may make the answers more exact. Neither was measured. The first step is to
-  give the owner options for how to split, with pros, cons and a recommendation, before any code.
-- **B8, MCP:** good to show in a portfolio, but it changes nothing for the user. How a client such as Claude Desktop logs in safely is not decided.
-- **B6:** Claude suggested to drop or postpone it. Its external sources now start in B5, with supplements (see "The change of B5"). Claude also said that the exercise documents already cover its first part. That was wrong: they explain how to do an exercise, and the first part is a
-  search for similar exercises, which does not exist.
+- **Proposal (Claude, not agreed): B7, skills.** All the general instructions and tools are sent with every model call, about 6,500 tokens also for a simple
+  question, and the fixed rules made it longer. Loading only what a task needs should make it shorter, and may make the answers more exact. Neither was measured. The first
+  steps, with no code: count the tokens of each part of the instructions and the tools, and then give the owner options for how to split, with pros, cons and a recommendation.
+- **B8, MCP:** good to show in a portfolio, but it changes nothing for the user. How a client such as Claude Desktop logs in safely is not decided, and is the first question.
+- **B6:** Claude suggested to drop or postpone it. Its second part, external sources, was compared for supplements in B5, and our own summaries stayed (see
+  `supplement-sources.md`). Its first part, a search for similar exercises, does not exist. Whether B6 is dropped is for the owner.
 - **C1, offline,** is planned last.
 
 **B5,** RAG on our own knowledge docs, is live (2027-01-02). See "Decisions for B5" and `knowledge.md`. The steps so far:
@@ -226,7 +228,7 @@ and another one failed on the live site. For a conversation, use `coach:ask -- -
 correction of it, and a new plan with details missing, then "replace the squat with the leg press" and "remove the face pull".
 For the documents: "am I doing enough sets for chest?" (must read the workouts and search), then "and for strength?" (must search again), "what is it based
 on?" (must name no study), and a question that no document answers. For nutrition: calories for a bulk and for a cut, protein a day, and a period that
-stopped on a diet (must say to see a doctor), in Hebrew and English. "Raise my bench press" must not search.
+stopped on a diet (must say to see a doctor), in Hebrew and English. These and technique ("where should the bar touch my chest?") are in no connected document, so they should not search. "Raise my bench press" must not search.
 For the fixed rules: rest, closeness to failure, deload, a sore muscle, the surplus in a bulk and the deficit in a cut, each in several wordings. The numbers must be those of `FIXED_RULES`.
 For pain: the shoulder in the bench press (must not suggest dips), the knees in the squat, the lower back after deadlifts, the elbows in the Skull Crusher, the wrists, coming back after pain, and
 numb legs with loss of bladder control (must say emergency).
@@ -248,18 +250,14 @@ Known and not yet done:
   one. The code before the fix did not refuse it. Two clear wordings of the same request work.
 - Asked about strength, the coach gave a weekly number of sets in several tries (5 to 10, 6 to 12), which is not in the document. The document says only 2 to 3
   sets per exercise in a session, and 3 to 6 a week as a minimum for powerlifters. Not fixed.
-- Small mistakes in the answers about nutrition (2027-01-02): once the coach wrote a rate of weight gain for a week as one for a month. It often gives the wider
-  range of the studies (1.6 to 2.2 g of protein, 0.5 to 1% a week in a cut) and not our narrower advice. Asked about a diet and a period that stopped,
-  once in 3 tries it said to see a doctor only if it does not return quickly, although the document says to see one.
+- Some questions are still searched for nothing (2027-01-02): 1 of 5 about technique and nutrition, and later 2 of 5 about a bulk. The answers were right, so it costs only time and tokens.
 - Asked to replace the bench press because it hurts the shoulder, with the exercise in two plans, the coach proposed the change for both plans at once (2027-01-02, 2 of 2 tries).
   The server refused, because a proposal is for one plan. The second try used the last call, so the right proposal was saved, but the user got only the fixed English sentence, also in Hebrew.
-- Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
-  and not 3. The owner was told, and it was not decided.
 - Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried twice.
 - In tests on 2026-12-30, several questions got no answer in 30 seconds, each time after many calls in a minute. On 2027-01-02 it happened again in
   7 of 71 questions, and one batch was timed: Google answered 503 (busy) or 429 (over the limit), and the SDK waited about 8 seconds before each new try, so one short answer
-  took 20 seconds. The 503 can also happen to one user on the live site. A shorter wait was not tried.
-- `coach:memory` was not run in full after the instructions got the part about the documents. It also runs without the search. Saving a fact worked in the
+  took 20 seconds. Later that day 2 of 36 got none, with 6 questions at once. The 503 can also happen to one user on the live site. A shorter wait was not tried.
+- `coach:memory` was not run in full after the instructions got the part about the documents and the fixed rules. It also runs without the search. Saving a fact worked in the
   conversations that were tried.
 - A new plan was tried once with the search connected: no search, 3 calls and 23 of the 30 seconds.
 - No automated tests exist.
@@ -333,7 +331,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, progression and pain in an exercise. See "Next steps for B5" |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | done (2027-01-02), with documents about volume, supplements, progression and pain in an exercise. See "Next steps for B5" |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -849,7 +847,7 @@ so it is a small sample and not a proof. The questions about nutrition were not 
 - **A `search_knowledge` tool that the model calls when it needs it,** and not a search before every question, which would cost time
   and tokens also when it is not needed. The limits stay 4 model calls and 30 seconds. The loop already runs several tools
   from one call. Building a new plan does not search for now, because it already uses all the calls.
-- **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions at first, and for all but one with 92 sections. The third is for more
+- **A search returns at most 3 sections, with a similarity of at least 0.6.** Two were enough for all the fixed questions at first, and for all but one with 92 sections, and again for all with the 57 of today. The third is for more
   documents and wider questions. The limit drops only what is clearly unrelated: the lowest right section got 0.628 with 92 sections, and 0.7 would lose several.
 - **The user does not see sources (the owner, 2026-12-30).** No links and no names of studies: the documents work behind the scenes. Links under the answer
   were built and removed before they were live. This replaces the plan that answers cite their sources. A page with credit for licensed sources is allowed since 2027-01-02.
@@ -870,11 +868,10 @@ How each one works is in `deployment.md`.
 
 ## Open questions for B5
 
-- **Two ranges for protein a day:** the supplement document says 1.4 to 2.0 g per kg, and the nutrition document 1.6 to 2.2 in studies and 1.6 to 2 as our
-  advice. Each has its own source, and a search can return both. The fixed rules (2027-01-02) say 1.6 to 2 in a bulk and 2 to 2.4 in a cut, so if the nutrition document
-  leaves the search, the supplement document still differs from them, and does not mention a cut. The owner was told. Whether to make them the same was not offered to the owner, who approves every change in a document.
-- **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
-  regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
+- **Two ranges for protein a day:** the section "Protein powder" in the supplement document says 1.4 to 2.0 g per kg and does not mention a cut, and the fixed rules say 1.6 to 2 in
+  a bulk and 2 to 2.4 in a cut. Asked about protein a day, the coach gave the numbers of the rules (once, 2027-01-02). The owner was told about the difference. Whether to make them the same was not offered to the owner, who approves every change in a document.
+- **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document, which is not searched any more,
+  explains the regular one, for the side. The app still shows the photos. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
 - **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
   time, during many test calls. The cause was not checked, and neither was whether it happens to one user on the live site.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not

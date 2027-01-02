@@ -9,7 +9,7 @@ Short rules, and not documents in the search, for these topics, by the owner's d
 cutting. They are part of the coach's instructions, so they need no search, and the numbers stay the same from one answer to the next. Without
 them the model knew these topics, but advised too large a surplus and waiting until soreness is gone.
 
-The cost: they are sent with every model call, also when the question is about something else. They add about 470 tokens to the 5,500 that a call
+The cost: they are sent with every model call, also when the question is about something else. They added about 470 tokens to the 5,500 that a call
 had. So a rule must be short, and a topic that needs many details belongs in a document.
 
 ## Changing a rule
@@ -43,10 +43,10 @@ Then ask about it with `coach:ask`, in Hebrew and English and in several wording
 ## Compared with the documents
 
 - **Same numbers:** deload, a stuck lift, a deficit of up to 500 and heavy weights in a cut (progression), fewer sets when soreness lasts (volume), and all the
-  numbers about food (nutrition).
+  numbers about food (nutrition, which the coach does not search any more).
 - **Closeness to failure:** the volume document says that 2 to 3 reps in reserve are enough, and the progression document 0 to 3. 1 to 3 fits both.
 - **Protein is not the same:** the supplement document says that 1.4 to 2 g per kg is enough for most people, and does not mention a cut. A
-  question about protein powder can still find it.
+  question about protein powder can still find it. See "Open questions for B5" in `implementation-plan.md`.
 
 ## Sources
 

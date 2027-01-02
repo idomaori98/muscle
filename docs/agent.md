@@ -195,9 +195,8 @@ found. The user sees no sources. How the documents are written, split, searched 
 
 ## Constraints
 
-- External RAG sources are used only when their license allows it, and always
-  with attribution. (B6). Since 2026-12-30 the user sees no sources, so where the attribution would be is open (see "Open questions for B5" in
-  `implementation-plan.md`).
+- External RAG sources are used only when their license allows it, and always with attribution (B6). The user sees no sources in an answer, so the
+  credit would be on a separate page. None is used now: after a comparison our own summaries stayed (see [supplement-sources.md](supplement-sources.md)).
 - The embedding model must stay the same for documents and for queries. Changing
   it means re-indexing everything.
 - Long agent calls may hit Vercel limits. See the hosting fallback in

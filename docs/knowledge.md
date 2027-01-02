@@ -24,7 +24,7 @@ The path: a document, split into sections, an embedding for each one, a search b
 - **The exercise documents** are common coaching practice, with no sources. They are not checked against studies. The ones written after the chest were compared to the
   library's photos, and the photos of the Cable Lateral Raise show another exercise.
 - **Written in English,** in our own words. The volume, supplement, progression, nutrition and pain documents are based on published studies and reviews: every source was at least read as an abstract, and its link was checked.
-  The signs that need a doctor come from public health pages of the NHS.
+  The signs that need a doctor come from public health pages of the NHS, and the safety facts about ashwagandha also from a page of the NIH. Why no real text is loaded: `supplement-sources.md`.
 - **The document about pain says which exercise to do instead,** and when to see a doctor. The replacements are our own advice, because no study was found that compared
   them. A replacement should have the same main muscle in the library, since the server refuses another one when the coach chose it (see `agent.md`).
 - **A source that has a correction we cannot read is left out.** So the nutrition document does not say that a low-fat diet lowers testosterone: the review
@@ -61,7 +61,7 @@ The table is described in `data-model.md`.
 - **The search** (`server/src/knowledge-store.ts`) makes an embedding of the question and returns the sections with the closest ones, with
   their similarity. It compares only rows of the same embedding model.
 - **`npm run knowledge:check`** measures it on 65 fixed questions, each in English and in Hebrew: 59 with a section that answers and 6 that no document
-  answers, 2 of them about the disconnected documents. On 2027-01-02, on a temporary database with only the four documents, the right section was first in 113 of 118
+  answers, 2 of them about the disconnected documents. On 2027-01-02 the right section was first in 113 of 118
   and in the first 2 in all of them, although the documents are in English.
 - **The free tier allows 1,000 embeddings a day,** and the live coach shares them with the scripts. On 2026-12-30 several runs of `knowledge:check`, with
   about 200 each, used them up, and until the next morning the coach answered from general knowledge.
@@ -89,7 +89,7 @@ The table is described in `data-model.md`.
 - **Our own advice is sent apart from the findings,** so that the model does not present it as something that studies found.
 - **A short follow-up needs its own search.** "And for strength?" after a question about growth was once answered with no search, and against the document. The
   instructions now say so.
-- **A search costs about twice as much as an answer without one:** 2 calls and about 12,000 tokens, against 1 call and about 6,000. What it gives is answers that
+- **A search costs about twice as much as an answer without one:** 2 calls and about 14,000 tokens, against 1 call and about 6,500. What it gives is answers that
   follow a text that the owner approved.
 - **If the search fails, the coach still answers,** from general knowledge. The other tools read the user's data, so there a failure
   stops the answer.
@@ -100,5 +100,6 @@ The table is described in `data-model.md`.
 
 - [agent.md](agent.md)
 - [coach-rules.md](coach-rules.md): topics that have rules in the instructions, and no document
+- [supplement-sources.md](supplement-sources.md): real sources, their licenses, and the comparison with our summaries
 - [data-model.md](data-model.md)
 - [implementation-plan.md](implementation-plan.md)

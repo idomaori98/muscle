@@ -218,7 +218,7 @@ features:
     description: Find similar exercises, then add licensed external sources.
     status: planned
     phase: B6
-    related_docs: [docs/agent.md]
+    related_docs: [docs/agent.md, docs/supplement-sources.md]
     dependencies: [rag-knowledge-docs, exercise-library]
 
   - id: agent-skills
