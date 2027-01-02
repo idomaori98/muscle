@@ -128,10 +128,10 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
        first, and answered by the document.
    - The bug with a swap of an exercise that is not in the plan: fixed (2026-12-31), approved by the owner and pushed. See
      "Known and not yet done".
-   - **Next:** 5b. **Recommended by Claude, not agreed:** start with rest and closeness to failure. The proposal about "A stuck lift" (see the open
-     questions) is a separate change, and the owner has not answered it.
-   - 5b rest and closeness to failure, recovery and deload, and nutrition. Not started, and their order is open. The progression document already touches on
-     a week off, sleep and a calorie deficit.
+   - 5b nutrition, `server/knowledge/nutrition.md`, the last training topic (the owner, 2027-01-02, see "Decisions for B5"):
+     - The document: done (2027-01-02), approved by the owner. It has 25 sections and 34 sources, read only as abstracts, and the links were checked.
+     - **Next:** the topic in `KNOWLEDGE_TOPICS`, the fixed questions (the one about calories to gain weight now has an answer), filling
+       the real table, and measuring the search. Protein a day is also in the section "Protein powder", so check which of the two is found.
 
 The model stays `gemini-3.5-flash-lite` for now (the owner, 2026-12-28), with no comparison of models before B3. The
 owner may move to a paid model later.
@@ -734,8 +734,11 @@ editor was never checked; `PUT` itself was checked with `curl`.
 ## Decisions for B5 (the owner, 2026-12-30)
 
 - **One document first, then the rest.** Training volume goes through the whole path before others are written, so that a problem
-  in the search is found early. Then: progression in weight and plateaus, rest and closeness to failure, recovery and deload,
-  and nutrition.
+  in the search is found early. Then progression in weight and plateaus, and then nutrition.
+- **No documents about rest and closeness to failure, or about recovery and deload** (the owner, 2027-01-02). They were in the plan, and the owner
+  chose nutrition and said that the rest is not needed. The coach answers about them from general knowledge.
+- **The coach's answer about a stuck lift stays as it is** (the owner, 2027-01-02). Claude offered an instruction to compare the last workouts first and to
+  name the numbers, because the coach gave only general advice although the workouts showed the same weight for three weeks.
 - **Also documents about all the exercises in the library, and about supplements** (the owner, added after the first document was approved),
   so that the coach searches them for such questions. They are written after the whole path works: supplements first, then the exercises, from the chest.
 - **Exercises: one file for each muscle group, with a section for each of the 58 exercises.** Chosen over 58 files, which repeat themselves and are
@@ -784,14 +787,10 @@ How each one works is in `deployment.md`.
   sources. The two conflict for a license that requires it.
 - **The photos of the Cable Lateral Raise show another exercise:** a seated, bent-over raise for the back of the shoulders. The document explains the
   regular one, for the side. Found on 2026-12-30, and whether to replace the photos is for the owner to decide. The Bulgarian Split Squat has no photos.
-- **A stuck lift, answered without the user's numbers:** asked "I am stuck in the bench press", the coach read the workouts, which show the
-  same 90 kg for three weeks with fewer reps, and gave only general advice, in both tries (2026-12-30 and 2027-01-01). Asked whether to raise the
-  weight, it used them, in one try. **Proposal:** an instruction to compare the last workouts first, and to name the numbers in the answer.
 - **Knee pain in the squat (proposal):** the squat section does not say what to do about it. Asked, the coach added advice of its own, and suggested a Bulgarian split
   squat as easier on the knees, which no document says. A sentence in the section would fix it, and needs the owner's approval.
 - **Some answers are close to the limit of 30 seconds:** on 2026-12-30 answers with a search took 4 to 29 seconds, and two attempts at a plan change got no answer in
   time, during many test calls. The cause was not checked, and neither was whether it happens to one user on the live site.
-- **The order of the other training topics.** Progression comes first (the owner, 2026-12-30). The order of rest, recovery and nutrition was not discussed.
 - **A clear sentence about weekly sets for strength (proposal):** Claude offered to add one to the volume document, against the made-up numbers. The owner did not
   answer.
 - **A topic about RAG in `learning-plan.md` (proposal):** the plan was written before this code. Not yet offered to the owner.

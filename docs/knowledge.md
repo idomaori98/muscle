@@ -32,8 +32,8 @@ The path: a document, split into sections, an embedding for each one, a search b
 3. Add its topics to `KNOWLEDGE_TOPICS` in `server/src/coach-tools.ts`. Otherwise the model does not search for them.
    Name also the problems that a section answers, and not only its subject: asked about shoulder pain in the bench press, the coach did not search until the
    topic said so.
-4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. Some of its questions that have no answer now (rest,
-   calories) will get one.
+4. Add questions in English and Hebrew to `server/src/scripts/check-knowledge-search.ts`. A question there that has no answer now
+   may get one from the new document.
 5. Run `knowledge:index`, which fills the real table, then `knowledge:check`, and ask with `coach:ask`. Wait a minute between the first two:
    the free tier allows 100 embeddings a minute. Ask only a few questions at a time, for the same kind of reason.
 6. Commit, and push when the owner says so. The table is shared with the live site, so a changed section is live before the push.
