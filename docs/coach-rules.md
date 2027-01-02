@@ -28,7 +28,7 @@ Then ask about it with `coach:ask`, in Hebrew and English and in several wording
 | Deload, when | 246 athletes did it every 5.6 weeks on average, give or take 2.3, for about 6 days [Rogerson 2024]. This is what they do, and not proof that it works | By signs and not by the calendar |
 | Deload, how | Strength is kept with far fewer sets if the weight stays heavy [Spiering 2021]. A full week off gave a little less strength [Coleman 2024] | Half of the sets |
 | Sore muscles | Another hard session 2 to 4 days later did not add damage or slow recovery, but less work was done [Nosaka 2002], [Chen 2000]. A review suggests less intensity for 1 to 2 days after severe soreness [Cheung 2003] | The test in the warm-up |
-| Bulk | 10 to 20% above maintenance and 0.25 to 0.5% a week for beginners and intermediates, and less for advanced [Iraki 2019]. A faster gain mostly added fat [Helms 2023] | 5 to 10%, and 0.25% or less |
+| Bulk | 10 to 20% above maintenance and 0.25 to 0.5% a week for beginners and intermediates, and less for advanced [Iraki 2019]. A faster gain mostly added fat [Helms 2023] | 5 to 10%, and 0.25% or less. The rule also says that this is about 1% a month, because the coach made 1 to 1.5% of it |
 | Cut | 0.5 to 1% a week [Helms 2014a]. 0.7% kept and even added lean mass [Garthe 2011]. Avoid a deficit above 500 [Murphy 2022] | 300 as the lower end, and 0.5% as the aim |
 | Protein | 1.6 to 2.2 g per kg [Iraki 2019]. In a cut 2.3 to 3.1 g per kg of lean mass [Helms 2014b] | The ranges per kg of body weight |
 

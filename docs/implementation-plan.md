@@ -87,7 +87,7 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
 
-**Where it stands (2027-01-02):** steps 1 to 4 are done, approved by the owner, and live. **Next:** step 5. A question for the owner: whether the rule about a bulk should also say "about 1% a month" (see step 4).
+**Where it stands (2027-01-02):** steps 1 to 4 are done, approved by the owner, and live. **Next:** step 5. The last change to the rule about a bulk (see step 4) is committed and not pushed.
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
 2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and live. Asked on the made-up user, in Hebrew and English:
@@ -113,7 +113,8 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - Checked on a temporary database with a copy of the table: `knowledge:index` left 57 sections as they were, deleted 83 and made no embedding. The search is measured in `knowledge.md`.
    - 19 questions on the made-up user, in Hebrew and English. At first 5 of 9 were searched for nothing, so the description of the tool now says what not to search for,
      and then 1 of the same 5 was. All the questions about volume, supplements, a stuck lift and pain were searched. A period that stopped on a diet was sent to a doctor each time.
-   - Asked how much to gain in a month, the coach said 0.25% a week each time it gave a weekly number, but 2 of 3 times it made 1 to 1.5% a month of it, and not about 1%.
+   - Asked how much to gain in a month, the coach said 0.25% a week each time it gave a weekly number, but 2 of 3 times it made 1 to 1.5% a month of it. So the
+     rule now also says "about 1% a month" (approved by the owner), and then 5 of 5 answers, in Hebrew and English, said it. 2 of the 5 were still searched for nothing.
    - After the push was live, `knowledge:index` deleted the 83 sections from the real table, and the search there gave the same results as on the temporary database.
    - Putting the documents back means making their embeddings again. The owner's machine has a copy of the whole old table, with them, in `server/.cache/knowledge-chunks-2027-01-02.json` (not in git).
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
