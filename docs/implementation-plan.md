@@ -1,6 +1,6 @@
 # Implementation Plan
 
-> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression and pain in an exercise, and is being changed (see "Next steps for B5"). Update the progress column as milestones finish.
+> Status as of 2027-01-02: A0 to A3, A5 and B1 to B3 are done and live. B4 is built and live too. B5 is live with documents about volume, supplements, progression and pain in an exercise (see "Next steps for B5"). Update the progress column as milestones finish.
 
 ## Purpose
 
@@ -87,7 +87,7 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next.
 
-**Where it stands (2027-01-02):** steps 1 to 4 are done, approved by the owner, and live. **Next:** step 5. The last change to the rule about a bulk (see step 4) is committed and not pushed.
+**Where it stands (2027-01-02):** all 5 steps are done and approved by the owner. **Next:** the owner chooses the next milestone (see "After B5").
 
 1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
 2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and live. Asked on the made-up user, in Hebrew and English:
@@ -118,6 +118,9 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
    - After the push was live, `knowledge:index` deleted the 83 sections from the real table, and the search there gave the same results as on the temporary database.
    - Putting the documents back means making their embeddings again. The owner's machine has a copy of the whole old table, with them, in `server/.cache/knowledge-chunks-2027-01-02.json` (not in git).
 5. Real sources for supplements. First a list with the license of each one, and then a comparison with the summaries that exist.
+   - The list: written (2027-01-02): `supplement-sources.md`. Of the 54 sources of our document, 25 have a license that allows copying and changing.
+   - The comparison: done (2027-01-02), on creatine, caffeine and ashwagandha, and described there. Our summaries gave better answers on 3 questions, the real text on 1, and 5 were the same.
+   - Decided (the owner, 2027-01-02): our summaries stay, with no credits page. The section about ashwagandha got the safety facts that it lacked, and it is in the real table.
 
 **The nutrition document is disconnected too, in step 4** (the owner, 2027-01-02), in the same way as the exercise documents, and the file stays. The fixed rules replace it.
 
@@ -330,7 +333,7 @@ Known and not yet done:
 | B2 | Tools: agent loop, read tools, `propose_plan_change` with approve and reject | done (2026-12-27) |
 | B3 | Chat: conversation history, free requests, building a plan in conversation | done (2026-12-28) |
 | B4 | Memory: the agent saves facts by itself, with undo | done (2026-12-29). The memory screen was dropped |
-| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, progression and pain in an exercise. Being changed, see "Next steps for B5" |
+| B5 | RAG on our own knowledge docs: chunking, embeddings, vector search, answers based on them | live (2027-01-02), with documents about volume, supplements, progression and pain in an exercise. See "Next steps for B5" |
 | B6 | RAG on the exercise library, then licensed external sources with attribution | not started |
 | B7 | Skills: split the general instructions into per-task skill files | not started |
 | B8 | MCP server: move the tools to MCP. The agent and Claude Desktop both connect | not started |
@@ -812,7 +815,7 @@ so it is a small sample and not a proof. The questions about nutrition were not 
 - **How to do an exercise moves to the model's own knowledge.** The 9 `exercises-*` documents leave the search, and the files stay. Before that, one short document
   about pain in an exercise and what to replace it with.
 - **Real sources with an open license (such as CC BY) may be used, with credit,** for example on one "Sources" page. The answers themselves still show no
-  sources. Supplements come first, and only after a comparison with the summaries that exist.
+  sources. Supplements come first, and only after a comparison with the summaries that exist. After it our summaries stayed (see `supplement-sources.md`).
 
 ## Decisions for B5 (the owner, 2026-12-30)
 

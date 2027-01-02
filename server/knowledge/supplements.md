@@ -199,12 +199,14 @@ Sources: [Sist 2023], [Han 2024], [Zittermann 2023]
 Ashwagandha may improve strength and endurance, but the evidence is of low certainty. A review of lifting studies had only three that it
 could combine, with 161 people in total, and concluded that a real benefit for lifters is not established. There are rare
 reports of liver injury, usually after weeks of use. In a review of 25 cases most people recovered after they stopped, but one needed a
-liver transplant, and three who already had a serious liver disease died.
+liver transplant, and three who already had a serious liver disease died. It may be safe for up to 3 months, and there is not enough
+information about longer use. It can cause drowsiness, an upset stomach, diarrhea and vomiting. It may interact with medication for
+diabetes, high blood pressure, seizures and the thyroid, with sedatives, and with medication that weakens the immune system.
 
 In practice: do not start with it. Creatine has much better evidence and safety. Do not take ashwagandha with a liver or thyroid
-problem, in pregnancy, or together with medication, unless a doctor approves.
+problem, with an autoimmune disease, in pregnancy, while breastfeeding, before surgery, or together with medication, unless a doctor approves.
 
-Sources: [Huang 2026], [Lee 2026], [McIntyre 2026]
+Sources: [Huang 2026], [Lee 2026], [McIntyre 2026], [NCCIH 2023]
 
 ## Collagen
 
@@ -309,6 +311,7 @@ pain, an irregular heartbeat or fainting.
 - [Huang 2026]: Huang et al., a meta-analysis of ashwagandha and performance. https://doi.org/10.1080/15502783.2026.2756711
 - [Lee 2026]: Lee et al., a meta-analysis of ashwagandha with resistance training. https://doi.org/10.3390/nu18172815
 - [McIntyre 2026]: McIntyre et al., a review of liver injury after ashwagandha. https://doi.org/10.7759/cureus.109764
+- [NCCIH 2023]: a page about ashwagandha of the National Center for Complementary and Integrative Health (NIH). https://www.nccih.nih.gov/health/ashwagandha
 - [Aussieker 2023]: Aussieker et al., a trial of whey and collagen after lifting. https://doi.org/10.1249/MSS.0000000000003214
 - [Buchalski 2026]: Buchalski et al., a review of collagen and tendons. https://doi.org/10.3390/jfmk11010130
 - [Bischof 2024]: Bischof et al., a meta-analysis of collagen with training. https://doi.org/10.1007/s40279-024-02079-0
