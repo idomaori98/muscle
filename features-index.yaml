@@ -203,6 +203,16 @@ features:
     api_endpoints: ["POST /coach/ask"]
     dependencies: [agent-tools]
 
+  - id: coach-rules
+    name: Fixed Rules for the Coach
+    description: Short rules in the coach's instructions about rest between sets, closeness to failure, deload, sore muscles, bulking and cutting, so that the numbers stay the same without a search.
+    status: implemented
+    phase: B5
+    related_docs: [docs/coach-rules.md, docs/agent.md, docs/implementation-plan.md]
+    source_files: [server/src/coach.ts]
+    api_endpoints: ["POST /coach/ask"]
+    dependencies: [coach-question]
+
   - id: rag-exercise-search
     name: RAG on Exercises and External Sources
     description: Find similar exercises, then add licensed external sources.

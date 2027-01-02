@@ -87,8 +87,14 @@ B4, memory, is built and live (2026-12-29). See "Decisions for the memory". The 
 
 **Next steps for B5** (the owner, 2027-01-02). The reasons are in "The change of B5". One step at a time, and the owner approves each one before the next:
 
-1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules-draft.md`.
-2. Put the rules in the instructions (`server/src/coach.ts`), and ask with `coach:ask` in Hebrew and English, in several wordings, that the numbers stay the same.
+1. A draft of short, fixed rules, with no change in the code. Done (2027-01-02), approved by the owner: `coach-rules.md`.
+2. The rules in the instructions (`server/src/coach.ts`). Done (2027-01-02), approved by the owner, and not pushed yet. Asked on the made-up user, in Hebrew and English:
+   - Without the search, 24 questions, 4 wordings for each topic: all the answers kept the numbers of the rules.
+   - With the search, as on the live site, 12 of them: 11 kept the numbers. Asked how much to gain in a month, the coach took 0.25 to 0.5% a week from the
+     nutrition document, which is its range for beginners and intermediates, and not the 0.25% of the rule.
+   - One Hebrew question was answered in English, 1 of 5 times, so the rules now say to answer in the language of the question. After that it was
+     in Hebrew 4 of 4 times. On this final wording 16 questions were asked: 15 kept the numbers, and one got no answer (see "Known and not yet done").
+   - 10 regular questions (the week, technique, a change in the plan, pain, off topic, a period that stopped on a diet) were also asked, and no answer had a problem that comes from the rules.
 3. One short document about pain in an exercise and what to replace it with. The owner approves it, and then it is connected and measured.
 4. Disconnect the 9 `exercises-*` documents from the search and keep the files. Show the owner how before any change: `knowledge:index` loads every file in
    `server/knowledge/`, and the table is shared with the live site. The topic and the fixed questions about exercises change with it.
@@ -223,8 +229,9 @@ Known and not yet done:
 - Similar exercise sections push out others that also answer (see `knowledge.md`). **Proposal:** if it gets worse with more exercises, return 4 sections
   and not 3. The owner was told, and it was not decided.
 - Asked "I'm stuck at 90 kg on bench, should I add sets?", the coach searched the document and did not read the workouts. Tried twice.
-- In tests on 2026-12-30, several questions got no answer in 30 seconds, each time after many calls in a minute. The likely cause is the limit of 15 calls a minute. No
-  error was seen that proves it.
+- In tests on 2026-12-30, several questions got no answer in 30 seconds, each time after many calls in a minute. On 2027-01-02 it happened again in
+  7 of 71 questions, and one batch was timed: Google answered 503 (busy) or 429 (over the limit), and the SDK waited about 8 seconds before each new try, so one short answer
+  took 20 seconds. The 503 can also happen to one user on the live site. A shorter wait was not tried.
 - `coach:memory` was not run in full after the instructions got the part about the documents. It also runs without the search. Saving a fact worked in the
   conversations that were tried.
 - A new plan was tried once with the search connected: no search, 3 calls and 23 of the 30 seconds.
@@ -940,4 +947,4 @@ before any code.
 ## Related documentation
 
 - [product.md](product.md), [architecture.md](architecture.md), [code-structure.md](code-structure.md)
-- [agent.md](agent.md), [knowledge.md](knowledge.md), [coach-rules-draft.md](coach-rules-draft.md), [data-model.md](data-model.md), [deployment.md](deployment.md)
+- [agent.md](agent.md), [knowledge.md](knowledge.md), [coach-rules.md](coach-rules.md), [data-model.md](data-model.md), [deployment.md](deployment.md)

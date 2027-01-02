@@ -104,6 +104,8 @@ Tests and lint commands are added when those exist.
   structure and the API conventions.
 - `docs/agent.md`: the agent's behavior, how tools, memory, RAG, skills and MCP fit,
   and the agent design decisions.
+- `docs/coach-rules.md`: the fixed rules in the coach's instructions (rest, failure, deload, sore muscles, bulking, cutting)
+  and the source of each number.
 - `docs/knowledge.md`: the documents that the coach searches (RAG): how one is written and added,
   the embeddings, the search and how it is measured.
 - `docs/data-model.md`: the conceptual entities, their relationships and the

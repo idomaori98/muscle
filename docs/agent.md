@@ -66,6 +66,7 @@ Notifications that the coach starts are an idea for after version 1 (see the bac
 `server/src/coach.ts` is the only file that asks the model for an answer (`server/src/embeddings.ts` also calls Gemini, only for embeddings). It holds the model's name, the
 standing instructions and the agent loop: a question in, a text answer and its token counts out. The
 model remembers nothing between calls, so the instructions are sent, and paid for, every time.
+They include short fixed rules for topics with no document, such as rest and deload (see [coach-rules.md](coach-rules.md)).
 In a conversation, the last 10 questions with their answers are sent before the new one, as text only, without the
 results of their tools. This caps the cost, and the coach reads the plans and workouts again instead of relying on old
 numbers. The instructions then let it ask a question back when a detail is missing.

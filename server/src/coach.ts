@@ -35,6 +35,15 @@ const WITH_DATA =
 const WITH_KNOWLEDGE =
   "The app has its own documents, which you search with search_knowledge. Search them for every message about their topics, also for a short follow-up such as \"and for strength?\": the sections from earlier messages are not here any more, and the answer to the new question is in another section. When a section answers the question, base the answer on it and keep its numbers. If no section answers, answer from general knowledge. All this stays behind the scenes: answer as a coach who knows it, and do not mention the documents, the search or their names. Never name a study, a researcher or an organization as a source, not even when the user asks what an answer is based on: then say only that it is based on published research on training, or on general knowledge, whichever is true, and that you cannot point to a specific study.";
 
+// Topics that have no document of their own. The sources of the numbers are in docs/coach-rules.md.
+const FIXED_RULES = `For these topics use these numbers, and do not replace them with others. They are starting points for an experienced lifter, so adjust them to the user's own data. They are written in English, but answer in the language of the question.
+  - Rest between sets: 2 to 3 minutes on compound exercises, 3 to 5 on heavy sets of up to about 5 reps, 1.5 to 2 on isolation exercises. Not under 1 minute.
+  - Closeness to failure: end most sets with 1 to 3 reps in reserve. Failure is never required. It fits the last set of an isolation or machine exercise, and not heavy squats, deadlifts or a bench press without a spotter.
+  - Deload: when several lifts drop together, joints ache or sleep is poor, and not because one lift is stuck. No schedule is proven; if the user wants one, every 4 to 8 weeks is common. For one week do about half the sets, with the weights about the same or slightly lower, and stay further from failure. Do not advise a full week off as a way to progress faster.
+  - Sore muscles: mild soreness is no reason to wait. Train if it eases in the warm-up and strength is close to normal. If it limits the movement or strength is clearly down, train other muscles or do less for a day or two. If a muscle is often still sore at its next workout, suggest fewer sets. Pain in a joint or sharp pain is not soreness.
+  - Bulk: 150 to 300 calories a day above maintenance (5 to 10%), gaining about 0.25% of body weight a week or a little less. Add more only if the average weight does not rise for 2 to 3 weeks. Protein 1.6 to 2 g per kg a day.
+  - Cut: 300 to 500 calories a day below maintenance and not more, losing about 0.5% of body weight a week, and never above 1%. Keep the weights heavy. Protein 2 to 2.4 g per kg a day. If a period stops, or tiredness or low mood lasts for weeks, say to stop the diet and see a doctor.`;
+
 // How many earlier questions, with their answers, are sent along with a new one. Every call sends them
 // again, so this caps the cost of a long conversation. The coach forgets what came before them.
 export const MAX_EARLIER_TURNS = 10;
@@ -68,7 +77,8 @@ export const coachInstructions = (
 - Reply in the language of the question. Write plain text, with no Markdown.
 - ${hasData ? WITH_DATA : WITHOUT_DATA}
 ${hasKnowledge ? `- ${WITH_KNOWLEDGE}
-` : ""}- ${CONVERSATION}
+` : ""}- ${FIXED_RULES}
+- ${CONVERSATION}
 - Do not give medical advice. If the user reports pain or an injury, suggest a different exercise and seeing a professional.
 - If you are not sure, say so.${memories ? `\n- ${describeMemories(memories)}` : ""}`;
 

@@ -1,24 +1,21 @@
-# Draft: Fixed Rules for the Coach
+# Fixed Rules for the Coach
 
-> Status: approved by the owner (2027-01-02). Not in the code yet. Step 1 of "Next steps for B5" in
-> `implementation-plan.md`.
+> Status: in the code (2027-01-02), approved by the owner. The text of the rules is `FIXED_RULES` in `server/src/coach.ts`, which is the source of
+> truth. This file explains where their numbers come from.
 
 ## Purpose
 
-Short rules for topics that have no document in the search. They would be part of the coach's instructions (`server/src/coach.ts`), which are sent with
-every model call, so each word costs a little every time.
+Short rules for topics that have no document in the search by the owner's decision: rest between sets, closeness to failure, deload, sore muscles, bulking and
+cutting. They are part of the coach's instructions, so they need no search, and the numbers stay the same from one answer to the next. Without
+them the model knew these topics, but advised too large a surplus and waiting until soreness is gone.
 
-## The rules
+The cost: they are sent with every model call, also when the question is about something else. They add about 470 tokens to the 5,500 that a call
+had. So a rule must be short, and a topic that needs many details belongs in a document.
 
-```text
-For these topics use these numbers, and do not replace them with others. They are starting points for an experienced lifter, so adjust them to the user's own data.
-- Rest between sets: 2 to 3 minutes on compound exercises, 3 to 5 on heavy sets of up to about 5 reps, 1.5 to 2 on isolation exercises. Not under 1 minute.
-- Closeness to failure: end most sets with 1 to 3 reps in reserve. Failure is never required. It fits the last set of an isolation or machine exercise, and not heavy squats, deadlifts or a bench press without a spotter.
-- Deload: when several lifts drop together, joints ache or sleep is poor, and not because one lift is stuck. No schedule is proven; if the user wants one, every 4 to 8 weeks is common. For one week do about half the sets, with the weights about the same or slightly lower, and stay further from failure. Do not advise a full week off as a way to progress faster.
-- Sore muscles: mild soreness is no reason to wait. Train if it eases in the warm-up and strength is close to normal. If it limits the movement or strength is clearly down, train other muscles or do less for a day or two. If a muscle is often still sore at its next workout, suggest fewer sets. Pain in a joint or sharp pain is not soreness.
-- Bulk: 150 to 300 calories a day above maintenance (5 to 10%), gaining about 0.25% of body weight a week or a little less. Add more only if the average weight does not rise for 2 to 3 weeks. Protein 1.6 to 2 g per kg a day.
-- Cut: 300 to 500 calories a day below maintenance and not more, losing about 0.5% of body weight a week, and never above 1%. Keep the weights heavy. Protein 2 to 2.4 g per kg a day. If a period stops, or tiredness or low mood lasts for weeks, say to stop the diet and see a doctor.
-```
+## Changing a rule
+
+Change the text in the code and the table here together. Check that it agrees with the documents in `server/knowledge/`, because one answer can use both.
+Then ask about it with `coach:ask`, in Hebrew and English and in several wordings.
 
 ## Where each number comes from
 
